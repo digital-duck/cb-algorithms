@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tree | Algorithms Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="tree">Tree</h2>
+<p><strong>定义</strong> 设 $G=(V,E)$ 是一个无向简单图。若 $G$ <strong>连通</strong>（任意两个顶点之间都有路径）且<strong>无环</strong>（不含任何圈），则称 $G$ 为<strong>树</strong>。森林是无环图，它的每个连通分支都是一棵树。度为 $1$ 的顶点称为<strong>叶子</strong>。</p>
+<p><strong>定理</strong> 有 $n\ge 1$ 个顶点的树恰有 $n-1$ 条边。</p>
+<p><strong>证明</strong> 对 $n$ 用归纳法。$n=1$ 时边数为 $0$。设 $n\ge 2$，取树中一条最长路径，它的端点 $v$ 必为叶子：若 $v$ 还有另一个邻居，该邻居要么在路径上（形成圈），要么不在（路径可以延长），两者都矛盾。删去 $v$ 及其唯一的边，所得图仍连通且无环，有 $n-1$ 个顶点。由归纳假设，它有 $n-2$ 条边，故原树有 $n-1$ 条边。$\blacksquare$</p>
+<p>由此可得等价刻画：$n$ 个顶点的图只要满足“连通、无环、边数为 $n-1$”中的任意两条，就是树。此外，树中任意两点之间有<strong>唯一</strong>的路径。</p>
+<pre class="mermaid">graph TD
+    A((甲)) --- B((乙))
+    A --- C((丙))
+    B --- D((丁))
+    B --- E((戊))
+    C --- F((己))</pre>
+<p><em>图示：一棵有 6 个顶点、5 条边的树，丁、戊、己是叶子。</em></p>
+<p><strong>例题</strong> 某树有 $3$ 个度为 $3$ 的顶点、$1$ 个度为 $4$ 的顶点，其余都是叶子。求叶子数 $L$。</p>
+<p><strong>解</strong> 顶点数 $n=4+L$，边数为 $n-1=3+L$。由握手定理，度数之和等于边数的两倍：</p>
+$$3\cdot 3+4+L=2(3+L)$$
+<p>解得 $L=7$。</p>
+<p><strong>解题应用</strong> 要用光缆连通 $8$ 个机房，并使光缆条数最少，应铺几条？任一条损坏会怎样？</p>
+<p><strong>分析</strong> 最省的连通方案一定无环，因为删去圈上任意一条边后图仍连通。所以方案是一棵树，需要 $8-1=7$ 条光缆。又因两点间路径唯一，任何一条光缆损坏都会使网络分成两部分。若要容忍单条故障，至少需要 $8$ 条，例如把 $8$ 个机房连成一个环。</p>
+<p>若各条线路造价不同，求总造价最小的方案就是<strong>最小生成树</strong>问题，可用 Kruskal 算法：按造价从小到大选边，跳过会形成圈的边，直到选满 $n-1$ 条。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch6: Basic Graph Algorithms (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

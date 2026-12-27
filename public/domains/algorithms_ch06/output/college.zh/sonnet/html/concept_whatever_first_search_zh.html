@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Whatever First Search | Algorithms Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="whatever-first-search">Whatever First Search</h2>
+<p><strong>定义</strong>　Whatever First Search（任意优先搜索，WFS）是一个通用的图遍历框架。它维护一个“袋子”（bag），袋子是任何支持“放入”和“取出”的容器。从起点 $s$ 出发：</p>
+<pre><code>WFS(s):
+    将 (∅, s) 放入袋子
+    while 袋子非空:
+        取出 (p, v)
+        if v 未标记:
+            标记 v；parent(v) ← p
+            for 每条边 vw:
+                将 (v, w) 放入袋子</code></pre>
+<p><strong>定理</strong>　在无向图中，WFS 恰好标记从 $s$ 可达的所有顶点，且边 $\{parent(v), v\}$（$v\ne s$）构成该连通分量的一棵生成树。</p>
+<p><strong>证明</strong>　算法只沿边扩展，对标记顺序归纳可知，被标记的顶点都可达。反之，对 $s$ 到 $v$ 的最短路长度归纳：设 $u$ 是该路径上 $v$ 的前驱，$u$ 已被标记，故 $(u,v)$ 曾放入袋子；算法结束时袋子为空，所以 $v$ 必被标记。每个非起点顶点恰有一个父节点，且父节点更早被标记，因此父边无环并通向 $s$，构成生成树。∎</p>
+<p><strong>复杂度</strong>　每个顶点只标记一次，故袋子最多放入 $2E+1$ 次。使用邻接表、单次袋操作耗时 $T$ 时，总时间为 $O(V+ET)$。袋子用栈得到深度优先搜索，用队列得到广度优先搜索，两者均为 $O(V+E)$；用优先队列则为 $O(V+E\log E)$，选择不同的优先级可导出 Prim 或 Dijkstra 等算法。</p>
+<p><strong>例题</strong>　图的边为 $sa, sb, ab, ac, de$，袋子用队列，邻居按字母顺序加入。</p>
+<p>| 取出 | 新标记 | 放入后的队列 | |---|---|---| | $(∅,s)$ | $s$ | $sa, sb$ | | $sa$ | $a$ | $sb, ab, ac, as$ | | $sb$ | $b$ | $ab, ac, as, ba, bs$ | | $ab$ | 无 | $ac, as, ba, bs$ | | $ac$ | $c$ | $as, ba, bs, ca$ |</p>
+<p>其余条目的终点均已标记。生成树为 $\{sa, sb, ac\}$；$d,e$ 不可达，保持未标记。</p>
+<p><strong>解题应用：统计连通分量</strong>　一次 WFS 只能覆盖一个分量，因此在外层扫描所有顶点：</p>
+<pre><code>count ← 0
+for 每个顶点 v:
+    if v 未标记:
+        count ← count + 1
+        WFS(v)</code></pre>
+<p>各次搜索共享标记，所以用栈或队列时总时间仍为 $O(V+E)$。上例返回 $2$。同样的方法可解“岛屿数量”问题：把每个陆地格子视为顶点，上下左右相邻的陆地之间连边，分量数即岛屿数。对 $m\times n$ 网格，时间为 $O(mn)$。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch6: Basic Graph Algorithms (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

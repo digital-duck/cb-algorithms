@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connectivity | Algorithms Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="connectivity-连通性">Connectivity（连通性）</h2>
+<p><strong>定义。</strong> 在无向图 $G=(V,E)$ 中，若存在从顶点 $u$ 到 $v$ 的路径，则称两者<strong>连通</strong>，记作 $u\sim v$。若任意两个顶点都连通，则称 $G$ 为<strong>连通图</strong>。</p>
+<p>关系 $\sim$ 满足自反性（长度为 0 的路径）、对称性（路径可反向走）和传递性（路径可首尾相接，从所得途径中删去重复段即得路径）。因此它是等价关系，将 $V$ 划分为若干互不相交的等价类。每个等价类的导出子图是一个<strong>连通分量</strong>，即极大连通子图。</p>
+<p><strong>定理。</strong> 有 $n$ 个顶点的连通图至少有 $n-1$ 条边。</p>
+<p><strong>证明。</strong> 从 $n$ 个孤立顶点出发（$n$ 个分量），逐条加边。每条边至多把两个分量合并为一个，即分量数最多减 1。要从 $n$ 降到 1，至少需要 $n-1$ 条边。$\blacksquare$</p>
+<p><strong>例题。</strong> 设 $V=\{1,\dots,7\}$，$E=\{12,23,13,45,56\}$。从顶点 1 出发做深度优先搜索（DFS），访问到 $\{1,2,3\}$；从未访问的 4 出发得到 $\{4,5,6\}$；最后剩下 $\{7\}$。所以图中有 3 个分量，图不连通。</p>
+<pre class="mermaid">graph LR
+    subgraph 分量一
+    v1((1)) --- v2((2))
+    v2 --- v3((3))
+    v1 --- v3
+    end
+    subgraph 分量二
+    v4((4)) --- v5((5))
+    v5 --- v6((6))
+    end
+    subgraph 分量三
+    v7((7))
+    end</pre>
+<p><em>图示：例题中的图分为三个连通分量。</em></p>
+<p><strong>解题应用。</strong> 某网络有 7 台计算机，现有链路如上例。最少再铺几条线，才能让所有机器互通？</p>
+<p>每条新线至多使分量数减 1，故至少需要 $3-1=2$ 条。例如添加 $34$ 和 $67$ 即可达成，所以答案是 2。一般地，有 $k$ 个分量的图恰好需要添加 $k-1$ 条边才能连通。</p>
+<p><strong>算法。</strong> 依次扫描所有顶点，遇到未访问者就启动一次 DFS 或广度优先搜索（BFS），并将计数器加 1。最终计数即为分量数。每个顶点访问一次，每条边至多检查两次，采用邻接表时时间复杂度为 $O(|V|+|E|)$。若边是陆续加入的，可改用<strong>并查集</strong>动态维护各分量。</p>
+<p><strong>练习。</strong> 一个 10 个顶点的图只有 7 条边，它可能连通吗？它至少有几个分量？（答：不可能；至少 $10-7=3$ 个。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch6: Basic Graph Algorithms (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

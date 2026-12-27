@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Co Np Class | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="co-np-class">Co Np Class</h2>
+<p><strong>Definition.</strong> A decision problem is a language $L \subseteq \{0,1\}^*$, the set of inputs whose answer is Yes. The class <strong>coNP</strong> consists of all languages whose complement $\overline{L}$ is in NP. Equivalently, $L \in \text{coNP}$ if there are a polynomial-time verifier $V$ and a polynomial $p$ such that</p>
+$$x \in L \iff \forall c \in \{0,1\}^{\le p(|x|)} : V(x,c) = \text{reject}.$$
+<p>A string $c$ that $V$ accepts is a <strong>counterexample</strong>: a short, efficiently checkable proof that the answer is No. Yes answers need not have short proofs. Note that coNP is <em>not</em> the complement of NP; the two classes overlap, and both contain P.</p>
+<p><strong>Worked example.</strong> TAUTOLOGY asks whether a Boolean formula $\varphi$ is true under <em>every</em> assignment. To show it is in coNP:</p>
+<li><strong>Certificate:</strong> an assignment $a$ of truth values to the $n$ variables.</li>
+<li><strong>Verifier:</strong> evaluate $\varphi(a)$ and accept if the result is False.</li>
+<li><strong>Cost:</strong> evaluation is linear in the length of $\varphi$.</li>
+<p>For $\varphi = (x \lor y) \land (\lnot x \lor y)$, the certificate $x=1, y=0$ gives $(1) \land (0) = 0$. This single row proves the answer is No. Proving Yes by truth table would require checking all $2^n$ rows.</p>
+<p><strong>Problem-solving application.</strong> To classify a problem, ask which answer has a short witness. "Does this graph have a Hamiltonian cycle?" has a Yes witness (the cycle), so it is in NP. "Does this graph have <em>no</em> Hamiltonian cycle?" has a No witness (the same cycle), so it is in coNP.</p>
+<p>A key result tells us what <em>not</em> to expect.</p>
+<p><strong>Theorem.</strong> If some NP-complete problem $A$ is in coNP, then $\text{NP} = \text{coNP}$.</p>
+<p><strong>Proof.</strong> Take any $B \in \text{NP}$. Since $B \le_p A$, the same reduction gives $\overline{B} \le_p \overline{A}$. Because $A \in \text{coNP}$, we have $\overline{A} \in \text{NP}$, so $\overline{B} \in \text{NP}$. Hence $B \in \text{coNP}$, giving $\text{NP} \subseteq \text{coNP}$. Taking complements of both classes gives $\text{coNP} \subseteq \text{NP}$. $\blacksquare$</p>
+<p><strong>Using it.</strong> Integer factorization, phrased as "does $N$ have a factor $d$ with $1 < d \le k$?", is in both NP and coNP. A factor certifies Yes, and the full prime factorization certifies No (check primality, check the product equals $N$, and check that every prime exceeds $k$). Therefore factoring is not NP-complete unless $\text{NP} = \text{coNP}$, which is widely believed to be false but remains unproven.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

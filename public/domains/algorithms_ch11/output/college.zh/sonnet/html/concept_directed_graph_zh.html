@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Directed Graph | Algorithms Ch11</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="directed-graph">Directed Graph</h2>
+<h3 id="定义">定义</h3>
+<p><strong>有向图</strong>（directed graph）是一个二元组 $G=(V,E)$：$V$ 是顶点集合，$E\subseteq V\times V$ 是有向边集合。边 $(u,v)$ 表示从 $u$ <strong>指向</strong> $v$，它与 $(v,u)$ 是两条不同的边。</p>
+<p>顶点 $v$ 的<strong>出度</strong> $\deg^+(v)$ 是从 $v$ 出发的边数，<strong>入度</strong> $\deg^-(v)$ 是指向 $v$ 的边数。</p>
+<p><strong>定理（度数和公式）</strong>：</p>
+$$\sum_{v\in V}\deg^+(v)=\sum_{v\in V}\deg^-(v)=|E|$$
+<p><strong>证明</strong>：每条边 $(u,v)$ 恰好给 $u$ 贡献一个出度，给 $v$ 贡献一个入度，因此两个总和都等于边数。$\blacksquare$</p>
+<p><strong>有向路径</strong>是顶点序列 $v_0,v_1,\dots,v_k$，其中每个 $(v_{i-1},v_i)\in E$。若 $k\ge 1$ 且 $v_0=v_k$，则构成<strong>有向环</strong>。</p>
+<h3 id="例题">例题</h3>
+<p>设 $V=\{s,a,b,t\}$，$E=\{(s,a),(s,b),(a,b),(a,t),(b,t)\}$。</p>
+<p>| 顶点 | $s$ | $a$ | $b$ | $t$ | |---|---|---|---|---| | 出度 | 2 | 2 | 1 | 0 | | 入度 | 0 | 1 | 2 | 2 |</p>
+<p>出度之和与入度之和都是 $5=|E|$。$s$ 只出不进，称为<strong>源点</strong>；$t$ 只进不出，称为<strong>汇点</strong>。这正是流网络的基本骨架：在每条边上再指定容量 $c(u,v)\ge 0$，就得到一个流网络。</p>
+<p>从 $s$ 到 $t$ 的简单路径共有三条：$s\to a\to t$、$s\to b\to t$、$s\to a\to b\to t$。</p>
+<h3 id="解题应用-判断是否存在有向环">解题应用：判断是否存在有向环</h3>
+<p><strong>问题</strong>：上图能否排成一个顺序，使每条边都从前面指向后面？</p>
+<p><strong>方法（Kahn 拓扑排序）</strong>：反复取出一个入度为 0 的顶点，删去它的所有出边，并更新其余顶点的入度。若所有顶点都能取出，则图无环；否则图中有环。用邻接表实现时，时间复杂度为 $O(|V|+|E|)$。</p>
+<p><strong>求解</strong>：</p>
+<li>取出 $s$，此时 $a$ 的入度变为 0，$b$ 的入度变为 1。</li>
+<li>取出 $a$，此时 $b$ 的入度变为 0，$t$ 的入度变为 1。</li>
+<li>取出 $b$，此时 $t$ 的入度变为 0。</li>
+<li>取出 $t$。</li>
+<p>得到顺序 $s,a,b,t$，故该图是<strong>有向无环图</strong>（DAG）。</p>
+<p><strong>变式</strong>：若添加边 $(t,a)$，则取出 $s$ 后，$a,b,t$ 的入度都至少为 1，算法无法继续。原因是出现了环 $a\to t\to a$。注意，一般的流网络允许有环，因此设计流算法时不能默认输入是 DAG。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

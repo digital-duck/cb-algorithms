@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Divide And Conquer Apsp | Algorithms Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="divide-and-conquer-apsp">Divide And Conquer Apsp</h2>
+<p><strong>定义</strong></p>
+<p>分治式全源最短路径（APSP）算法按路径的<strong>边数</strong>做动态规划，把一条最短路径在<strong>中间顶点</strong>处切成两半。设图有 $V$ 个顶点且无负环，$L^{(m)}_{ij}$ 表示从 $i$ 到 $j$、至多使用 $m$ 条边的最短距离。初值 $L^{(1)}=W$（$W_{ii}=0$，无边处为 $\infty$）。</p>
+<p><strong>定理</strong>：$L^{(2m)}_{ij}=\min_{1\le k\le V}\left(L^{(m)}_{ik}+L^{(m)}_{kj}\right)$</p>
+<p><strong>证明</strong>：任何至多 $2m$ 条边的路径，都能在某个顶点 $k$ 处分成两段，每段至多 $m$ 条边。最短路径的子路径也是最短的，故左端不小于右端。反之，右端的每一项都对应一条至多 $2m$ 条边的实际路径，故左端不大于右端。$\blacksquare$</p>
+<p>无负环时，最短路径至多含 $V-1$ 条边，因此只需倍增 $\lceil\log_2(V-1)\rceil$ 次。每次计算耗时 $O(V^3)$，总时间为 $O(V^3\log V)$，空间为 $O(V^2)$。</p>
+<p><strong>例题</strong></p>
+<p>边为 $1\to2$（3）、$2\to3$（2）、$3\to4$（1）、$1\to3$（8）、$1\to4$（10）。</p>
+$$W=\begin{pmatrix}0&3&8&10\\\infty&0&2&\infty\\\infty&\infty&0&1\\\infty&\infty&\infty&0\end{pmatrix},\quad L^{(2)}=\begin{pmatrix}0&3&5&9\\\infty&0&2&3\\\infty&\infty&0&1\\\infty&\infty&\infty&0\end{pmatrix}$$
+<p>再倍增一次：$L^{(4)}_{14}=\min(0+9,\;3+3,\;5+1,\;9+0)=6$，对应路径 $1\to2\to3\to4$。由于 $4\ge V-1=3$，计算结束。</p>
+<p><strong>解题应用</strong></p>
+<pre><code>def extend(A, B):
+    n = len(A)
+    return [[min(A[i][k] + B[k][j] for k in range(n))
+             for j in range(n)] for i in range(n)]
+
+def apsp(W):
+    L, m = W, 1
+    while m &lt; len(W):          # 倍增到 m &gt;= V
+        L, m = extend(L, L), 2 * m
+    if any(L[i][i] &lt; 0 for i in range(len(W))):
+        raise ValueError("图中存在负环")
+    return L</code></pre>
+<p>这里特意倍增到 $m\ge V$：任何简单环至多有 $V$ 条边，所以对角线出现负数当且仅当存在负环。</p>
+<p><strong>变式</strong>：若题目要求“最多转机 $K-1$ 次的最低票价”，即至多 $K$ 条边，就不能盲目倍增，否则边数会超过 $K$。应利用“min-plus 乘法”的结合律做<strong>快速幂</strong>：按 $K$ 的二进制位组合 $W, W^{2}, W^{4},\dots$。例如 $K=5$ 时计算 $W^{4}\otimes W$，时间为 $O(V^3\log K)$。</p>
+<p>若只求完整的全源最短路径，Floyd–Warshall 算法的 $O(V^3)$ 更快；当边数受限时，倍增法的优势才真正体现。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch10: All-Pairs Shortest Paths (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

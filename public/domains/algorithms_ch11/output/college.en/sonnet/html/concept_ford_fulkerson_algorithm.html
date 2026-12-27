@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,26 +43,18 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="ford-fulkerson-algorithm">Ford Fulkerson Algorithm</h2>
-<p><strong>Definition.</strong> Let $G = (V, E)$ be a directed graph with a source vertex $s$, a sink vertex $t$, and a capacity function $c : E \to \mathbb{R}_{\geq 0}$. A <em>flow</em> is a function $f : E \to \mathbb{R}_{\geq 0}$ satisfying two conditions: (1) <em>capacity constraint</em>: $0 \leq f(u,v) \leq c(u,v)$ for all $(u,v) \in E$, and (2) <em>conservation</em>: $\sum_{u} f(u,v) = \sum_{w} f(v,w)$ for all $v \in V \setminus \{s, t\}$. The <em>value</em> of the flow is $|f| = \sum_{v} f(s,v)$. The <strong>Ford–Fulkerson algorithm</strong> finds a maximum $s$-$t$ flow by repeatedly locating an <em>augmenting path</em> — a path from $s$ to $t$ in the <em>residual graph</em> $G_f$ — and pushing as much flow along it as possible.</p>
-<p>The residual graph $G_f$ contains a <em>forward edge</em> $(u,v)$ with residual capacity $c_f(u,v) = c(u,v) - f(u,v)$ whenever $f(u,v) < c(u,v)$, and a <em>backward edge</em> $(v,u)$ with capacity $c_f(v,u) = f(u,v)$ whenever $f(u,v) > 0$. Each iteration selects any augmenting path $P$ in $G_f$, computes the <em>bottleneck</em> $\delta = \min_{(u,v)\in P} c_f(u,v)$, and updates $f$ by increasing forward edges and decreasing backward edges along $P$ by $\delta$.</p>
-<p><strong>Worked Example.</strong> Consider the graph $s \xrightarrow{10} a \xrightarrow{10} t$ and $s \xrightarrow{10} b \xrightarrow{10} t$ with cross-edge $a \xrightarrow{1} b$. Augmenting along $s \to a \to t$ sends 10 units; augmenting along $s \to b \to t$ sends 10 units. The algorithm terminates with $|f| = 20$, which equals the minimum cut capacity $c(\{s\}, \{a,b,t\}) = 20$.</p>
-<p><strong>Theorem (Max-Flow Min-Cut).</strong> The maximum value of any $s$-$t$ flow equals the minimum capacity of any $s$-$t$ cut. Ford–Fulkerson terminates with this maximum when capacities are integers, and each augmentation increases $|f|$ by at least one unit, yielding $O(|f| \cdot |E|)$ time complexity. For rational capacities, Edmonds–Karp (BFS augmentation) guarantees $O(VE^2)$ termination regardless of capacity magnitudes.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>from sympy import symbols, Rational
-
-# Represent capacities and initial flow as dicts
-cap = {('s','a'): 10, ('a','t'): 10,
-       ('s','b'): 10, ('b','t'): 10, ('a','b'): 1}
-flow = {e: Rational(0) for e in cap}
-
-def residual(cap, flow, u, v):
-    return cap.get((u,v), 0) - flow.get((u,v), 0) + flow.get((v,u), 0)
-
-# Verify residual capacity on the backward edge after saturating (s,a,t)
-flow[('s','a')] = Rational(10); flow[('a','t')] = Rational(10)
-print(residual(cap, flow, 'a', 's'))  # expects 10</code></pre>
+<p><strong>Definition.</strong> Given a directed network with capacities $c(u,v) \ge 0$, a source $s$, and a sink $t$, the <strong>Ford–Fulkerson algorithm</strong> finds a maximum flow. Start with $f = 0$. While the residual graph $G_f$ contains an $s$–$t$ path $P$, push $\delta = \min_{(u,v)\in P} c_f(u,v)$ units along $P$.</p>
+<p>The residual capacity is $c_f(u,v) = c(u,v) - f(u,v)$ on forward edges, and $c_f(v,u) = f(u,v)$ on backward edges. Backward edges let the algorithm undo earlier routing decisions.</p>
+<p><strong>Worked example.</strong> Take capacities $s\to a: 3$, $s\to b: 2$, $a\to b: 2$, $a\to t: 2$, $b\to t: 3$.</p>
+<p>| Step | Augmenting path | $\delta$ | Flow value | |---|---|---|---| | 1 | $s \to a \to b \to t$ | 2 | 2 | | 2 | $s \to b \to t$ | 1 | 3 | | 3 | $s \to b \to a \to t$ | 1 | 4 | | 4 | $s \to a \to t$ | 1 | 5 |</p>
+<p>Step 3 uses the backward edge $b \to a$. It cancels one unit on $a \to b$ and redirects that unit to $t$. Afterward, both edges leaving $s$ are saturated, so no augmenting path remains.</p>
+<p><strong>Why stopping means optimal.</strong> <em>Max-flow min-cut theorem:</em> $f$ is maximum if and only if $G_f$ has no $s$–$t$ path.</p>
+<p><em>Proof sketch.</em> If a path exists, we can increase $f$. If none exists, let $S$ be the set of vertices reachable from $s$ in $G_f$. Every edge leaving $S$ is saturated, and every edge entering $S$ carries zero flow. Hence $|f| = c(S, V\setminus S)$. No flow can exceed any cut's capacity, so $f$ is maximum. $\blacksquare$</p>
+<p><strong>Running time.</strong> With integer capacities, each augmentation adds at least 1 unit. Using depth-first search, the total time is $O(E\,|f^<em>|)$, where $|f^</em>|$ is the maximum flow value. This bound can be slow when capacities are large, and with irrational capacities the algorithm may never terminate. Choosing shortest paths by breadth-first search (<strong>Edmonds–Karp</strong>) guarantees $O(VE^2)$.</p>
+<p><strong>Problem-solving application.</strong> Three students $\{x,y,z\}$ apply for projects $\{1,2,3\}$: $x$ likes 1 and 2, while $y$ and $z$ each like only 1 and 3, respectively. Can everyone get a different preferred project?</p>
+<p>Model it as a flow problem: connect $s$ to each student, each student to their preferred projects, and each project to $t$, all with capacity 1. Suppose the algorithm first assigns $x$ to 1. When processing $y$, it finds the path $s \to y \to 1 \to x \to 2 \to t$, which moves $x$ to project 2 and gives project 1 to $y$. Then $z$ takes project 3. The maximum flow is 3, so a complete matching exists.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

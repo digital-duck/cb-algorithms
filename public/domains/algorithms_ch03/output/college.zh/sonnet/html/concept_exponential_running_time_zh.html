@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exponential Running Time | Algorithms Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="exponential-running-time">Exponential Running Time</h2>
+<p><strong>定义</strong>　若算法的最坏情况运行时间 $T(n)$ 随输入规模 $n$ 呈指数增长，例如 $T(n)=\Omega(c^n)$（常数 $c>1$），就称它具有<strong>指数运行时间</strong>。回溯算法逐步构造解，每一步尝试多个选项，因此所有部分解构成一棵<strong>递归树</strong>。若每个结点有 $b\ge 2$ 个分支，树深为 $n$，则结点总数为</p>
+$$\sum_{k=0}^{n} b^k=\frac{b^{n+1}-1}{b-1}=\Theta(b^n).$$
+<p>剪枝可以砍掉部分子树，但通常无法保证最坏情况下仍能避免指数级搜索。</p>
+<p><strong>例题：子集和</strong>　给定 $n$ 个正整数和目标值 $t$，问是否存在一个子集，其和恰为 $t$。回溯时，对每个元素决定“选”或“不选”：</p>
+<pre><code>def subset_sum(a, i, t):
+    if t == 0: return True
+    if i == len(a) or t &lt; 0: return False
+    return (subset_sum(a, i+1, t - a[i]) or
+            subset_sum(a, i+1, t))</code></pre>
+<p>最坏情况下，递推式为</p>
+$$T(n)=2T(n-1)+O(1).$$
+<p>展开得 $T(n)=2^nT(0)+O(1)\cdot(2^n-1)=O(2^n)$。</p>
+<p>这个上界确实能达到：取 $n$ 个元素全为 $2$，$t=2n-1$。由于任何子集和都是偶数，答案必为“否”。同时，任意前 $n-1$ 个元素之和至多为 $2n-2<t$，所以在处理完所有元素之前，既不会成功，也不会因 $t<0$ 而剪枝。递归树至少完整展开到深度 $n-1$，故运行时间为 $\Theta(2^n)$。</p>
+<pre class="mermaid">graph TD
+    A["开始"] -->|选 a1| B["部分解：含 a1"]
+    A -->|不选 a1| C["部分解：不含 a1"]
+    B -->|选 a2| D["含 a1、a2"]
+    B -->|不选 a2| E["仅含 a1"]
+    C -->|选 a2| F["仅含 a2"]
+    C -->|不选 a2| G["空集"]</pre>
+<p><em>子集和的递归树：每增加一层，部分解的数量翻倍。</em></p>
+<p><strong>解题应用</strong>　分析回溯算法时，可按三步进行：</p>
+<li>确定分支数 $b$ 和深度 $d$；</li>
+<li>写出递推式，并计入每个结点的开销；</li>
+<li>构造剪枝失效的输入，验证下界。</li>
+<p>例如，生成全部排列时，第一层有 $n$ 个选择，下一层有 $n-1$ 个，因此叶结点有 $n!$ 个，增长速度比任何固定底数的 $c^n$ 都快。</p>
+<p>再看规模的影响：对 $2^n$ 算法，若 $n=30$ 时约需 1 秒，则 $n=40$ 时约需 $2^{10}=1024$ 秒（约 17 分钟）。计算机速度提高 1000 倍，同样时间内可处理的规模也只增加约 $\log_2 1000\approx 10$。因此，改进指数算法应优先考虑更强的剪枝，或利用重叠子问题做动态规划。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch3: Backtracking (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

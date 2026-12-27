@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Domain Transformation | Algorithms Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="domain-transformation">Domain Transformation</h2>
+<p><strong>Definition.</strong> A <em>domain transformation</em> solves a recurrence by substituting a shifted variable so that floors, ceilings, or additive lower-order terms disappear from the recursive argument. For $T(n) = a\,T(n/b + c) + f(n)$ with constants $a \ge 1$, $b > 1$, define</p>
+$$S(m) = T(m + d), \qquad d = \frac{bc}{b-1}.$$
+<p><strong>Why this shift works.</strong> Substituting $n = m + d$, the recursive argument becomes</p>
+$$\frac{m+d}{b} + c = \frac{m}{b} + d,$$
+<p>because $d$ is the fixed point of $x \mapsto x/b + c$. Therefore</p>
+$$S(m) = a\,S(m/b) + f(m+d),$$
+<p>which is in Master Theorem form. Since $T(n) = S(n-d)$ and $d$ is constant, the asymptotic bound usually carries back unchanged.</p>
+<pre class="mermaid">flowchart LR
+    A["T(n) = aT(n/b + c) + f(n)"] --> B["Shift: S(m) = T(m + d)"]
+    B --> C["S(m) = aS(m/b) + f(m + d)"]
+    C --> D["Solve for S"]
+    D --> E["Back-substitute: T(n) = S(n - d)"]</pre>
+<p><em>The shift turns an awkward recurrence into a standard one, which is solved and then translated back.</em></p>
+<p><strong>Worked example.</strong> Solve $T(n) = 2T(\lceil n/2 \rceil) + n$, with $T(n) = \Theta(1)$ for small $n$.</p>
+<p>Since $\lceil n/2 \rceil \le n/2 + 1$ and $T$ is assumed nondecreasing,</p>
+$$T(n) \le 2T(n/2 + 1) + n.$$
+<p>Here $b = 2$ and $c = 1$, so $d = 2$. Let $S(m) = T(m+2)$. Treating the inequality's right side as the recurrence to bound,</p>
+$$S(m) \le 2S(m/2) + m + 2.$$
+<p>The Master Theorem (case 2) gives $S(m) = O(m \log m)$, so $T(n) = S(n-2) = O(n \log n)$. A matching lower bound follows from $\lceil n/2 \rceil \ge n/2$, which yields $T(n) = \Theta(n \log n)$.</p>
+<p><strong>Problem-solving application.</strong> A divide-and-conquer routine with overlapping halves satisfies $T(n) = 4T(n/3 + 5) + n$. Find its growth rate.</p>
+<li><strong>Find the shift:</strong> $d = \dfrac{3 \cdot 5}{3-1} = 7.5$.</li>
+<li><strong>Transform:</strong> $S(m) = T(m + 7.5)$ gives $S(m) = 4S(m/3) + m + 7.5$.</li>
+<li><strong>Solve:</strong> The critical exponent is $\log_3 4 \approx 1.26$. Since $m + 7.5 = O(m^{1.26 - \epsilon})$, case 1 applies: $S(m) = \Theta(m^{\log_3 4})$.</li>
+<li><strong>Return:</strong> $T(n) = \Theta\big((n-7.5)^{\log_3 4}\big) = \Theta(n^{\log_3 4})$.</li>
+<p><strong>Caution.</strong> The base case must cover all $n$ near or below $d$, where the recursive argument $n/b + c$ is not smaller than $n$. Here, recursion is valid only for $n > 7.5$.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch2: Recursion (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

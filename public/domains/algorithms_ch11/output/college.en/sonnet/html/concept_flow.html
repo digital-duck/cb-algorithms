@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,36 +43,24 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="flow">Flow</h2>
-<p><strong>Definition.</strong> Let $f : \mathbb{R}^n \to \mathbb{R}^n$ be a smooth vector field and consider the autonomous ordinary differential equation</p>
-$$\dot{\mathbf{x}} = f(\mathbf{x}), \qquad \mathbf{x}(0) = \mathbf{x}_0.$$
-<p>Under the Picard–Lindelöf theorem, if $f$ is Lipschitz continuous on an open set $U \subseteq \mathbb{R}^n$, there exists a unique solution $\mathbf{x}(t)$ for $t$ in some interval $(-\varepsilon, \varepsilon)$. The <strong>flow</strong> of $f$ is the map</p>
-$$\phi : \mathbb{R} \times \mathbb{R}^n \to \mathbb{R}^n, \qquad \phi(t, \mathbf{x}_0) = \mathbf{x}(t),$$
-<p>where $\phi(t, \mathbf{x}_0)$ records the position at time $t$ of the trajectory that starts at $\mathbf{x}_0$. For each fixed $t$, the map $\phi_t(\cdot) := \phi(t, \cdot)$ is a diffeomorphism; the collection $\{\phi_t\}_{t \in \mathbb{R}}$ forms a one-parameter group satisfying $\phi_0 = \mathrm{id}$ and $\phi_{s+t} = \phi_s \circ \phi_t$.</p>
-<p><strong>Worked example.</strong> Take $n = 2$ and $f(x, y) = (-y,\; x)$. The system $\dot{x} = -y$, $\dot{y} = x$ has the explicit solution</p>
-$$\phi\!\left(t,\begin{pmatrix}x_0\\y_0\end{pmatrix}\right) = \begin{pmatrix}\cos t & -\sin t\\ \sin t & \cos t\end{pmatrix}\begin{pmatrix}x_0\\y_0\end{pmatrix}.$$
-<p>Every initial point traces a circle of radius $r = \sqrt{x_0^2 + y_0^2}$ with period $2\pi$. The group property is immediate: $\phi_{s+t} = R_{s+t} = R_s R_t = \phi_s \circ \phi_t$, where $R_\theta$ denotes rotation by $\theta$.</p>
-<p><strong>Key theorem (Continuity of flow).</strong> If $f$ is $C^k$ ($k \geq 1$), then the flow $\phi(t, \mathbf{x}_0)$ is $C^k$ jointly in $(t, \mathbf{x}_0)$. In particular, the Jacobian $\partial \phi_t / \partial \mathbf{x}_0$ satisfies the <strong>variational equation</strong></p>
-$$\frac{d}{dt}\frac{\partial \phi_t}{\partial \mathbf{x}_0} = Df\!\left(\phi_t(\mathbf{x}_0)\right)\frac{\partial \phi_t}{\partial \mathbf{x}_0},$$
-<p>with initial condition $\partial \phi_0 / \partial \mathbf{x}_0 = I$. This linear ODE propagates small perturbations forward in time and is fundamental to stability analysis and Lyapunov exponents.</p>
-<p><strong>Lab cell.</strong></p>
-<pre><code>from sympy import symbols, cos, sin, Matrix, simplify
-
-t, x0, y0 = symbols('t x0 y0', real=True)
-
-# Flow of the rotation vector field f(x,y) = (-y, x)
-phi = Matrix([cos(t)*x0 - sin(t)*y0,
-              sin(t)*x0 + cos(t)*y0])
-
-# Verify group property: phi(s+t) = phi_s(phi_t(x0,y0))
-s = symbols('s', real=True)
-phi_t = phi                                      # phi(t, (x0,y0))
-phi_s_of_phi_t = phi_t.subs([(t, s), (x0, phi[0]), (y0, phi[1])])
-phi_sum = phi.subs(t, s + t)
-
-print(simplify(phi_s_of_phi_t - phi_sum))       # Expected: Matrix([0, 0])</code></pre>
-<p>Running this cell confirms $\phi_s \circ \phi_t = \phi_{s+t}$ symbolically, grounding the abstract group law in a concrete computation.</p>
+<p><strong>Definition.</strong> Let $G=(V,E)$ be a directed graph with a source $s$, a sink $t$, and a capacity $c(e)\ge 0$ on each edge. A <strong>flow</strong> is a function $f: E \to \mathbb{R}_{\ge 0}$ satisfying <strong>conservation</strong> at every vertex $v \ne s,t$:</p>
+$$\sum_{e \text{ into } v} f(e) \;=\; \sum_{e \text{ out of } v} f(e).$$
+<p>A flow is <strong>feasible</strong> if it also obeys $0 \le f(e) \le c(e)$ on every edge. Its <strong>value</strong> is the net amount leaving the source:</p>
+$$|f| = \sum_{e \text{ out of } s} f(e) - \sum_{e \text{ into } s} f(e).$$
+<p>Think of water in pipes: junctions neither create nor store water.</p>
+<p><strong>Worked example.</strong> Each edge below is labeled flow/capacity.</p>
+<p>| Edge | $s\to a$ | $s\to b$ | $a\to b$ | $a\to t$ | $b\to t$ | |---|---|---|---|---|---| | $f/c$ | 8/10 | 5/5 | 3/15 | 5/5 | 8/10 |</p>
+<p>At $a$, inflow is $8$ and outflow is $3+5=8$. At $b$, inflow is $5+3=8$ and outflow is $8$. No edge exceeds its capacity, so $f$ is feasible, with $|f| = 8+5 = 13$.</p>
+<p><strong>Key theorem.</strong> Split $V$ into sets $S \ni s$ and $T \ni t$. This is an <strong>$s$–$t$ cut</strong>. Then $|f|$ equals the flow from $S$ to $T$ minus the flow from $T$ to $S$.</p>
+<p><em>Proof.</em> Add up (outflow − inflow) over all vertices in $S$. Conservation makes every term zero except the one for $s$, so the sum is $|f|$. In the same sum, an edge with both ends in $S$ is counted once positively and once negatively, so it cancels. Only edges crossing the cut remain. $\qquad\blacksquare$</p>
+<p>It follows that $|f| \le c(S,T)$, the total capacity of edges from $S$ to $T$.</p>
+<p><strong>Problem-solving application.</strong> Is $13$ the maximum? First, look for a bound. The cut $S=\{s\}$ has capacity $10+5=15$, so no feasible flow can exceed $15$.</p>
+<p>Next, look for a path with spare capacity. The path $s\to a\to b\to t$ has spare capacities $2$, $12$, and $2$. The smallest is $2$, so we push $2$ more units along the whole path:</p>
+$$f(s\to a)=10,\quad f(a\to b)=5,\quad f(b\to t)=10.$$
+<p>Conservation still holds, because each interior vertex gains $2$ in and $2$ out. Now $|f|=15$, which matches the cut bound, so the flow is <strong>maximum</strong>.</p>
+<p>This gives a general strategy: increase the flow along paths, then certify optimality with a cut of equal capacity. The full Ford–Fulkerson method also allows a path to <em>cancel</em> flow on an edge by traversing it backward, which corrects earlier poor routing choices.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

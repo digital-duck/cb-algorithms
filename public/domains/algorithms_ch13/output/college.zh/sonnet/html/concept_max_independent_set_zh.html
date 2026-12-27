@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Max Independent Set | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="max-independent-set">Max Independent Set</h2>
+<p><strong>定义.</strong> 给定无向图 $G=(V,E)$。若顶点子集 $S\subseteq V$ 中任意两点之间都没有边，则称 $S$ 为<strong>独立集</strong>。最大独立集问题要求计算独立集的最大规模，记作<strong>独立数</strong> $\alpha(G)$。注意“极大”（无法再加入任何顶点）不等于“最大”（规模最大）。</p>
+<p><strong>定理（与顶点覆盖互补）.</strong> 设 $n=|V|$，$\tau(G)$ 为最小顶点覆盖的大小，则 $\alpha(G)+\tau(G)=n$。</p>
+<p><em>证明：</em> $S$ 是独立集 $\iff$ 没有边的两端都在 $S$ 中 $\iff$ 每条边至少有一端在 $V\setminus S$ 中 $\iff$ $V\setminus S$ 是顶点覆盖。因此最大的 $S$ 对应最小的覆盖。$\qquad\blacksquare$</p>
+<p><strong>例题.</strong> 求五元环 $C_5$ 的 $\alpha$。</p>
+<li><strong>下界：</strong> 顶点 $\{1,3\}$ 互不相邻，故 $\alpha\ge 2$。</li>
+<li><strong>上界：</strong> 每个选中的顶点覆盖 2 条边，且独立集中各点覆盖的边互不重复。所以 $2|S|\le 5$，即 $|S|\le 2$。</li>
+<p>因此 $\alpha(C_5)=2$。“构造下界、证明上界”是解这类题的标准方法。</p>
+<p><strong>解题应用.</strong> 一般图上该问题是 NP 难的。对任一顶点 $v$，要么不选它，要么选它并删去其闭邻域 $N[v]$：</p>
+$$\alpha(G)=\max\{\alpha(G-v),\;1+\alpha(G-N[v])\}$$
+<p>若每次选度数至少为 1 的顶点，则 $T(n)\le T(n-1)+T(n-2)+\mathrm{poly}(n)$，运行时间为 $O^*(1.619^n)$，优于枚举全部 $2^n$ 个子集。</p>
+<p>在<strong>树</strong>上则可用动态规划在 $O(n)$ 时间内求解。令 $f_1(v)$、$f_0(v)$ 分别表示选与不选 $v$ 时，以 $v$ 为根的子树的最优值，$c$ 取遍 $v$ 的子节点：</p>
+$$f_1(v)=1+\sum_c f_0(c),\qquad f_0(v)=\sum_c \max\{f_0(c),f_1(c)\}$$
+<p><strong>演练：</strong> 树的边为 $12, 13, 24, 25, 36$，以 1 为根。</p>
+<p>| 顶点 | $f_1$ | $f_0$ | |---|---|---| | 叶子 4、5、6 | 1 | 0 | | 2 | 1 | 2 | | 3 | 1 | 1 | | 1 | $1+2+1=4$ | $2+1=3$ |</p>
+<p>所以 $\alpha=\max\{4,3\}=4$，对应 $S=\{1,4,5,6\}$。其补集 $\{2,3\}$ 恰为最小顶点覆盖，与定理一致。</p>
+<p><strong>练习：</strong> 证明一般的环满足 $\alpha(C_n)=\lfloor n/2\rfloor$。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

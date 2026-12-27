@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wfs All Disconnected | Algorithms Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="wfs-all-disconnected">Wfs All Disconnected</h2>
+<p><strong>Definition.</strong> Whatever-first search, $\text{WFS}(s)$, puts $s$ into a "bag". It then repeatedly removes a vertex and, if that vertex is unmarked, marks it and puts all its neighbors into the bag. A single call reaches only the vertices connected to $s$. The wrapper <strong>WFSAll</strong> covers the whole graph:</p>
+<pre><code>WFSAll(G):
+    unmark all vertices
+    for each vertex v in G:
+        if v is unmarked:
+            WFS(v)          // shares the same marks</code></pre>
+<p><strong>Theorem.</strong> In an undirected graph $G=(V,E)$, WFSAll marks every vertex and calls WFS exactly once per connected component.</p>
+<p><strong>Proof.</strong> The loop examines every $v$, so each vertex is either already marked or gets marked by $\text{WFS}(v)$. A call $\text{WFS}(v)$ marks exactly the component containing $v$. Therefore no later vertex in that component can start another call. $\qquad\blacksquare$</p>
+<p>With a stack or queue as the bag, each vertex is marked once and each edge causes at most two insertions. The total time is therefore $O(V+E)$. Running WFS from every vertex with <em>fresh</em> marks could instead cost $O(V(V+E))$.</p>
+<p><strong>Worked example.</strong></p>
+<pre class="mermaid">graph LR
+    A((A)) --- B((B))
+    B --- C((C))
+    A --- C
+    D((D)) --- E((E))
+    F((F))</pre>
+<p><em>A graph with three connected components.</em></p>
+<p>Scan the vertices alphabetically:</p>
+<li>$A$ is unmarked, so $\text{WFS}(A)$ marks $A, B, C$.</li>
+<li>$B$ and $C$ are already marked, so skip them.</li>
+<li>$D$ is unmarked, so $\text{WFS}(D)$ marks $D, E$.</li>
+<li>$E$ is skipped.</li>
+<li>$F$ is unmarked, so $\text{WFS}(F)$ marks $F$.</li>
+<p>There are three calls, hence three components.</p>
+<p><strong>Problem-solving application.</strong> A network has computers $1,\dots,n$ and a list of cables. What is the minimum number of new cables needed to connect everything?</p>
+<p>Model computers as vertices and cables as edges. Modify WFSAll to label components:</p>
+<pre><code>count = 0
+for each vertex v:
+    if v is unmarked:
+        count = count + 1
+        WFS(v), setting comp[u] = count for each vertex u it marks
+return count - 1</code></pre>
+<p>If there are $k \ge 1$ components, one new cable can reduce $k$ by at most $1$, so at least $k-1$ cables are necessary. Linking a representative of component $i$ to one of component $i+1$, for $i=1,\dots,k-1$, shows that $k-1$ cables suffice. The labels also answer "Can $x$ reach $y$?" in $O(1)$ time: check whether <code>comp[x] == comp[y]</code>.</p>
+<p><strong>Caution.</strong> In <em>directed</em> graphs, WFSAll still visits every vertex, but the number of calls depends on the scan order. It does not count strongly or weakly connected components. For the single edge $A\to B$, starting at $A$ gives one call, while starting at $B$ gives two.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch6: Basic Graph Algorithms (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

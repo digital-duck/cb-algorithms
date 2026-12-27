@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maxflow Mincut Theorem | Algorithms Ch12</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="maxflow-mincut-theorem">Maxflow Mincut Theorem</h2>
+<p><strong>定义。</strong> 流网络是有向图 $G=(V,E)$，每条边有容量 $c(u,v)\ge 0$，并指定源点 $s$ 与汇点 $t$。可行流 $f$ 须满足容量限制 $0\le f\le c$，且除 $s,t$ 外每个顶点流入量等于流出量。流值 $|f|$ 是 $s$ 的净流出量。一个 $s$-$t$ 割 $(S,T)$ 把顶点分成两部分（$s\in S$，$t\in T$），其容量 $c(S,T)$ 只计从 $S$ 指向 $T$ 的边。</p>
+<p><strong>定理（最大流最小割）。</strong></p>
+$$\max_f |f| = \min_{(S,T)} c(S,T)$$
+<p><strong>证明。</strong></p>
+<li><strong>弱对偶</strong>：对任意流和任意割，由流量守恒得</li>
+$$|f| = f(S\to T) - f(T\to S) \le c(S,T).$$
+<li><strong>取等</strong>：设 $f$ 为最大流，则残量网络中不存在从 $s$ 到 $t$ 的增广路，否则流值还能增大。令 $S$ 为残量网络中从 $s$ 可达的顶点集，则 $t\notin S$。此时 $S\to T$ 的边必然全部满载，$T\to S$ 的边流量必然为零，故 $|f|=c(S,T)$。∎</li>
+<p><strong>例题。</strong> 边容量为：$s\to a:10$，$s\to b:8$，$a\to b:5$，$a\to t:4$，$b\to t:12$。</p>
+<p>依次增广：</p>
+<p>| 增广路 | 增加流量 | |---|---| | $s\to a\to t$ | 4 | | $s\to b\to t$ | 8 | | $s\to a\to b\to t$ | 4 |</p>
+<p>总流值为 $16$。此时残量网络中，$s$ 可达 $a$（剩余 2），$a$ 可达 $b$（剩余 1），但无法到达 $t$。因此 $S=\{s,a,b\}$，割容量为 $4+12=16$，与流值相等，证明 16 就是最大流。</p>
+<p><strong>解题应用：瓶颈扩容。</strong> 若上例是输水管网，只能扩建管道 $a\to t$，扩容 $\Delta$，吞吐量能提高多少？</p>
+<p>列出全部四个割的容量：</p>
+<p>| $S$ | 容量 | |---|---| | $\{s\}$ | $18$ | | $\{s,a\}$ | $17$ | | $\{s,b\}$ | $22$ | | $\{s,a,b\}$ | $16+\Delta$ |</p>
+<p>因此新的最大流为 $\min(17,\ 16+\Delta)$。扩容超过 1 个单位就是浪费，因为瓶颈已转移到割 $\{s,a\}$。</p>
+<p><strong>解题要点：</strong> 先用 Edmonds–Karp 算法（$O(VE^2)$）求最大流，再从 $s$ 做一次搜索（$O(V+E)$）即可得到最小割。要提高吞吐量，必须扩容割边；但若存在多个容量相同或接近的割，只扩一条边的收益可能很有限。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch12: Applications of Flows and Cuts (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sat | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="sat">Sat</h2>
+<p><strong>定义。</strong> 布尔可满足性问题（SAT）问的是：给定布尔公式 $\varphi(x_1,\dots,x_n)$，是否存在赋值 $a\in\{0,1\}^n$，使 $\varphi(a)=1$？若存在，称 $\varphi$ <strong>可满足</strong>，否则称为<strong>不可满足</strong>。</p>
+<p>SAT 求解器通常处理<strong>合取范式</strong>（CNF）：公式是若干子句的“与”（$\land$），每个子句是若干文字（变量 $x$ 或其否定 $\neg x$）的“或”（$\lor$）。因此，每个子句都必须至少有一个文字为真。</p>
+<p><strong>例题。</strong> 判断下式是否可满足：</p>
+$$\varphi=(x_1\lor x_2)\land(\neg x_1\lor x_3)\land(\neg x_2\lor\neg x_3)\land(x_1\lor\neg x_3)$$
+<p>分情况讨论 $x_1$：</p>
+<li>若 $x_1=1$：第二个子句迫使 $x_3=1$，第三个子句又迫使 $x_2=0$。代入检验，四个子句全部为真。</li>
+<li>若 $x_1=0$：第一个子句迫使 $x_2=1$，第三个子句迫使 $x_3=0$，同样满足全部子句。</li>
+<p>所以 $\varphi$ 可满足，$(1,0,1)$ 和 $(0,1,0)$ 都是解。这种“由只剩一种选择的子句推出变量值”的方法称为<strong>单元传播</strong>，是 DPLL 算法的核心。</p>
+<p><strong>定理（Cook–Levin）。</strong> SAT 是 NP 完全问题。</p>
+<p><em>证明思路：</em> (1) SAT 属于 NP：给定一组赋值，只需扫描一遍公式即可验证，时间与公式长度成线性关系。(2) SAT 是 NP 难的：任一 NP 问题的验证过程，都能在多项式时间内编码为布尔公式，使该公式可满足当且仅当原问题的答案为“是”。</p>
+<p>暴力枚举需检查 $2^n$ 组赋值，时间为 $O(2^n\cdot L)$，其中 $L$ 是公式长度。目前尚未发现多项式时间算法；若存在，则 $\mathrm{P}=\mathrm{NP}$。注意特例：2-SAT 可在线性时间内求解，而 3-SAT 仍是 NP 完全的。</p>
+<p><strong>解题应用：图着色。</strong> 能否用两种颜色给三角形的顶点 $a,b,c$ 着色，使相邻顶点颜色不同？</p>
+<li><strong>设变量：</strong> $x_v=1$ 表示顶点 $v$ 涂红色，$x_v=0$ 表示涂蓝色。</li>
+<li><strong>写约束：</strong> 每条边 $(u,v)$ 要求两端异色：</li>
+$$(x_u\lor x_v)\land(\neg x_u\lor\neg x_v)$$
+<p>三条边共得到 6 个子句。</p>
+<li><strong>求解：</strong> 设 $x_a=1$，传播得 $x_b=0$、$x_c=0$，于是子句 $(x_b\lor x_c)$ 为假。设 $x_a=0$，则 $x_b=x_c=1$，子句 $(\neg x_b\lor\neg x_c)$ 为假。</li>
+<li><strong>结论：</strong> 公式不可满足，因此三角形不能用两种颜色正确着色。</li>
+<p><strong>建模要诀：</strong> 先确定每个变量代表什么，再把每条规则翻译成子句。排课、电路验证和软件依赖解析都可以按此方式交给 SAT 求解器处理。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

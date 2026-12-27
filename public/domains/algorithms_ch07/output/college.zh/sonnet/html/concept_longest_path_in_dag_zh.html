@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Longest Path In Dag | Algorithms Ch07</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="longest-path-in-dag">Longest Path In Dag</h2>
+<p><strong>定义</strong>：给定带权有向无环图（DAG）$G=(V,E)$、权函数 $w:E\to\mathbb{R}$ 以及顶点 $s,t$，求从 $s$ 到 $t$ 的总权重最大的路径。一般图上的最长简单路径是 NP 难问题；但 DAG 没有环，任何路径都不会重复访问顶点，因而可在线性时间内求解。</p>
+<p>设 $L(v)$ 为从 $v$ 到 $t$ 的最长路径权重，则</p>
+$$
+L(v)=\begin{cases}0, & v=t\\ \max\limits_{(v,u)\in E}\big[w(v,u)+L(u)\big], & v\ne t\end{cases}
+$$
+<p>约定空集的最大值为 $-\infty$，表示无法到达 $t$。</p>
+<p><strong>正确性</strong>（归纳法）：按逆拓扑序考虑顶点。任一从 $v\ne t$ 到 $t$ 的路径，必先走某条边 $(v,u)$，其余部分是从 $u$ 到 $t$ 的路径，且该部分必须最优，否则替换后可得更长路径。无环性保证计算 $L(v)$ 时不会循环依赖 $L(v)$ 自身。</p>
+<p>用记忆化 DFS（即按后序求值）时，每个顶点只计算一次，每条边只检查一次，时间为 $O(V+E)$，空间为 $O(V)$。</p>
+<pre class="mermaid">graph LR
+    s((s)) -->|3| a((a))
+    s -->|2| b((b))
+    a -->|4| b
+    a -->|2| t((t))
+    b -->|5| t</pre>
+<p><em>示例 DAG：边上数字为权重，最长路径为 s→a→b→t。</em></p>
+<p><strong>例题</strong>：对上图按后序求值：</p>
+<li>$L(t)=0$</li>
+<li>$L(b)=5+0=5$</li>
+<li>$L(a)=\max(4+5,\;2+0)=9$</li>
+<li>$L(s)=\max(3+9,\;2+5)=12$</li>
+<p>记录每步取得最大值的后继，即可还原路径 $s\to a\to b\to t$。注意，贪心地选当前权重最大的边并不总是正确，动态规划则比较了所有后续选择。</p>
+<p><strong>解题应用：项目关键路径</strong>。任务依赖关系构成 DAG，最短工期等于耗时最长的依赖链。当权重在顶点（任务耗时 $d$）上时，递推改为 $F(v)=d(v)+\max_{u\in \text{后继}(v)}F(u)$，无后继时取最大值为 0。</p>
+<pre><code>from functools import lru_cache
+
+d = {"设计": 3, "后端": 6, "前端": 4, "测试": 2}
+succ = {"设计": ["后端", "前端"], "后端": ["测试"],
+        "前端": ["测试"], "测试": []}
+
+@lru_cache(maxsize=None)
+def F(v):
+    return d[v] + max((F(u) for u in succ[v]), default=0)
+
+print(F("设计"))  # 11</code></pre>
+<p>关键路径为“设计→后端→测试”。缩短前端耗时不会缩短工期；缩短后端则可以，但缩短超过 2 天后，前端分支会成为新的瓶颈。</p>
+<p><strong>练习</strong>：若把上图中边 $(a,t)$ 的权重改为 10，最长路径如何变化？（答：$L(a)=10$，$L(s)=13$，路径变为 $s\to a\to t$。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch7: Depth-First Search (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

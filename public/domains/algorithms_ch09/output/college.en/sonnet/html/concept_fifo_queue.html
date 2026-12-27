@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,36 +43,36 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="fifo-queue">Fifo Queue</h2>
-<p><strong>Definition.</strong> A <em>first-in, first-out queue</em> (FIFO queue) is an abstract data type that maintains a linearly ordered collection of elements subject to two primary operations: <strong>enqueue</strong>, which inserts an element at one end (the <em>rear</em>), and <strong>dequeue</strong>, which removes an element from the opposite end (the <em>front</em>). Formally, let $Q = (q_1, q_2, \ldots, q_n)$ denote the state of a queue with $n$ elements. An enqueue of element $x$ produces $Q' = (q_1, q_2, \ldots, q_n, x)$, while a dequeue yields element $q_1$ and leaves $Q' = (q_2, \ldots, q_n)$. The invariant is strict: the element that has waited longest is always the next to be served. A dequeue on an empty queue is undefined and raises an error.</p>
-<p><strong>Worked Example.</strong> Suppose a print server processes jobs in arrival order. Jobs arrive in the sequence $J_1, J_2, J_3$ with arrival times $t = 0, 2, 5$ (seconds). Enqueuing each job in order gives $Q = (J_1, J_2, J_3)$. The server dequeues $J_1$ first, completing it at time $t = 3$; then dequeues $J_2$, completing it at time $t = 6$; finally $J_3$ completes at $t = 9$. The average waiting time is</p>
-$$\bar{W} = \frac{(0-0) + (3-2) + (6-5)}{3} = \frac{0 + 1 + 1}{3} \approx 0.67 \text{ s},$$
-<p>illustrating that FIFO scheduling minimises the maximum unfairness: no job is bypassed by a later arrival.</p>
-<p><strong>Key Theorem (Amortised $O(1)$ per Operation).</strong> When a FIFO queue is implemented with two stacks $S_\text{in}$ and $S_\text{out}$, each element is pushed onto $S_\text{in}$ exactly once and transferred to $S_\text{out}$ exactly once. Therefore the total cost of $n$ enqueue–dequeue pairs is $O(n)$, giving an <em>amortised</em> cost of $O(1)$ per operation, even though an individual dequeue may trigger an $O(k)$ transfer when $S_\text{out}$ is empty.</p>
-<p><strong>Lab Cell.</strong></p>
+<p><strong>Definition.</strong> A <strong>first-in-first-out (FIFO) queue</strong> is a sequence that supports two main operations:</p>
+<li>$\text{enqueue}(Q, x)$: add $x$ at the <strong>back</strong>.</li>
+<li>$\text{dequeue}(Q)$: remove and return the element at the <strong>front</strong>.</li>
+<p>Elements leave in exactly the order they arrived. If $Q = \langle q_1, \dots, q_n \rangle$, then enqueue gives $\langle q_1, \dots, q_n, x \rangle$, and dequeue returns $q_1$, leaving $\langle q_2, \dots, q_n \rangle$. With a linked list or circular array, each operation takes $O(1)$ time (amortized, if the array must resize).</p>
+<p><strong>Worked example.</strong> Starting with an empty queue:</p>
+<p>| Operation | Queue (front → back) | Returned | |---|---|---| | enqueue A | A | | | enqueue B | A, B | | | dequeue | B | A | | enqueue C | B, C | | | dequeue | C | B |</p>
+<p><strong>Problem-solving application: breadth-first search (BFS).</strong> To find the fewest edges from a source $s$ to every vertex, mark $s$ with $d(s)=0$ and enqueue it. Then repeatedly dequeue a vertex $u$. For each undiscovered neighbor $v$, set $d(v) = d(u)+1$ and enqueue $v$.</p>
 <pre><code>from collections import deque
-import sympy as sp
 
-# Build a FIFO queue and track waiting times symbolically
-arrival = [0, 2, 5]        # arrival times
-service = [3, 3, 3]        # service durations
-
-Q = deque()
-for j, (a, s) in enumerate(zip(arrival, service), start=1):
-    Q.append((f"J{j}", a, s))
-
-t = sp.Rational(0)
-wait_times = []
-for name, arr, svc in Q:
-    start = max(t, sp.Rational(arr))
-    wait  = start - sp.Rational(arr)
-    wait_times.append(wait)
-    t = start + sp.Rational(svc)
-
-avg_wait = sp.Rational(sum(wait_times), len(wait_times))
-sp.pprint(sp.Eq(sp.Symbol(r'\bar{W}'), avg_wait))</code></pre>
-<p>Running this cell confirms $\bar{W} = \tfrac{2}{3}$, matching the analytic result above.</p>
+def bfs(graph, s):
+    dist = {s: 0}
+    Q = deque([s])
+    while Q:
+        u = Q.popleft()          # O(1); list.pop(0) is O(n)
+        for v in graph[u]:
+            if v not in dist:    # mark when enqueued
+                dist[v] = dist[u] + 1
+                Q.append(v)
+    return dist</code></pre>
+<p><strong>Why FIFO gives shortest paths.</strong> The invariant is that the queue's distances are nondecreasing from front to back and differ by at most 1. It holds initially. Removing the front preserves it, and each appended vertex has distance $d(u)+1$, which is no smaller than any distance already queued and at most 1 more than the new front. So all vertices at distance $k$ are processed before any at distance $k+1$, and the first discovery of a vertex is along a shortest path.</p>
+<p>Each vertex is enqueued at most once and each adjacency list is scanned once, so BFS runs in $O(V+E)$ time.</p>
+<pre class="mermaid">graph LR
+    E["enqueue (back)"] --> C["C: d=2"]
+    C --> B["B: d=1"]
+    B --> A["A: d=1 (front)"]
+    A --> D["dequeue"]</pre>
+<p><em>Vertices enter at the back and leave from the front, so nearer vertices are processed first.</em></p>
+<p><strong>Try it.</strong> For edges $s\!-\!a$, $s\!-\!b$, $a\!-\!c$, $b\!-\!c$, $c\!-\!t$, trace the queue. You should get dequeue order $s, a, b, c, t$ and $d(t)=3$. If you replace the FIFO queue with a last-in-first-out stack, the traversal becomes depth-first in character and loses the shortest-path guarantee.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch9: Shortest Paths (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

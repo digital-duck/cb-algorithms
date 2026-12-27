@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maximum Independent Set In Trees | Algorithms Ch04</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="maximum-independent-set-in-trees">Maximum Independent Set In Trees</h2>
+<p><strong>定义。</strong> 给定无向图 $G=(V,E)$，若顶点子集 $S\subseteq V$ 中任意两点之间都没有边，则称 $S$ 为<strong>独立集</strong>；顶点数最多的独立集称为<strong>最大独立集</strong>。一般图上该问题是 NP 困难的，但树没有环，删去一个顶点后各子树互不影响，因此可用<strong>树形动态规划</strong>在线性时间内求解。</p>
+<p><strong>递推关系。</strong> 任选根 $r$。对每个顶点 $v$（子节点集合为 $C(v)$）定义两个状态：</p>
+<li>$f(v,1)$：选 $v$ 时，以 $v$ 为根的子树的最大独立集大小；</li>
+<li>$f(v,0)$：不选 $v$ 时的最大值。</li>
+$$f(v,1)=1+\sum_{c\in C(v)} f(c,0),\qquad f(v,0)=\sum_{c\in C(v)}\max\{f(c,0),f(c,1)\}$$
+<p>答案为 $\max\{f(r,0),f(r,1)\}$。</p>
+<p><strong>正确性。</strong> 对子树高度作归纳。叶子满足 $f=(f(v,0),f(v,1))=(0,1)$，显然正确。对内部节点，若选 $v$，则所有子节点都不能选；若不选 $v$，各子节点可自由决定。不同子树之间没有边，故各子树可独立取最优再求和。∎</p>
+<p><strong>示例。</strong> 边为 $1\!-\!2,\ 1\!-\!3,\ 2\!-\!4,\ 2\!-\!5,\ 3\!-\!6$，以 $1$ 为根。</p>
+<pre class="mermaid">graph TD
+    1((1)) --- 2((2))
+    1 --- 3((3))
+    2 --- 4((4))
+    2 --- 5((5))
+    3 --- 6((6))</pre>
+<p><em>示例树：以顶点 1 为根。</em></p>
+<p>自底向上计算 $(f_0,f_1)$：</p>
+<p>| 顶点 | $f_0$ | $f_1$ | |---|---|---| | 4, 5, 6 | 0 | 1 | | 2 | $1+1=2$ | $1+0+0=1$ | | 3 | 1 | $1+0=1$ | | 1 | $2+1=3$ | $1+2+1=4$ |</p>
+<p>最大值为 $4$。回溯可得方案 $\{1,4,5,6\}$。</p>
+<p><strong>解题应用。</strong></p>
+<pre><code>def mis(adj, root):
+    parent, order = {root: None}, [root]
+    for v in order:                 # 迭代遍历，避免递归过深
+        for u in adj[v]:
+            if u != parent[v]:
+                parent[u] = v
+                order.append(u)
+    f0 = {v: 0 for v in order}
+    f1 = {v: 1 for v in order}      # 带权版本：初值改为 w[v]
+    for v in reversed(order[1:]):   # 子节点先于父节点
+        p = parent[v]
+        f0[p] += max(f0[v], f1[v])
+        f1[p] += f0[v]
+    return max(f0[root], f1[root])</code></pre>
+<p>每条边只被处理常数次，时间与空间复杂度均为 $O(n)$。</p>
+<p><strong>贪心视角。</strong> 对任意叶子 $\ell$，总存在包含它的最大独立集：若某最优解不含 $\ell$，则必含其父节点 $p$（否则可直接加入 $\ell$）；用 $\ell$ 替换 $p$，大小不变。因此可反复“选叶子、删去叶子及其父节点”。但在<strong>带权</strong>情形下，这一交换论证失效（父节点权重可能更大），应使用动态规划。</p>
+<p><strong>练习。</strong> “公司聚会”问题：员工构成一棵上下级树，每人有一个快乐值，直接上下级不能同时出席，求快乐值总和的最大值。提示：这正是带权最大独立集。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch4: Dynamic Programming (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

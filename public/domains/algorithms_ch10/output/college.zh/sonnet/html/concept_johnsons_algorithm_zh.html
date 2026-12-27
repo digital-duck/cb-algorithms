@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Johnsons Algorithm | Algorithms Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="johnsons-algorithm">Johnsons Algorithm</h2>
+<p><strong>定义。</strong> Johnson 算法求带权有向图 $G=(V,E)$ 的全源最短路径（APSP），允许负权边，但不允许负权环。Dijkstra 更快，却要求边权非负。为此，算法给每个顶点赋一个"价格"（势能）$h(v)$，并重新定义边权：</p>
+$$\hat w(u,v)=w(u,v)+h(u)-h(v)$$
+<p>步骤如下：</p>
+<li>添加超级源点 $s$，向每个顶点连一条权为 0 的边。</li>
+<li>从 $s$ 运行一次 Bellman-Ford，令 $h(v)=\delta(s,v)$；若检测到负环则终止。</li>
+<li>删去 $s$，在权 $\hat w$ 上从每个顶点运行 Dijkstra。</li>
+<li>还原距离：$\delta(u,v)=\hat\delta(u,v)-h(u)+h(v)$。</li>
+<p><strong>定理。</strong> $\hat w\ge 0$，且重新赋权不改变最短路径。</p>
+<p><strong>证明。</strong> 由三角不等式 $h(v)\le h(u)+w(u,v)$，得 $\hat w(u,v)\ge 0$。对任意路径 $p: u\leadsto v$，中间顶点的价格逐项抵消：$\hat w(p)=w(p)+h(u)-h(v)$。所有 $u\to v$ 路径都平移同一常数，故最短者不变。$\qquad\blacksquare$</p>
+<p><strong>复杂度。</strong> Bellman-Ford 为 $O(VE)$；$V$ 次二叉堆 Dijkstra 为 $O(VE\log V)$（设 $E\ge V$）。总计 $O(VE\log V)$，在稀疏图上优于 Floyd-Warshall 的 $O(V^3)$。</p>
+<p><strong>例题。</strong> 边为 $A\to B\,(-2)$，$B\to C\,(3)$，$A\to C\,(4)$。</p>
+<li>价格：$h(A)=0,\ h(B)=-2,\ h(C)=0$（$C$ 经超级源点直达为 0，优于经 $B$ 的 1）。</li>
+<li>新权：$\hat w_{AB}=-2+0-(-2)=0$，$\hat w_{BC}=3-2-0=1$，$\hat w_{AC}=4+0-0=4$。</li>
+<li>从 $A$ 运行 Dijkstra：$\hat\delta(A,C)=\min(4,\,0+1)=1$。</li>
+<li>还原：$\delta(A,C)=1-0+0=1$，与路径 $A\to B\to C$ 的原权和 $-2+3=1$ 一致。</li>
+<pre class="mermaid">graph LR
+    A((A: h=0)) -->|"-2 → 0"| B((B: h=-2))
+    B -->|"3 → 1"| C((C: h=0))
+    A -->|"4 → 4"| C</pre>
+<p><em>图示：各边标注"原权 → 新权"，重新赋权后全部非负。</em></p>
+<p><strong>解题应用。</strong> 某物流网络有 $V=10^4$ 个站点、$E=5\times10^4$ 条路线，部分路线有补贴（负成本），需要所有站点对的最低成本。</p>
+<li><strong>选型：</strong> $VE\log_2 V\approx 6.6\times10^9$，而 $V^3=10^{12}$，应选 Johnson 算法，理论运算量约少两个数量级。</li>
+<li><strong>常见陷阱：</strong> 不能给所有边统一加一个常数来消除负权。这会按边数惩罚路径：$k$ 条边的路径增加 $kC$，可能改变最短路径。价格函数则只依赖起点和终点。</li>
+<li><strong>增量思考：</strong> 若之后只新增非负成本的新边 $(u,v)$，仍须检查 $w+h(u)-h(v)\ge 0$。若不满足，旧价格失效，需重新运行 Bellman-Ford。</li>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch10: All-Pairs Shortest Paths (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

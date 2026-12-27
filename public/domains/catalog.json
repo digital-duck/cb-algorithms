@@ -78,6 +78,54 @@
         "file": "output/college.zh/sonnet/html/book_fast_exponentiation_zh.html",
         "model": "sonnet",
         "language": "zh"
+      },
+      {
+        "target": "recursion_tree",
+        "file": "output/college.en/sonnet/html/book_recursion_tree.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "domain_transformation",
+        "file": "output/college.en/sonnet/html/book_domain_transformation.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "mergesort",
+        "file": "output/college.zh/sonnet/html/book_mergesort_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "quicksort",
+        "file": "output/college.zh/sonnet/html/book_quicksort_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "median_of_medians",
+        "file": "output/college.zh/sonnet/html/book_median_of_medians_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "karatsuba_multiplication",
+        "file": "output/college.zh/sonnet/html/book_karatsuba_multiplication_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "recursion_tree",
+        "file": "output/college.zh/sonnet/html/book_recursion_tree_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "domain_transformation",
+        "file": "output/college.zh/sonnet/html/book_domain_transformation_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       }
     ],
     "generated_concepts": [
@@ -106,6 +154,20 @@
         "name": "divide_and_conquer_zh",
         "label": "Divide And Conquer Zh",
         "file": "output/college.zh/sonnet/html/concept_divide_and_conquer_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "domain_transformation",
+        "label": "Domain Transformation",
+        "file": "output/college.en/sonnet/html/concept_domain_transformation.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "domain_transformation_zh",
+        "label": "Domain Transformation Zh",
+        "file": "output/college.zh/sonnet/html/concept_domain_transformation_zh.html",
         "model": "sonnet",
         "language": "zh"
       },
@@ -152,11 +214,25 @@
         "language": "en"
       },
       {
+        "name": "karatsuba_multiplication_zh",
+        "label": "Karatsuba Multiplication Zh",
+        "file": "output/college.zh/sonnet/html/concept_karatsuba_multiplication_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "median_of_medians",
         "label": "Median Of Medians",
         "file": "output/college.en/sonnet/html/concept_median_of_medians.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "median_of_medians_zh",
+        "label": "Median Of Medians Zh",
+        "file": "output/college.zh/sonnet/html/concept_median_of_medians_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "merge_subroutine",
@@ -166,11 +242,25 @@
         "language": "en"
       },
       {
+        "name": "merge_subroutine_zh",
+        "label": "Merge Subroutine Zh",
+        "file": "output/college.zh/sonnet/html/concept_merge_subroutine_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "mergesort",
         "label": "Mergesort",
         "file": "output/college.en/sonnet/html/concept_mergesort.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "mergesort_zh",
+        "label": "Mergesort Zh",
+        "file": "output/college.zh/sonnet/html/concept_mergesort_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "partition_subroutine",
@@ -180,11 +270,25 @@
         "language": "en"
       },
       {
+        "name": "partition_subroutine_zh",
+        "label": "Partition Subroutine Zh",
+        "file": "output/college.zh/sonnet/html/concept_partition_subroutine_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "quickselect",
         "label": "Quickselect",
         "file": "output/college.en/sonnet/html/concept_quickselect.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "quickselect_zh",
+        "label": "Quickselect Zh",
+        "file": "output/college.zh/sonnet/html/concept_quickselect_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "quicksort",
@@ -194,6 +298,13 @@
         "language": "en"
       },
       {
+        "name": "quicksort_zh",
+        "label": "Quicksort Zh",
+        "file": "output/college.zh/sonnet/html/concept_quicksort_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "recurrence_relation",
         "label": "Recurrence Relation",
         "file": "output/college.en/sonnet/html/concept_recurrence_relation.html",
@@ -201,11 +312,32 @@
         "language": "en"
       },
       {
+        "name": "recurrence_relation_zh",
+        "label": "Recurrence Relation Zh",
+        "file": "output/college.zh/sonnet/html/concept_recurrence_relation_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "recursion",
         "label": "Recursion",
         "file": "output/college.en/sonnet/html/concept_recursion.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "recursion_tree",
+        "label": "Recursion Tree",
+        "file": "output/college.en/sonnet/html/concept_recursion_tree.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "recursion_tree_zh",
+        "label": "Recursion Tree Zh",
+        "file": "output/college.zh/sonnet/html/concept_recursion_tree_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "recursion_zh",
@@ -234,6 +366,13 @@
         "file": "output/college.en/sonnet/html/concept_split_multiply.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "split_multiply_zh",
+        "label": "Split Multiply Zh",
+        "file": "output/college.zh/sonnet/html/concept_split_multiply_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "tower_of_hanoi",
@@ -332,6 +471,30 @@
         "file": "output/college.zh/sonnet/html/book_game_tree_search_zh.html",
         "model": "sonnet",
         "language": "zh"
+      },
+      {
+        "target": "subset_sum",
+        "file": "output/college.zh/sonnet/html/book_subset_sum_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "text_segmentation",
+        "file": "output/college.zh/sonnet/html/book_text_segmentation_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "longest_increasing_subsequence",
+        "file": "output/college.zh/sonnet/html/book_longest_increasing_subsequence_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "optimal_binary_search_tree",
+        "file": "output/college.zh/sonnet/html/book_optimal_binary_search_tree_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       }
     ],
     "generated_concepts": [
@@ -357,11 +520,25 @@
         "language": "en"
       },
       {
+        "name": "binary_search_tree_zh",
+        "label": "Binary Search Tree Zh",
+        "file": "output/college.zh/sonnet/html/concept_binary_search_tree_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "brute_force_enumeration",
         "label": "Brute Force Enumeration",
         "file": "output/college.en/sonnet/html/concept_brute_force_enumeration.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "brute_force_enumeration_zh",
+        "label": "Brute Force Enumeration Zh",
+        "file": "output/college.zh/sonnet/html/concept_brute_force_enumeration_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "divide_and_conquer_root_choice",
@@ -371,11 +548,25 @@
         "language": "en"
       },
       {
+        "name": "divide_and_conquer_root_choice_zh",
+        "label": "Divide And Conquer Root Choice Zh",
+        "file": "output/college.zh/sonnet/html/concept_divide_and_conquer_root_choice_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "exponential_running_time",
         "label": "Exponential Running Time",
         "file": "output/college.en/sonnet/html/concept_exponential_running_time.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "exponential_running_time_zh",
+        "label": "Exponential Running Time Zh",
+        "file": "output/college.zh/sonnet/html/concept_exponential_running_time_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "game_tree",
@@ -427,6 +618,13 @@
         "language": "en"
       },
       {
+        "name": "include_exclude_recursion_zh",
+        "label": "Include Exclude Recursion Zh",
+        "file": "output/college.zh/sonnet/html/concept_include_exclude_recursion_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "index_formulation",
         "label": "Index Formulation",
         "file": "output/college.en/sonnet/html/concept_index_formulation.html",
@@ -434,11 +632,25 @@
         "language": "en"
       },
       {
+        "name": "index_formulation_zh",
+        "label": "Index Formulation Zh",
+        "file": "output/college.zh/sonnet/html/concept_index_formulation_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "longest_increasing_subsequence",
         "label": "Longest Increasing Subsequence",
         "file": "output/college.en/sonnet/html/concept_longest_increasing_subsequence.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "longest_increasing_subsequence_zh",
+        "label": "Longest Increasing Subsequence Zh",
+        "file": "output/college.zh/sonnet/html/concept_longest_increasing_subsequence_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "n_queens",
@@ -460,6 +672,13 @@
         "file": "output/college.en/sonnet/html/concept_optimal_binary_search_tree.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "optimal_binary_search_tree_zh",
+        "label": "Optimal Binary Search Tree Zh",
+        "file": "output/college.zh/sonnet/html/concept_optimal_binary_search_tree_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "recursion",
@@ -497,11 +716,25 @@
         "language": "en"
       },
       {
+        "name": "state_summary_minimization_zh",
+        "label": "State Summary Minimization Zh",
+        "file": "output/college.zh/sonnet/html/concept_state_summary_minimization_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "subsequence",
         "label": "Subsequence",
         "file": "output/college.en/sonnet/html/concept_subsequence.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "subsequence_zh",
+        "label": "Subsequence Zh",
+        "file": "output/college.zh/sonnet/html/concept_subsequence_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "subset_sum",
@@ -511,6 +744,13 @@
         "language": "en"
       },
       {
+        "name": "subset_sum_zh",
+        "label": "Subset Sum Zh",
+        "file": "output/college.zh/sonnet/html/concept_subset_sum_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "subtraction_recurrence_trick",
         "label": "Subtraction Recurrence Trick",
         "file": "output/college.en/sonnet/html/concept_subtraction_recurrence_trick.html",
@@ -518,11 +758,25 @@
         "language": "en"
       },
       {
+        "name": "subtraction_recurrence_trick_zh",
+        "label": "Subtraction Recurrence Trick Zh",
+        "file": "output/college.zh/sonnet/html/concept_subtraction_recurrence_trick_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "text_segmentation",
         "label": "Text Segmentation",
         "file": "output/college.en/sonnet/html/concept_text_segmentation.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "text_segmentation_zh",
+        "label": "Text Segmentation Zh",
+        "file": "output/college.zh/sonnet/html/concept_text_segmentation_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       }
     ],
     "tags": [
@@ -597,6 +851,48 @@
         "file": "output/college.zh/sonnet/html/book_text_segmentation_zh.html",
         "model": "sonnet",
         "language": "zh"
+      },
+      {
+        "target": "greedy_algorithm",
+        "file": "output/college.en/sonnet/html/book_greedy_algorithm.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "subset_sum",
+        "file": "output/college.zh/sonnet/html/book_subset_sum_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "longest_increasing_subsequence",
+        "file": "output/college.zh/sonnet/html/book_longest_increasing_subsequence_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "edit_distance",
+        "file": "output/college.zh/sonnet/html/book_edit_distance_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "optimal_binary_search_trees",
+        "file": "output/college.zh/sonnet/html/book_optimal_binary_search_trees_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "maximum_independent_set_in_trees",
+        "file": "output/college.zh/sonnet/html/book_maximum_independent_set_in_trees_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "greedy_algorithm",
+        "file": "output/college.zh/sonnet/html/book_greedy_algorithm_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       }
     ],
     "generated_concepts": [
@@ -636,6 +932,13 @@
         "language": "en"
       },
       {
+        "name": "edit_distance_zh",
+        "label": "Edit Distance Zh",
+        "file": "output/college.zh/sonnet/html/concept_edit_distance_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "fibonacci_numbers",
         "label": "Fibonacci Numbers",
         "file": "output/college.en/sonnet/html/concept_fibonacci_numbers.html",
@@ -650,11 +953,32 @@
         "language": "zh"
       },
       {
+        "name": "greedy_algorithm",
+        "label": "Greedy Algorithm",
+        "file": "output/college.en/sonnet/html/concept_greedy_algorithm.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "greedy_algorithm_zh",
+        "label": "Greedy Algorithm Zh",
+        "file": "output/college.zh/sonnet/html/concept_greedy_algorithm_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "longest_increasing_subsequence",
         "label": "Longest Increasing Subsequence",
         "file": "output/college.en/sonnet/html/concept_longest_increasing_subsequence.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "longest_increasing_subsequence_zh",
+        "label": "Longest Increasing Subsequence Zh",
+        "file": "output/college.zh/sonnet/html/concept_longest_increasing_subsequence_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "matrix_exponentiation_recurrence",
@@ -678,6 +1002,13 @@
         "language": "en"
       },
       {
+        "name": "maximum_independent_set_in_trees_zh",
+        "label": "Maximum Independent Set In Trees Zh",
+        "file": "output/college.zh/sonnet/html/concept_maximum_independent_set_in_trees_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "memoization",
         "label": "Memoization",
         "file": "output/college.en/sonnet/html/concept_memoization.html",
@@ -697,6 +1028,13 @@
         "file": "output/college.en/sonnet/html/concept_optimal_binary_search_trees.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "optimal_binary_search_trees_zh",
+        "label": "Optimal Binary Search Trees Zh",
+        "file": "output/college.zh/sonnet/html/concept_optimal_binary_search_trees_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "recurrence_relation",
@@ -734,11 +1072,25 @@
         "language": "en"
       },
       {
+        "name": "subproblem_evaluation_order_zh",
+        "label": "Subproblem Evaluation Order Zh",
+        "file": "output/college.zh/sonnet/html/concept_subproblem_evaluation_order_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "subset_sum",
         "label": "Subset Sum",
         "file": "output/college.en/sonnet/html/concept_subset_sum.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "subset_sum_zh",
+        "label": "Subset Sum Zh",
+        "file": "output/college.zh/sonnet/html/concept_subset_sum_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "text_segmentation",
@@ -760,6 +1112,13 @@
         "file": "output/college.en/sonnet/html/concept_tree_dynamic_programming.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "tree_dynamic_programming_zh",
+        "label": "Tree Dynamic Programming Zh",
+        "file": "output/college.zh/sonnet/html/concept_tree_dynamic_programming_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       }
     ],
     "tags": [
@@ -792,9 +1151,47 @@
         "file": "output/college.zh/sonnet/html/book_national_resident_matching_program_zh.html",
         "model": "sonnet",
         "language": "zh"
+      },
+      {
+        "target": "huffman_coding",
+        "file": "output/college.en/sonnet/html/book_huffman_coding.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "greedy_exchange_proof_pattern",
+        "file": "output/college.en/sonnet/html/book_greedy_exchange_proof_pattern.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "huffman_coding",
+        "file": "output/college.zh/sonnet/html/book_huffman_coding_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "greedy_exchange_proof_pattern",
+        "file": "output/college.zh/sonnet/html/book_greedy_exchange_proof_pattern_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       }
     ],
     "generated_concepts": [
+      {
+        "name": "exchange_argument",
+        "label": "Exchange Argument",
+        "file": "output/college.en/sonnet/html/concept_exchange_argument.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "exchange_argument_zh",
+        "label": "Exchange Argument Zh",
+        "file": "output/college.zh/sonnet/html/concept_exchange_argument_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
       {
         "name": "gale_shapley_algorithm",
         "label": "Gale Shapley Algorithm",
@@ -806,6 +1203,62 @@
         "name": "gale_shapley_algorithm_zh",
         "label": "Gale Shapley Algorithm Zh",
         "file": "output/college.zh/sonnet/html/concept_gale_shapley_algorithm_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "greedy_algorithm",
+        "label": "Greedy Algorithm",
+        "file": "output/college.en/sonnet/html/concept_greedy_algorithm.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "greedy_algorithm_zh",
+        "label": "Greedy Algorithm Zh",
+        "file": "output/college.zh/sonnet/html/concept_greedy_algorithm_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "greedy_exchange_proof_pattern",
+        "label": "Greedy Exchange Proof Pattern",
+        "file": "output/college.en/sonnet/html/concept_greedy_exchange_proof_pattern.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "greedy_exchange_proof_pattern_zh",
+        "label": "Greedy Exchange Proof Pattern Zh",
+        "file": "output/college.zh/sonnet/html/concept_greedy_exchange_proof_pattern_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "huffman_coding",
+        "label": "Huffman Coding",
+        "file": "output/college.en/sonnet/html/concept_huffman_coding.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "huffman_coding_zh",
+        "label": "Huffman Coding Zh",
+        "file": "output/college.zh/sonnet/html/concept_huffman_coding_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "interval_scheduling",
+        "label": "Interval Scheduling",
+        "file": "output/college.en/sonnet/html/concept_interval_scheduling.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "interval_scheduling_zh",
+        "label": "Interval Scheduling Zh",
+        "file": "output/college.zh/sonnet/html/concept_interval_scheduling_zh.html",
         "model": "sonnet",
         "language": "zh"
       },
@@ -838,6 +1291,20 @@
         "language": "zh"
       },
       {
+        "name": "optimal_tape_storage",
+        "label": "Optimal Tape Storage",
+        "file": "output/college.en/sonnet/html/concept_optimal_tape_storage.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "optimal_tape_storage_zh",
+        "label": "Optimal Tape Storage Zh",
+        "file": "output/college.zh/sonnet/html/concept_optimal_tape_storage_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "preference_list",
         "label": "Preference List",
         "file": "output/college.en/sonnet/html/concept_preference_list.html",
@@ -848,6 +1315,20 @@
         "name": "preference_list_zh",
         "label": "Preference List Zh",
         "file": "output/college.zh/sonnet/html/concept_preference_list_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "prefix_free_code",
+        "label": "Prefix Free Code",
+        "file": "output/college.en/sonnet/html/concept_prefix_free_code.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "prefix_free_code_zh",
+        "label": "Prefix Free Code Zh",
+        "file": "output/college.zh/sonnet/html/concept_prefix_free_code_zh.html",
         "model": "sonnet",
         "language": "zh"
       },
@@ -932,9 +1413,197 @@
         "file": "output/college.zh/sonnet/html/book_configuration_graph_zh.html",
         "model": "sonnet",
         "language": "zh"
+      },
+      {
+        "target": "degree",
+        "file": "output/college.en/sonnet/html/book_degree.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "subgraph",
+        "file": "output/college.en/sonnet/html/book_subgraph.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "planarity",
+        "file": "output/college.en/sonnet/html/book_planarity.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "adjacency_list",
+        "file": "output/college.en/sonnet/html/book_adjacency_list.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "adjacency_matrix",
+        "file": "output/college.en/sonnet/html/book_adjacency_matrix.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "depth_first_search",
+        "file": "output/college.en/sonnet/html/book_depth_first_search.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "breadth_first_search",
+        "file": "output/college.en/sonnet/html/book_breadth_first_search.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "best_first_search",
+        "file": "output/college.en/sonnet/html/book_best_first_search.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "wfs_all_disconnected",
+        "file": "output/college.en/sonnet/html/book_wfs_all_disconnected.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "finite_state_automaton_graph",
+        "file": "output/college.zh/sonnet/html/book_finite_state_automaton_graph_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "dependency_graph",
+        "file": "output/college.zh/sonnet/html/book_dependency_graph_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "subset_construction",
+        "file": "output/college.zh/sonnet/html/book_subset_construction_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "flood_fill",
+        "file": "output/college.zh/sonnet/html/book_flood_fill_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "degree",
+        "file": "output/college.zh/sonnet/html/book_degree_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "subgraph",
+        "file": "output/college.zh/sonnet/html/book_subgraph_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "planarity",
+        "file": "output/college.zh/sonnet/html/book_planarity_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "adjacency_list",
+        "file": "output/college.zh/sonnet/html/book_adjacency_list_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "adjacency_matrix",
+        "file": "output/college.zh/sonnet/html/book_adjacency_matrix_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "depth_first_search",
+        "file": "output/college.zh/sonnet/html/book_depth_first_search_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "breadth_first_search",
+        "file": "output/college.zh/sonnet/html/book_breadth_first_search_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "best_first_search",
+        "file": "output/college.zh/sonnet/html/book_best_first_search_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "wfs_all_disconnected",
+        "file": "output/college.zh/sonnet/html/book_wfs_all_disconnected_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       }
     ],
     "generated_concepts": [
+      {
+        "name": "adjacency_list",
+        "label": "Adjacency List",
+        "file": "output/college.en/sonnet/html/concept_adjacency_list.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "adjacency_list_zh",
+        "label": "Adjacency List Zh",
+        "file": "output/college.zh/sonnet/html/concept_adjacency_list_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "adjacency_matrix",
+        "label": "Adjacency Matrix",
+        "file": "output/college.en/sonnet/html/concept_adjacency_matrix.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "adjacency_matrix_zh",
+        "label": "Adjacency Matrix Zh",
+        "file": "output/college.zh/sonnet/html/concept_adjacency_matrix_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "best_first_search",
+        "label": "Best First Search",
+        "file": "output/college.en/sonnet/html/concept_best_first_search.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "best_first_search_zh",
+        "label": "Best First Search Zh",
+        "file": "output/college.zh/sonnet/html/concept_best_first_search_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "breadth_first_search",
+        "label": "Breadth First Search",
+        "file": "output/college.en/sonnet/html/concept_breadth_first_search.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "breadth_first_search_zh",
+        "label": "Breadth First Search Zh",
+        "file": "output/college.zh/sonnet/html/concept_breadth_first_search_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
       {
         "name": "configuration_graph",
         "label": "Configuration Graph",
@@ -957,11 +1626,39 @@
         "language": "en"
       },
       {
+        "name": "connectivity_zh",
+        "label": "Connectivity Zh",
+        "file": "output/college.zh/sonnet/html/concept_connectivity_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "cycle_acyclic",
         "label": "Cycle Acyclic",
         "file": "output/college.en/sonnet/html/concept_cycle_acyclic.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "cycle_acyclic_zh",
+        "label": "Cycle Acyclic Zh",
+        "file": "output/college.zh/sonnet/html/concept_cycle_acyclic_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "degree",
+        "label": "Degree",
+        "file": "output/college.en/sonnet/html/concept_degree.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "degree_zh",
+        "label": "Degree Zh",
+        "file": "output/college.zh/sonnet/html/concept_degree_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "dependency_graph",
@@ -971,11 +1668,39 @@
         "language": "en"
       },
       {
+        "name": "dependency_graph_zh",
+        "label": "Dependency Graph Zh",
+        "file": "output/college.zh/sonnet/html/concept_dependency_graph_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "depth_first_search",
+        "label": "Depth First Search",
+        "file": "output/college.en/sonnet/html/concept_depth_first_search.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "depth_first_search_zh",
+        "label": "Depth First Search Zh",
+        "file": "output/college.zh/sonnet/html/concept_depth_first_search_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "directed_edge",
         "label": "Directed Edge",
         "file": "output/college.en/sonnet/html/concept_directed_edge.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "directed_edge_zh",
+        "label": "Directed Edge Zh",
+        "file": "output/college.zh/sonnet/html/concept_directed_edge_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "directed_graph_concepts",
@@ -985,6 +1710,13 @@
         "language": "en"
       },
       {
+        "name": "directed_graph_concepts_zh",
+        "label": "Directed Graph Concepts Zh",
+        "file": "output/college.zh/sonnet/html/concept_directed_graph_concepts_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "finite_state_automaton_graph",
         "label": "Finite State Automaton Graph",
         "file": "output/college.en/sonnet/html/concept_finite_state_automaton_graph.html",
@@ -992,11 +1724,25 @@
         "language": "en"
       },
       {
+        "name": "finite_state_automaton_graph_zh",
+        "label": "Finite State Automaton Graph Zh",
+        "file": "output/college.zh/sonnet/html/concept_finite_state_automaton_graph_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "flood_fill",
         "label": "Flood Fill",
         "file": "output/college.en/sonnet/html/concept_flood_fill.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "flood_fill_zh",
+        "label": "Flood Fill Zh",
+        "file": "output/college.zh/sonnet/html/concept_flood_fill_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "graph",
@@ -1027,11 +1773,32 @@
         "language": "zh"
       },
       {
+        "name": "planarity",
+        "label": "Planarity",
+        "file": "output/college.en/sonnet/html/concept_planarity.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "planarity_zh",
+        "label": "Planarity Zh",
+        "file": "output/college.zh/sonnet/html/concept_planarity_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "reachability",
         "label": "Reachability",
         "file": "output/college.en/sonnet/html/concept_reachability.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "reachability_zh",
+        "label": "Reachability Zh",
+        "file": "output/college.zh/sonnet/html/concept_reachability_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "reduction",
@@ -1041,11 +1808,39 @@
         "language": "en"
       },
       {
+        "name": "reduction_zh",
+        "label": "Reduction Zh",
+        "file": "output/college.zh/sonnet/html/concept_reduction_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "spanning_tree",
         "label": "Spanning Tree",
         "file": "output/college.en/sonnet/html/concept_spanning_tree.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "spanning_tree_zh",
+        "label": "Spanning Tree Zh",
+        "file": "output/college.zh/sonnet/html/concept_spanning_tree_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "subgraph",
+        "label": "Subgraph",
+        "file": "output/college.en/sonnet/html/concept_subgraph.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "subgraph_zh",
+        "label": "Subgraph Zh",
+        "file": "output/college.zh/sonnet/html/concept_subgraph_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "subset_construction",
@@ -1055,11 +1850,39 @@
         "language": "en"
       },
       {
+        "name": "subset_construction_zh",
+        "label": "Subset Construction Zh",
+        "file": "output/college.zh/sonnet/html/concept_subset_construction_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "tree",
         "label": "Tree",
         "file": "output/college.en/sonnet/html/concept_tree.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "tree_zh",
+        "label": "Tree Zh",
+        "file": "output/college.zh/sonnet/html/concept_tree_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "undirected_edge",
+        "label": "Undirected Edge",
+        "file": "output/college.en/sonnet/html/concept_undirected_edge.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "undirected_edge_zh",
+        "label": "Undirected Edge Zh",
+        "file": "output/college.zh/sonnet/html/concept_undirected_edge_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "walk_path",
@@ -1069,11 +1892,39 @@
         "language": "en"
       },
       {
+        "name": "walk_path_zh",
+        "label": "Walk Path Zh",
+        "file": "output/college.zh/sonnet/html/concept_walk_path_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "wfs_all_disconnected",
+        "label": "Wfs All Disconnected",
+        "file": "output/college.en/sonnet/html/concept_wfs_all_disconnected.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "wfs_all_disconnected_zh",
+        "label": "Wfs All Disconnected Zh",
+        "file": "output/college.zh/sonnet/html/concept_wfs_all_disconnected_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "whatever_first_search",
         "label": "Whatever First Search",
         "file": "output/college.en/sonnet/html/concept_whatever_first_search.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "whatever_first_search_zh",
+        "label": "Whatever First Search Zh",
+        "file": "output/college.zh/sonnet/html/concept_whatever_first_search_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       }
     ],
     "tags": [
@@ -1154,6 +2005,42 @@
         "file": "output/college.zh/sonnet/html/book_cycle_detection_zh.html",
         "model": "sonnet",
         "language": "zh"
+      },
+      {
+        "target": "vertex_states",
+        "file": "output/college.en/sonnet/html/book_vertex_states.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "memoization",
+        "file": "output/college.zh/sonnet/html/book_memoization_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "dynamic_programming",
+        "file": "output/college.zh/sonnet/html/book_dynamic_programming_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "longest_path_in_dag",
+        "file": "output/college.zh/sonnet/html/book_longest_path_in_dag_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "tarjan_algorithm",
+        "file": "output/college.zh/sonnet/html/book_tarjan_algorithm_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "vertex_states",
+        "file": "output/college.zh/sonnet/html/book_vertex_states_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       }
     ],
     "generated_concepts": [
@@ -1207,6 +2094,13 @@
         "language": "en"
       },
       {
+        "name": "dependency_graph_zh",
+        "label": "Dependency Graph Zh",
+        "file": "output/college.zh/sonnet/html/concept_dependency_graph_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "depth_first_search",
         "label": "Depth First Search",
         "file": "output/college.en/sonnet/html/concept_depth_first_search.html",
@@ -1240,6 +2134,13 @@
         "file": "output/college.en/sonnet/html/concept_dynamic_programming.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "dynamic_programming_zh",
+        "label": "Dynamic Programming Zh",
+        "file": "output/college.zh/sonnet/html/concept_dynamic_programming_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "edge_classification",
@@ -1291,11 +2192,25 @@
         "language": "en"
       },
       {
+        "name": "longest_path_in_dag_zh",
+        "label": "Longest Path In Dag Zh",
+        "file": "output/college.zh/sonnet/html/concept_longest_path_in_dag_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "memoization",
         "label": "Memoization",
         "file": "output/college.en/sonnet/html/concept_memoization.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "memoization_zh",
+        "label": "Memoization Zh",
+        "file": "output/college.zh/sonnet/html/concept_memoization_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "preorder_postorder",
@@ -1375,11 +2290,25 @@
         "language": "en"
       },
       {
+        "name": "tarjan_algorithm_zh",
+        "label": "Tarjan Algorithm Zh",
+        "file": "output/college.zh/sonnet/html/concept_tarjan_algorithm_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "tarjan_low_function",
         "label": "Tarjan Low Function",
         "file": "output/college.en/sonnet/html/concept_tarjan_low_function.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "tarjan_low_function_zh",
+        "label": "Tarjan Low Function Zh",
+        "file": "output/college.zh/sonnet/html/concept_tarjan_low_function_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "topological_sort",
@@ -1392,6 +2321,20 @@
         "name": "topological_sort_zh",
         "label": "Topological Sort Zh",
         "file": "output/college.zh/sonnet/html/concept_topological_sort_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "vertex_states",
+        "label": "Vertex States",
+        "file": "output/college.en/sonnet/html/concept_vertex_states.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "vertex_states_zh",
+        "label": "Vertex States Zh",
+        "file": "output/college.zh/sonnet/html/concept_vertex_states_zh.html",
         "model": "sonnet",
         "language": "zh"
       }
@@ -1444,6 +2387,36 @@
         "file": "output/college.zh/sonnet/html/book_jarniks_algorithm_zh.html",
         "model": "sonnet",
         "language": "zh"
+      },
+      {
+        "target": "edge_contraction",
+        "file": "output/college.en/sonnet/html/book_edge_contraction.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "tie_breaking_rule",
+        "file": "output/college.en/sonnet/html/book_tie_breaking_rule.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "kruskals_algorithm",
+        "file": "output/college.zh/sonnet/html/book_kruskals_algorithm_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "edge_contraction",
+        "file": "output/college.zh/sonnet/html/book_edge_contraction_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "tie_breaking_rule",
+        "file": "output/college.zh/sonnet/html/book_tie_breaking_rule_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       }
     ],
     "generated_concepts": [
@@ -1467,6 +2440,27 @@
         "file": "output/college.en/sonnet/html/concept_disjoint_set_data_structure.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "disjoint_set_data_structure_zh",
+        "label": "Disjoint Set Data Structure Zh",
+        "file": "output/college.zh/sonnet/html/concept_disjoint_set_data_structure_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "edge_contraction",
+        "label": "Edge Contraction",
+        "file": "output/college.en/sonnet/html/concept_edge_contraction.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "edge_contraction_zh",
+        "label": "Edge Contraction Zh",
+        "file": "output/college.zh/sonnet/html/concept_edge_contraction_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "fibonacci_heap",
@@ -1532,6 +2526,13 @@
         "language": "en"
       },
       {
+        "name": "kruskals_algorithm_zh",
+        "label": "Kruskals Algorithm Zh",
+        "file": "output/college.zh/sonnet/html/concept_kruskals_algorithm_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "minimum_spanning_tree",
         "label": "Minimum Spanning Tree",
         "file": "output/college.en/sonnet/html/concept_minimum_spanning_tree.html",
@@ -1542,6 +2543,20 @@
         "name": "minimum_spanning_tree_zh",
         "label": "Minimum Spanning Tree Zh",
         "file": "output/college.zh/sonnet/html/concept_minimum_spanning_tree_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "mst_uniqueness",
+        "label": "Mst Uniqueness",
+        "file": "output/college.en/sonnet/html/concept_mst_uniqueness.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "mst_uniqueness_zh",
+        "label": "Mst Uniqueness Zh",
+        "file": "output/college.zh/sonnet/html/concept_mst_uniqueness_zh.html",
         "model": "sonnet",
         "language": "zh"
       },
@@ -1570,6 +2585,20 @@
         "name": "spanning_tree_zh",
         "label": "Spanning Tree Zh",
         "file": "output/college.zh/sonnet/html/concept_spanning_tree_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "tie_breaking_rule",
+        "label": "Tie Breaking Rule",
+        "file": "output/college.en/sonnet/html/concept_tie_breaking_rule.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "tie_breaking_rule_zh",
+        "label": "Tie Breaking Rule Zh",
+        "file": "output/college.zh/sonnet/html/concept_tie_breaking_rule_zh.html",
         "model": "sonnet",
         "language": "zh"
       },
@@ -1632,6 +2661,66 @@
         "file": "output/college.zh/sonnet/html/book_moores_algorithm_zh.html",
         "model": "sonnet",
         "language": "zh"
+      },
+      {
+        "target": "shortest_path_tree",
+        "file": "output/college.en/sonnet/html/book_shortest_path_tree.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "bfs_phase_analysis",
+        "file": "output/college.en/sonnet/html/book_bfs_phase_analysis.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "dag_shortest_paths",
+        "file": "output/college.en/sonnet/html/book_dag_shortest_paths.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "dijkstras_algorithm",
+        "file": "output/college.en/sonnet/html/book_dijkstras_algorithm.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "bellman_ford_dp_recurrence",
+        "file": "output/college.en/sonnet/html/book_bellman_ford_dp_recurrence.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "shortest_path_tree",
+        "file": "output/college.zh/sonnet/html/book_shortest_path_tree_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "bfs_phase_analysis",
+        "file": "output/college.zh/sonnet/html/book_bfs_phase_analysis_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "dag_shortest_paths",
+        "file": "output/college.zh/sonnet/html/book_dag_shortest_paths_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "dijkstras_algorithm",
+        "file": "output/college.zh/sonnet/html/book_dijkstras_algorithm_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "bellman_ford_dp_recurrence",
+        "file": "output/college.zh/sonnet/html/book_bellman_ford_dp_recurrence_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       }
     ],
     "generated_concepts": [
@@ -1643,9 +2732,93 @@
         "language": "en"
       },
       {
+        "name": "bellman_ford_dp_recurrence",
+        "label": "Bellman Ford Dp Recurrence",
+        "file": "output/college.en/sonnet/html/concept_bellman_ford_dp_recurrence.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "bellman_ford_dp_recurrence_zh",
+        "label": "Bellman Ford Dp Recurrence Zh",
+        "file": "output/college.zh/sonnet/html/concept_bellman_ford_dp_recurrence_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "bellman_ford_zh",
         "label": "Bellman Ford Zh",
         "file": "output/college.zh/sonnet/html/concept_bellman_ford_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "bfs_phase_analysis",
+        "label": "Bfs Phase Analysis",
+        "file": "output/college.en/sonnet/html/concept_bfs_phase_analysis.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "bfs_phase_analysis_zh",
+        "label": "Bfs Phase Analysis Zh",
+        "file": "output/college.zh/sonnet/html/concept_bfs_phase_analysis_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "breadth_first_search",
+        "label": "Breadth First Search",
+        "file": "output/college.en/sonnet/html/concept_breadth_first_search.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "breadth_first_search_zh",
+        "label": "Breadth First Search Zh",
+        "file": "output/college.zh/sonnet/html/concept_breadth_first_search_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "dag_shortest_paths",
+        "label": "Dag Shortest Paths",
+        "file": "output/college.en/sonnet/html/concept_dag_shortest_paths.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "dag_shortest_paths_zh",
+        "label": "Dag Shortest Paths Zh",
+        "file": "output/college.zh/sonnet/html/concept_dag_shortest_paths_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "dijkstras_algorithm",
+        "label": "Dijkstras Algorithm",
+        "file": "output/college.en/sonnet/html/concept_dijkstras_algorithm.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "dijkstras_algorithm_zh",
+        "label": "Dijkstras Algorithm Zh",
+        "file": "output/college.zh/sonnet/html/concept_dijkstras_algorithm_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "directed_acyclic_graph",
+        "label": "Directed Acyclic Graph",
+        "file": "output/college.en/sonnet/html/concept_directed_acyclic_graph.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "directed_acyclic_graph_zh",
+        "label": "Directed Acyclic Graph Zh",
+        "file": "output/college.zh/sonnet/html/concept_directed_acyclic_graph_zh.html",
         "model": "sonnet",
         "language": "zh"
       },
@@ -1762,11 +2935,39 @@
         "language": "zh"
       },
       {
+        "name": "priority_queue",
+        "label": "Priority Queue",
+        "file": "output/college.en/sonnet/html/concept_priority_queue.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "priority_queue_zh",
+        "label": "Priority Queue Zh",
+        "file": "output/college.zh/sonnet/html/concept_priority_queue_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "shortest_path",
         "label": "Shortest Path",
         "file": "output/college.en/sonnet/html/concept_shortest_path.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "shortest_path_tree",
+        "label": "Shortest Path Tree",
+        "file": "output/college.en/sonnet/html/concept_shortest_path_tree.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "shortest_path_tree_zh",
+        "label": "Shortest Path Tree Zh",
+        "file": "output/college.zh/sonnet/html/concept_shortest_path_tree_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "shortest_path_zh",
@@ -1800,6 +3001,20 @@
         "name": "tense_edge_zh",
         "label": "Tense Edge Zh",
         "file": "output/college.zh/sonnet/html/concept_tense_edge_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "topological_order",
+        "label": "Topological Order",
+        "file": "output/college.en/sonnet/html/concept_topological_order.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "topological_order_zh",
+        "label": "Topological Order Zh",
+        "file": "output/college.zh/sonnet/html/concept_topological_order_zh.html",
         "model": "sonnet",
         "language": "zh"
       }
@@ -1846,9 +3061,83 @@
         "file": "output/college.zh/sonnet/html/book_arbitrage_detection_zh.html",
         "model": "sonnet",
         "language": "zh"
+      },
+      {
+        "target": "obvious_apsp",
+        "file": "output/college.en/sonnet/html/book_obvious_apsp.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "johnsons_algorithm",
+        "file": "output/college.en/sonnet/html/book_johnsons_algorithm.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "shimbel_apsp",
+        "file": "output/college.en/sonnet/html/book_shimbel_apsp.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "divide_and_conquer_apsp",
+        "file": "output/college.en/sonnet/html/book_divide_and_conquer_apsp.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "floyd_warshall_algorithm",
+        "file": "output/college.en/sonnet/html/book_floyd_warshall_algorithm.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "obvious_apsp",
+        "file": "output/college.zh/sonnet/html/book_obvious_apsp_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "johnsons_algorithm",
+        "file": "output/college.zh/sonnet/html/book_johnsons_algorithm_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "shimbel_apsp",
+        "file": "output/college.zh/sonnet/html/book_shimbel_apsp_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "divide_and_conquer_apsp",
+        "file": "output/college.zh/sonnet/html/book_divide_and_conquer_apsp_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "floyd_warshall_algorithm",
+        "file": "output/college.zh/sonnet/html/book_floyd_warshall_algorithm_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       }
     ],
     "generated_concepts": [
+      {
+        "name": "all_pairs_shortest_paths",
+        "label": "All Pairs Shortest Paths",
+        "file": "output/college.en/sonnet/html/concept_all_pairs_shortest_paths.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "all_pairs_shortest_paths_zh",
+        "label": "All Pairs Shortest Paths Zh",
+        "file": "output/college.zh/sonnet/html/concept_all_pairs_shortest_paths_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
       {
         "name": "arbitrage_detection",
         "label": "Arbitrage Detection",
@@ -1878,6 +3167,48 @@
         "language": "zh"
       },
       {
+        "name": "bounded_edge_dp_recurrence",
+        "label": "Bounded Edge Dp Recurrence",
+        "file": "output/college.en/sonnet/html/concept_bounded_edge_dp_recurrence.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "bounded_edge_dp_recurrence_zh",
+        "label": "Bounded Edge Dp Recurrence Zh",
+        "file": "output/college.zh/sonnet/html/concept_bounded_edge_dp_recurrence_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "dijkstras_algorithm",
+        "label": "Dijkstras Algorithm",
+        "file": "output/college.en/sonnet/html/concept_dijkstras_algorithm.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "dijkstras_algorithm_zh",
+        "label": "Dijkstras Algorithm Zh",
+        "file": "output/college.zh/sonnet/html/concept_dijkstras_algorithm_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "divide_and_conquer_apsp",
+        "label": "Divide And Conquer Apsp",
+        "file": "output/college.en/sonnet/html/concept_divide_and_conquer_apsp.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "divide_and_conquer_apsp_zh",
+        "label": "Divide And Conquer Apsp Zh",
+        "file": "output/college.zh/sonnet/html/concept_divide_and_conquer_apsp_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "fast_matrix_multiplication",
         "label": "Fast Matrix Multiplication",
         "file": "output/college.en/sonnet/html/concept_fast_matrix_multiplication.html",
@@ -1888,6 +3219,34 @@
         "name": "fast_matrix_multiplication_zh",
         "label": "Fast Matrix Multiplication Zh",
         "file": "output/college.zh/sonnet/html/concept_fast_matrix_multiplication_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "floyd_warshall_algorithm",
+        "label": "Floyd Warshall Algorithm",
+        "file": "output/college.en/sonnet/html/concept_floyd_warshall_algorithm.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "floyd_warshall_algorithm_zh",
+        "label": "Floyd Warshall Algorithm Zh",
+        "file": "output/college.zh/sonnet/html/concept_floyd_warshall_algorithm_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "johnsons_algorithm",
+        "label": "Johnsons Algorithm",
+        "file": "output/college.en/sonnet/html/concept_johnsons_algorithm.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "johnsons_algorithm_zh",
+        "label": "Johnsons Algorithm Zh",
+        "file": "output/college.zh/sonnet/html/concept_johnsons_algorithm_zh.html",
         "model": "sonnet",
         "language": "zh"
       },
@@ -1920,6 +3279,48 @@
         "language": "zh"
       },
       {
+        "name": "obvious_apsp",
+        "label": "Obvious Apsp",
+        "file": "output/college.en/sonnet/html/concept_obvious_apsp.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "obvious_apsp_zh",
+        "label": "Obvious Apsp Zh",
+        "file": "output/college.zh/sonnet/html/concept_obvious_apsp_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "restricted_intermediate_path",
+        "label": "Restricted Intermediate Path",
+        "file": "output/college.en/sonnet/html/concept_restricted_intermediate_path.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "restricted_intermediate_path_zh",
+        "label": "Restricted Intermediate Path Zh",
+        "file": "output/college.zh/sonnet/html/concept_restricted_intermediate_path_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "shimbel_apsp",
+        "label": "Shimbel Apsp",
+        "file": "output/college.en/sonnet/html/concept_shimbel_apsp.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "shimbel_apsp_zh",
+        "label": "Shimbel Apsp Zh",
+        "file": "output/college.zh/sonnet/html/concept_shimbel_apsp_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "shortest_path_distance",
         "label": "Shortest Path Distance",
         "file": "output/college.en/sonnet/html/concept_shortest_path_distance.html",
@@ -1934,6 +3335,34 @@
         "language": "zh"
       },
       {
+        "name": "single_source_shortest_path",
+        "label": "Single Source Shortest Path",
+        "file": "output/college.en/sonnet/html/concept_single_source_shortest_path.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "single_source_shortest_path_zh",
+        "label": "Single Source Shortest Path Zh",
+        "file": "output/college.zh/sonnet/html/concept_single_source_shortest_path_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "tense_edge",
+        "label": "Tense Edge",
+        "file": "output/college.en/sonnet/html/concept_tense_edge.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "tense_edge_zh",
+        "label": "Tense Edge Zh",
+        "file": "output/college.zh/sonnet/html/concept_tense_edge_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "transitive_closure",
         "label": "Transitive Closure",
         "file": "output/college.en/sonnet/html/concept_transitive_closure.html",
@@ -1944,6 +3373,20 @@
         "name": "transitive_closure_zh",
         "label": "Transitive Closure Zh",
         "file": "output/college.zh/sonnet/html/concept_transitive_closure_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "vertex_reweighting",
+        "label": "Vertex Reweighting",
+        "file": "output/college.en/sonnet/html/concept_vertex_reweighting.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "vertex_reweighting_zh",
+        "label": "Vertex Reweighting Zh",
+        "file": "output/college.zh/sonnet/html/concept_vertex_reweighting_zh.html",
         "model": "sonnet",
         "language": "zh"
       }
@@ -2014,15 +3457,144 @@
         "file": "output/college.zh/sonnet/html/book_minimum_cut_problem_zh.html",
         "model": "sonnet",
         "language": "zh"
+      },
+      {
+        "target": "directed_graph",
+        "file": "output/college.en/sonnet/html/book_directed_graph.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "circulation",
+        "file": "output/college.en/sonnet/html/book_circulation.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "maxflow_mincut_theorem",
+        "file": "output/college.en/sonnet/html/book_maxflow_mincut_theorem.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "acyclic_flow",
+        "file": "output/college.en/sonnet/html/book_acyclic_flow.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "flow_decomposition_lower_bound",
+        "file": "output/college.en/sonnet/html/book_flow_decomposition_lower_bound.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "integrality_theorem",
+        "file": "output/college.en/sonnet/html/book_integrality_theorem.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "ford_fulkerson_running_time",
+        "file": "output/college.en/sonnet/html/book_ford_fulkerson_running_time.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "ford_fulkerson_algorithm",
+        "file": "output/college.zh/sonnet/html/book_ford_fulkerson_algorithm_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "irrational_capacities_nontermination",
+        "file": "output/college.zh/sonnet/html/book_irrational_capacities_nontermination_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "advanced_maxflow_algorithms",
+        "file": "output/college.zh/sonnet/html/book_advanced_maxflow_algorithms_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "unit_capacity_network_algorithms",
+        "file": "output/college.zh/sonnet/html/book_unit_capacity_network_algorithms_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "directed_graph",
+        "file": "output/college.zh/sonnet/html/book_directed_graph_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "circulation",
+        "file": "output/college.zh/sonnet/html/book_circulation_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "maxflow_mincut_theorem",
+        "file": "output/college.zh/sonnet/html/book_maxflow_mincut_theorem_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "acyclic_flow",
+        "file": "output/college.zh/sonnet/html/book_acyclic_flow_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "flow_decomposition_lower_bound",
+        "file": "output/college.zh/sonnet/html/book_flow_decomposition_lower_bound_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "integrality_theorem",
+        "file": "output/college.zh/sonnet/html/book_integrality_theorem_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "ford_fulkerson_running_time",
+        "file": "output/college.zh/sonnet/html/book_ford_fulkerson_running_time_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       }
     ],
     "generated_concepts": [
+      {
+        "name": "acyclic_flow",
+        "label": "Acyclic Flow",
+        "file": "output/college.en/sonnet/html/concept_acyclic_flow.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "acyclic_flow_zh",
+        "label": "Acyclic Flow Zh",
+        "file": "output/college.zh/sonnet/html/concept_acyclic_flow_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
       {
         "name": "advanced_maxflow_algorithms",
         "label": "Advanced Maxflow Algorithms",
         "file": "output/college.en/sonnet/html/concept_advanced_maxflow_algorithms.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "advanced_maxflow_algorithms_zh",
+        "label": "Advanced Maxflow Algorithms Zh",
+        "file": "output/college.zh/sonnet/html/concept_advanced_maxflow_algorithms_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "augmenting_path",
@@ -2032,11 +3604,25 @@
         "language": "en"
       },
       {
+        "name": "augmenting_path_zh",
+        "label": "Augmenting Path Zh",
+        "file": "output/college.zh/sonnet/html/concept_augmenting_path_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "bfs_level_graph",
         "label": "Bfs Level Graph",
         "file": "output/college.en/sonnet/html/concept_bfs_level_graph.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "bfs_level_graph_zh",
+        "label": "Bfs Level Graph Zh",
+        "file": "output/college.zh/sonnet/html/concept_bfs_level_graph_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "capacity_function",
@@ -2049,6 +3635,20 @@
         "name": "capacity_function_zh",
         "label": "Capacity Function Zh",
         "file": "output/college.zh/sonnet/html/concept_capacity_function_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "circulation",
+        "label": "Circulation",
+        "file": "output/college.en/sonnet/html/concept_circulation.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "circulation_zh",
+        "label": "Circulation Zh",
+        "file": "output/college.zh/sonnet/html/concept_circulation_zh.html",
         "model": "sonnet",
         "language": "zh"
       },
@@ -2081,6 +3681,34 @@
         "language": "zh"
       },
       {
+        "name": "cycle_flow",
+        "label": "Cycle Flow",
+        "file": "output/college.en/sonnet/html/concept_cycle_flow.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "cycle_flow_zh",
+        "label": "Cycle Flow Zh",
+        "file": "output/college.zh/sonnet/html/concept_cycle_flow_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "directed_graph",
+        "label": "Directed Graph",
+        "file": "output/college.en/sonnet/html/concept_directed_graph.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "directed_graph_zh",
+        "label": "Directed Graph Zh",
+        "file": "output/college.zh/sonnet/html/concept_directed_graph_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "edmonds_karp_polynomial_bounds",
         "label": "Edmonds Karp Polynomial Bounds",
         "file": "output/college.en/sonnet/html/concept_edmonds_karp_polynomial_bounds.html",
@@ -2088,11 +3716,25 @@
         "language": "en"
       },
       {
+        "name": "edmonds_karp_polynomial_bounds_zh",
+        "label": "Edmonds Karp Polynomial Bounds Zh",
+        "file": "output/college.zh/sonnet/html/concept_edmonds_karp_polynomial_bounds_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "fattest_augmenting_path",
         "label": "Fattest Augmenting Path",
         "file": "output/college.en/sonnet/html/concept_fattest_augmenting_path.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "fattest_augmenting_path_zh",
+        "label": "Fattest Augmenting Path Zh",
+        "file": "output/college.zh/sonnet/html/concept_fattest_augmenting_path_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "feasible_flow",
@@ -2114,6 +3756,34 @@
         "file": "output/college.en/sonnet/html/concept_flow.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "flow_decomposition_lower_bound",
+        "label": "Flow Decomposition Lower Bound",
+        "file": "output/college.en/sonnet/html/concept_flow_decomposition_lower_bound.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "flow_decomposition_lower_bound_zh",
+        "label": "Flow Decomposition Lower Bound Zh",
+        "file": "output/college.zh/sonnet/html/concept_flow_decomposition_lower_bound_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "flow_decomposition_theorem",
+        "label": "Flow Decomposition Theorem",
+        "file": "output/college.en/sonnet/html/concept_flow_decomposition_theorem.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "flow_decomposition_theorem_zh",
+        "label": "Flow Decomposition Theorem Zh",
+        "file": "output/college.zh/sonnet/html/concept_flow_decomposition_theorem_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "flow_network",
@@ -2158,11 +3828,67 @@
         "language": "en"
       },
       {
+        "name": "ford_fulkerson_algorithm_zh",
+        "label": "Ford Fulkerson Algorithm Zh",
+        "file": "output/college.zh/sonnet/html/concept_ford_fulkerson_algorithm_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "ford_fulkerson_running_time",
+        "label": "Ford Fulkerson Running Time",
+        "file": "output/college.en/sonnet/html/concept_ford_fulkerson_running_time.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "ford_fulkerson_running_time_zh",
+        "label": "Ford Fulkerson Running Time Zh",
+        "file": "output/college.zh/sonnet/html/concept_ford_fulkerson_running_time_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "integrality_theorem",
+        "label": "Integrality Theorem",
+        "file": "output/college.en/sonnet/html/concept_integrality_theorem.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "integrality_theorem_zh",
+        "label": "Integrality Theorem Zh",
+        "file": "output/college.zh/sonnet/html/concept_integrality_theorem_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "irrational_capacities_nontermination",
         "label": "Irrational Capacities Nontermination",
         "file": "output/college.en/sonnet/html/concept_irrational_capacities_nontermination.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "irrational_capacities_nontermination_zh",
+        "label": "Irrational Capacities Nontermination Zh",
+        "file": "output/college.zh/sonnet/html/concept_irrational_capacities_nontermination_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "maxflow_mincut_theorem",
+        "label": "Maxflow Mincut Theorem",
+        "file": "output/college.en/sonnet/html/concept_maxflow_mincut_theorem.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "maxflow_mincut_theorem_zh",
+        "label": "Maxflow Mincut Theorem Zh",
+        "file": "output/college.zh/sonnet/html/concept_maxflow_mincut_theorem_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "maximum_flow_problem",
@@ -2193,11 +3919,32 @@
         "language": "zh"
       },
       {
+        "name": "path_flow",
+        "label": "Path Flow",
+        "file": "output/college.en/sonnet/html/concept_path_flow.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "path_flow_zh",
+        "label": "Path Flow Zh",
+        "file": "output/college.zh/sonnet/html/concept_path_flow_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "residual_capacity",
         "label": "Residual Capacity",
         "file": "output/college.en/sonnet/html/concept_residual_capacity.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "residual_capacity_zh",
+        "label": "Residual Capacity Zh",
+        "file": "output/college.zh/sonnet/html/concept_residual_capacity_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "residual_graph",
@@ -2207,6 +3954,13 @@
         "language": "en"
       },
       {
+        "name": "residual_graph_zh",
+        "label": "Residual Graph Zh",
+        "file": "output/college.zh/sonnet/html/concept_residual_graph_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "shortest_augmenting_path",
         "label": "Shortest Augmenting Path",
         "file": "output/college.en/sonnet/html/concept_shortest_augmenting_path.html",
@@ -2214,11 +3968,39 @@
         "language": "en"
       },
       {
+        "name": "shortest_augmenting_path_zh",
+        "label": "Shortest Augmenting Path Zh",
+        "file": "output/college.zh/sonnet/html/concept_shortest_augmenting_path_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "unit_capacity_network_algorithms",
         "label": "Unit Capacity Network Algorithms",
         "file": "output/college.en/sonnet/html/concept_unit_capacity_network_algorithms.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "unit_capacity_network_algorithms_zh",
+        "label": "Unit Capacity Network Algorithms Zh",
+        "file": "output/college.zh/sonnet/html/concept_unit_capacity_network_algorithms_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "weak_duality_flows_cuts",
+        "label": "Weak Duality Flows Cuts",
+        "file": "output/college.en/sonnet/html/concept_weak_duality_flows_cuts.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "weak_duality_flows_cuts_zh",
+        "label": "Weak Duality Flows Cuts Zh",
+        "file": "output/college.zh/sonnet/html/concept_weak_duality_flows_cuts_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       }
     ],
     "tags": [
@@ -2275,15 +4057,96 @@
         "file": "output/college.zh/sonnet/html/book_minimal_faculty_hiring_zh.html",
         "model": "sonnet",
         "language": "zh"
+      },
+      {
+        "target": "flow_decomposition_theorem",
+        "file": "output/college.en/sonnet/html/book_flow_decomposition_theorem.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "edge_disjoint_paths",
+        "file": "output/college.en/sonnet/html/book_edge_disjoint_paths.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "vertex_disjoint_paths",
+        "file": "output/college.en/sonnet/html/book_vertex_disjoint_paths.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "alternating_path",
+        "file": "output/college.en/sonnet/html/book_alternating_path.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "baseball_elimination",
+        "file": "output/college.zh/sonnet/html/book_baseball_elimination_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "project_selection",
+        "file": "output/college.zh/sonnet/html/book_project_selection_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "flow_decomposition_theorem",
+        "file": "output/college.zh/sonnet/html/book_flow_decomposition_theorem_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "edge_disjoint_paths",
+        "file": "output/college.zh/sonnet/html/book_edge_disjoint_paths_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "vertex_disjoint_paths",
+        "file": "output/college.zh/sonnet/html/book_vertex_disjoint_paths_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "alternating_path",
+        "file": "output/college.zh/sonnet/html/book_alternating_path_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       }
     ],
     "generated_concepts": [
+      {
+        "name": "alternating_path",
+        "label": "Alternating Path",
+        "file": "output/college.en/sonnet/html/concept_alternating_path.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "alternating_path_zh",
+        "label": "Alternating Path Zh",
+        "file": "output/college.zh/sonnet/html/concept_alternating_path_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
       {
         "name": "baseball_elimination",
         "label": "Baseball Elimination",
         "file": "output/college.en/sonnet/html/concept_baseball_elimination.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "baseball_elimination_zh",
+        "label": "Baseball Elimination Zh",
+        "file": "output/college.zh/sonnet/html/concept_baseball_elimination_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "bipartite_matching",
@@ -2328,6 +4191,20 @@
         "language": "zh"
       },
       {
+        "name": "edge_disjoint_paths",
+        "label": "Edge Disjoint Paths",
+        "file": "output/college.en/sonnet/html/concept_edge_disjoint_paths.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "edge_disjoint_paths_zh",
+        "label": "Edge Disjoint Paths Zh",
+        "file": "output/college.zh/sonnet/html/concept_edge_disjoint_paths_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "exam_scheduling",
         "label": "Exam Scheduling",
         "file": "output/college.en/sonnet/html/concept_exam_scheduling.html",
@@ -2338,6 +4215,20 @@
         "name": "exam_scheduling_zh",
         "label": "Exam Scheduling Zh",
         "file": "output/college.zh/sonnet/html/concept_exam_scheduling_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "flow_decomposition_theorem",
+        "label": "Flow Decomposition Theorem",
+        "file": "output/college.en/sonnet/html/concept_flow_decomposition_theorem.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "flow_decomposition_theorem_zh",
+        "label": "Flow Decomposition Theorem Zh",
+        "file": "output/college.zh/sonnet/html/concept_flow_decomposition_theorem_zh.html",
         "model": "sonnet",
         "language": "zh"
       },
@@ -2361,6 +4252,13 @@
         "file": "output/college.en/sonnet/html/concept_maxflow_mincut_theorem.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "maxflow_mincut_theorem_zh",
+        "label": "Maxflow Mincut Theorem Zh",
+        "file": "output/college.zh/sonnet/html/concept_maxflow_mincut_theorem_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "maximum_flow",
@@ -2398,11 +4296,25 @@
         "language": "en"
       },
       {
+        "name": "minimum_cut_zh",
+        "label": "Minimum Cut Zh",
+        "file": "output/college.zh/sonnet/html/concept_minimum_cut_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "project_selection",
         "label": "Project Selection",
         "file": "output/college.en/sonnet/html/concept_project_selection.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "project_selection_zh",
+        "label": "Project Selection Zh",
+        "file": "output/college.zh/sonnet/html/concept_project_selection_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "tuple_selection",
@@ -2415,6 +4327,34 @@
         "name": "tuple_selection_zh",
         "label": "Tuple Selection Zh",
         "file": "output/college.zh/sonnet/html/concept_tuple_selection_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "vertex_capacities",
+        "label": "Vertex Capacities",
+        "file": "output/college.en/sonnet/html/concept_vertex_capacities.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "vertex_capacities_zh",
+        "label": "Vertex Capacities Zh",
+        "file": "output/college.zh/sonnet/html/concept_vertex_capacities_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "vertex_disjoint_paths",
+        "label": "Vertex Disjoint Paths",
+        "file": "output/college.en/sonnet/html/concept_vertex_disjoint_paths.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "vertex_disjoint_paths_zh",
+        "label": "Vertex Disjoint Paths Zh",
+        "file": "output/college.zh/sonnet/html/concept_vertex_disjoint_paths_zh.html",
         "model": "sonnet",
         "language": "zh"
       }
@@ -2473,6 +4413,150 @@
         "file": "output/college.zh/sonnet/html/book_np_hard_games_and_puzzles_zh.html",
         "model": "sonnet",
         "language": "zh"
+      },
+      {
+        "target": "p_class",
+        "file": "output/college.en/sonnet/html/book_p_class.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "co_np_class",
+        "file": "output/college.en/sonnet/html/book_co_np_class.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "turing_reduction",
+        "file": "output/college.en/sonnet/html/book_turing_reduction.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "complexity_class_hierarchy",
+        "file": "output/college.en/sonnet/html/book_complexity_class_hierarchy.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "np_complete",
+        "file": "output/college.en/sonnet/html/book_np_complete.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "cook_levin_theorem",
+        "file": "output/college.en/sonnet/html/book_cook_levin_theorem.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "qbf",
+        "file": "output/college.en/sonnet/html/book_qbf.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "max_independent_set",
+        "file": "output/college.en/sonnet/html/book_max_independent_set.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "max_clique",
+        "file": "output/college.en/sonnet/html/book_max_clique.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "graph_coloring",
+        "file": "output/college.en/sonnet/html/book_graph_coloring.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "pseudo_polynomial_hardness",
+        "file": "output/college.en/sonnet/html/book_pseudo_polynomial_hardness.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "target": "traveling_salesman",
+        "file": "output/college.zh/sonnet/html/book_traveling_salesman_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "draughts_move_hardness",
+        "file": "output/college.zh/sonnet/html/book_draughts_move_hardness_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "p_class",
+        "file": "output/college.zh/sonnet/html/book_p_class_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "co_np_class",
+        "file": "output/college.zh/sonnet/html/book_co_np_class_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "turing_reduction",
+        "file": "output/college.zh/sonnet/html/book_turing_reduction_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "complexity_class_hierarchy",
+        "file": "output/college.zh/sonnet/html/book_complexity_class_hierarchy_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "np_complete",
+        "file": "output/college.zh/sonnet/html/book_np_complete_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "cook_levin_theorem",
+        "file": "output/college.zh/sonnet/html/book_cook_levin_theorem_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "qbf",
+        "file": "output/college.zh/sonnet/html/book_qbf_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "max_independent_set",
+        "file": "output/college.zh/sonnet/html/book_max_independent_set_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "max_clique",
+        "file": "output/college.zh/sonnet/html/book_max_clique_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "graph_coloring",
+        "file": "output/college.zh/sonnet/html/book_graph_coloring_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "pseudo_polynomial_hardness",
+        "file": "output/college.zh/sonnet/html/book_pseudo_polynomial_hardness_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       }
     ],
     "generated_concepts": [
@@ -2484,11 +4568,39 @@
         "language": "en"
       },
       {
+        "name": "3sat_zh",
+        "label": "3Sat Zh",
+        "file": "output/college.zh/sonnet/html/concept_3sat_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "boolean_circuit",
+        "label": "Boolean Circuit",
+        "file": "output/college.en/sonnet/html/concept_boolean_circuit.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "boolean_circuit_zh",
+        "label": "Boolean Circuit Zh",
+        "file": "output/college.zh/sonnet/html/concept_boolean_circuit_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "boolean_formula",
         "label": "Boolean Formula",
         "file": "output/college.en/sonnet/html/concept_boolean_formula.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "boolean_formula_zh",
+        "label": "Boolean Formula Zh",
+        "file": "output/college.zh/sonnet/html/concept_boolean_formula_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "canonical_np_hard_problems",
@@ -2512,11 +4624,81 @@
         "language": "en"
       },
       {
+        "name": "choosing_reduction_source_zh",
+        "label": "Choosing Reduction Source Zh",
+        "file": "output/college.zh/sonnet/html/concept_choosing_reduction_source_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "circuit_satisfiability",
+        "label": "Circuit Satisfiability",
+        "file": "output/college.en/sonnet/html/concept_circuit_satisfiability.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "circuit_satisfiability_zh",
+        "label": "Circuit Satisfiability Zh",
+        "file": "output/college.zh/sonnet/html/concept_circuit_satisfiability_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "co_np_class",
+        "label": "Co Np Class",
+        "file": "output/college.en/sonnet/html/concept_co_np_class.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "co_np_class_zh",
+        "label": "Co Np Class Zh",
+        "file": "output/college.zh/sonnet/html/concept_co_np_class_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "complexity_class_hierarchy",
+        "label": "Complexity Class Hierarchy",
+        "file": "output/college.en/sonnet/html/concept_complexity_class_hierarchy.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "complexity_class_hierarchy_zh",
+        "label": "Complexity Class Hierarchy Zh",
+        "file": "output/college.zh/sonnet/html/concept_complexity_class_hierarchy_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "conjunctive_normal_form",
         "label": "Conjunctive Normal Form",
         "file": "output/college.en/sonnet/html/concept_conjunctive_normal_form.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "conjunctive_normal_form_zh",
+        "label": "Conjunctive Normal Form Zh",
+        "file": "output/college.zh/sonnet/html/concept_conjunctive_normal_form_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "cook_levin_theorem",
+        "label": "Cook Levin Theorem",
+        "file": "output/college.en/sonnet/html/concept_cook_levin_theorem.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "cook_levin_theorem_zh",
+        "label": "Cook Levin Theorem Zh",
+        "file": "output/college.zh/sonnet/html/concept_cook_levin_theorem_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "decision_problem",
@@ -2540,11 +4722,53 @@
         "language": "en"
       },
       {
+        "name": "draughts_move_hardness_zh",
+        "label": "Draughts Move Hardness Zh",
+        "file": "output/college.zh/sonnet/html/concept_draughts_move_hardness_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "exp_class",
+        "label": "Exp Class",
+        "file": "output/college.en/sonnet/html/concept_exp_class.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "exp_class_zh",
+        "label": "Exp Class Zh",
+        "file": "output/college.zh/sonnet/html/concept_exp_class_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "graph_coloring",
+        "label": "Graph Coloring",
+        "file": "output/college.en/sonnet/html/concept_graph_coloring.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "graph_coloring_zh",
+        "label": "Graph Coloring Zh",
+        "file": "output/college.zh/sonnet/html/concept_graph_coloring_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "hamiltonian_cycle",
         "label": "Hamiltonian Cycle",
         "file": "output/college.en/sonnet/html/concept_hamiltonian_cycle.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "hamiltonian_cycle_zh",
+        "label": "Hamiltonian Cycle Zh",
+        "file": "output/college.zh/sonnet/html/concept_hamiltonian_cycle_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "karp_reduction",
@@ -2561,11 +4785,46 @@
         "language": "zh"
       },
       {
+        "name": "max_clique",
+        "label": "Max Clique",
+        "file": "output/college.en/sonnet/html/concept_max_clique.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "max_clique_zh",
+        "label": "Max Clique Zh",
+        "file": "output/college.zh/sonnet/html/concept_max_clique_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "max_independent_set",
+        "label": "Max Independent Set",
+        "file": "output/college.en/sonnet/html/concept_max_independent_set.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "max_independent_set_zh",
+        "label": "Max Independent Set Zh",
+        "file": "output/college.zh/sonnet/html/concept_max_independent_set_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "min_vertex_cover",
         "label": "Min Vertex Cover",
         "file": "output/college.en/sonnet/html/concept_min_vertex_cover.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "min_vertex_cover_zh",
+        "label": "Min Vertex Cover Zh",
+        "file": "output/college.zh/sonnet/html/concept_min_vertex_cover_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "np_class",
@@ -2578,6 +4837,20 @@
         "name": "np_class_zh",
         "label": "Np Class Zh",
         "file": "output/college.zh/sonnet/html/concept_np_class_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "np_complete",
+        "label": "Np Complete",
+        "file": "output/college.en/sonnet/html/concept_np_complete.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "np_complete_zh",
+        "label": "Np Complete Zh",
+        "file": "output/college.zh/sonnet/html/concept_np_complete_zh.html",
         "model": "sonnet",
         "language": "zh"
       },
@@ -2610,6 +4883,20 @@
         "language": "zh"
       },
       {
+        "name": "p_class",
+        "label": "P Class",
+        "file": "output/college.en/sonnet/html/concept_p_class.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "p_class_zh",
+        "label": "P Class Zh",
+        "file": "output/college.zh/sonnet/html/concept_p_class_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "polynomial_time",
         "label": "Polynomial Time",
         "file": "output/college.en/sonnet/html/concept_polynomial_time.html",
@@ -2620,6 +4907,62 @@
         "name": "polynomial_time_zh",
         "label": "Polynomial Time Zh",
         "file": "output/college.zh/sonnet/html/concept_polynomial_time_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "pseudo_polynomial_hardness",
+        "label": "Pseudo Polynomial Hardness",
+        "file": "output/college.en/sonnet/html/concept_pseudo_polynomial_hardness.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "pseudo_polynomial_hardness_zh",
+        "label": "Pseudo Polynomial Hardness Zh",
+        "file": "output/college.zh/sonnet/html/concept_pseudo_polynomial_hardness_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "pspace",
+        "label": "Pspace",
+        "file": "output/college.en/sonnet/html/concept_pspace.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "pspace_hard",
+        "label": "Pspace Hard",
+        "file": "output/college.en/sonnet/html/concept_pspace_hard.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "pspace_hard_zh",
+        "label": "Pspace Hard Zh",
+        "file": "output/college.zh/sonnet/html/concept_pspace_hard_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "pspace_zh",
+        "label": "Pspace Zh",
+        "file": "output/college.zh/sonnet/html/concept_pspace_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "qbf",
+        "label": "Qbf",
+        "file": "output/college.en/sonnet/html/concept_qbf.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "qbf_zh",
+        "label": "Qbf Zh",
+        "file": "output/college.zh/sonnet/html/concept_qbf_zh.html",
         "model": "sonnet",
         "language": "zh"
       },
@@ -2659,11 +5002,67 @@
         "language": "en"
       },
       {
+        "name": "sat_zh",
+        "label": "Sat Zh",
+        "file": "output/college.zh/sonnet/html/concept_sat_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "subset_sum",
+        "label": "Subset Sum",
+        "file": "output/college.en/sonnet/html/concept_subset_sum.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "subset_sum_zh",
+        "label": "Subset Sum Zh",
+        "file": "output/college.zh/sonnet/html/concept_subset_sum_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "traveling_salesman",
         "label": "Traveling Salesman",
         "file": "output/college.en/sonnet/html/concept_traveling_salesman.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "traveling_salesman_zh",
+        "label": "Traveling Salesman Zh",
+        "file": "output/college.zh/sonnet/html/concept_traveling_salesman_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "turing_machine",
+        "label": "Turing Machine",
+        "file": "output/college.en/sonnet/html/concept_turing_machine.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "turing_machine_zh",
+        "label": "Turing Machine Zh",
+        "file": "output/college.zh/sonnet/html/concept_turing_machine_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "turing_reduction",
+        "label": "Turing Reduction",
+        "file": "output/college.en/sonnet/html/concept_turing_reduction.html",
+        "model": "sonnet",
+        "language": "en"
+      },
+      {
+        "name": "turing_reduction_zh",
+        "label": "Turing Reduction Zh",
+        "file": "output/college.zh/sonnet/html/concept_turing_reduction_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       }
     ],
     "tags": [

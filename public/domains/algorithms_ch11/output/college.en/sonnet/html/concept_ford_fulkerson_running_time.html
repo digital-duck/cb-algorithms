@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ford Fulkerson Running Time | Algorithms Ch11</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="ford-fulkerson-running-time">Ford Fulkerson Running Time</h2>
+<p><strong>Definition.</strong> Ford-Fulkerson repeatedly finds an augmenting path from source $s$ to sink $t$ in the residual network $G_f$ and pushes as much flow along it as possible. Its running time is (number of augmentations) × (cost per augmentation).</p>
+<p><strong>Theorem.</strong> If all capacities are integers and $f^<em>$ is a maximum flow, Ford-Fulkerson performs at most $|f^</em>|$ augmentations and runs in $O(E\,|f^*|)$ time.</p>
+<p><strong>Proof.</strong> Initially the flow is $0$, so all residual capacities are integers. Suppose this holds before an iteration. The bottleneck $c_f(p)$ of path $p$ is a minimum of positive integers, so $c_f(p) \ge 1$. Augmenting adds or subtracts this integer, so residual capacities remain integers. Each iteration therefore raises $|f|$ by at least $1$. Since $|f|$ cannot exceed $|f^<em>|$, there are at most $|f^</em>|$ iterations. Each uses DFS or BFS to find a path and then updates it, costing $O(E)$ (assuming every vertex touches an edge, so $V = O(E)$). The total is $O(E\,|f^*|)$. $\blacksquare$</p>
+<p><strong>Worked example.</strong> Take edges $s\to a$, $s\to b$, $a\to t$, $b\to t$, each with capacity $1000$, plus $a\to b$ with capacity $1$. The maximum flow is $2000$.</p>
+<li><strong>Bad choices:</strong> Augment along $s\to a\to b\to t$, pushing $1$ unit. Next, use $s\to b\to a\to t$, where $b\to a$ is the residual edge that cancels that unit. Alternating these paths takes $2000$ iterations.</li>
+<li><strong>Good choices:</strong> Push $1000$ along $s\to a\to t$, then $1000$ along $s\to b\to t$. Only $2$ iterations are needed.</li>
+<p>The bound depends on the <em>value</em> of the capacities, not just the size of the graph. Writing a capacity $C$ takes about $\log_2 C$ bits, so the running time can be exponential in the input length. This is called <strong>pseudo-polynomial</strong> time.</p>
+<p><strong>Problem-solving application.</strong> You must choose an algorithm for a network with $V = 500$, $E = 5000$, and integer capacities up to $10^9$. The source has $20$ outgoing edges.</p>
+<li>Bound the flow: $|f^*| \le 20 \cdot 10^9 = 2\times 10^{10}$.</li>
+<li>Ford-Fulkerson's bound: $E\,|f^*| \le 10^{14}$.</li>
+<li>Edmonds-Karp (Ford-Fulkerson using BFS shortest paths) is $O(VE^2)$, giving about $1.25\times 10^{10}$.</li>
+<p>Edmonds-Karp has the much better worst-case guarantee. These are asymptotic estimates, not exact operation counts.</p>
+<p>Now change the problem to bipartite matching, where all capacities are $1$. Then $|f^*| \le V/2$, so plain Ford-Fulkerson runs in $O(VE)$, which is fully polynomial.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

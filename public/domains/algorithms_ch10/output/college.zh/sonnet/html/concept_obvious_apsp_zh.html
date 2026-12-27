@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Obvious Apsp | Algorithms Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="obvious-apsp">Obvious Apsp</h2>
+<p><strong>定义。</strong> 全源最短路径问题（APSP）要求对带权有向图 $G=(V,E)$ 中的每一对顶点 $(u,v)$，求出最短路径距离 $\delta(u,v)$。“朴素 APSP”的做法是：<strong>以每个顶点为源点，各运行一次单源最短路径（SSSP）算法</strong>。第 $s$ 次运行给出距离矩阵 $D$ 的第 $s$ 行，即 $D[s][v]=\delta(s,v)$。其正确性直接来自所用 SSSP 算法的正确性。</p>
+<p>总时间为 $V \cdot T_{\text{SSSP}}$（下式中 $V,E$ 表示顶点数和边数，并设 $E \ge V$）：</p>
+<p>| 图的类型 | SSSP 算法 | APSP 总时间 | |---|---|---| | 无权图 | BFS | $O(VE)$ | | 有向无环图 | 按拓扑序松弛 | $O(VE)$ | | 非负权图 | Dijkstra（二叉堆） | $O(VE\log V)$ | | 一般权图（无负环） | Bellman–Ford | $O(V^2E)$ |</p>
+<p><strong>例题。</strong> 设有向图的边为 $A\to B\,(4)$、$A\to C\,(1)$、$C\to B\,(2)$、$B\to A\,(3)$。权值均非负，因此运行三次 Dijkstra：</p>
+<li>源点 $A$：先确定 $C$，距离为 $1$；再经 $C$ 将 $B$ 的距离从 $4$ 松弛为 $1+2=3$。</li>
+<li>源点 $B$：$\delta(B,A)=3$，$\delta(B,C)=3+1=4$。</li>
+<li>源点 $C$：$\delta(C,B)=2$，$\delta(C,A)=2+3=5$。</li>
+<p>按 $A,B,C$ 的顺序排列，得到</p>
+$$D=\begin{pmatrix}0&3&1\\3&0&4\\5&2&0\end{pmatrix}$$
+<p>注意 $D[A][C]\ne D[C][A]$：有向图的距离矩阵一般不对称。</p>
+<p><strong>解题应用。</strong> 某道路网有 $V=10^4$ 个路口、$E=5\times10^4$ 条单向路段，通行时间非负。应选哪种算法？</p>
+<li>重复 Dijkstra：约 $V(V+E)\log_2 V \approx 8\times10^9$ 次基本操作。</li>
+<li>Floyd–Warshall：约 $V^3=10^{12}$ 次。</li>
+<p>忽略常数因子，前者快约两个数量级。而且各源点的计算相互独立，可以直接并行。</p>
+<p>但若图是稠密的（$E=\Theta(V^2)$），二叉堆版本变为 $O(V^3\log V)$，不如 Floyd–Warshall 的 $O(V^3)$。若存在负权边，Dijkstra 不再保证正确；改用 Bellman–Ford，稠密图上会恶化到 $O(V^4)$。<strong>Johnson 算法</strong>解决了这一问题：先运行一次 Bellman–Ford，将所有边重赋权为非负值，再运行 $V$ 次 Dijkstra。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch10: All-Pairs Shortest Paths (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

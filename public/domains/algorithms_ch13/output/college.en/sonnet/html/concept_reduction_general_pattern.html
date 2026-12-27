@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,32 +43,31 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="reduction-general-pattern">Reduction General Pattern</h2>
-<p><strong>Definition.</strong> A <em>reduction</em> is a systematic transformation that maps an instance of one problem to an instance of a simpler — or already-solved — problem, preserving the essential structure needed to recover the original answer. Formally, given a family of objects $\{P_n\}$ indexed by $n \in \mathbb{N}$, a <em>reduction formula</em> is a relation of the form</p>
-$$P_n = f(n) \cdot P_{n-k} + g(n), \quad k \geq 1,$$
-<p>where $f$ and $g$ are known functions of $n$. Iterated application drives $n$ toward a <em>base case</em> $P_{n_0}$ that can be evaluated directly, after which the full answer is reconstructed by unwinding the chain.</p>
-<p><strong>Worked Example.</strong> Consider the integral $I_n = \int_0^{\pi/2} \sin^n x\, dx$. Integration by parts with $u = \sin^{n-1} x$ and $dv = \sin x\, dx$ yields</p>
-$$I_n = \frac{n-1}{n}\, I_{n-2}, \quad n \geq 2,$$
-<p>with base cases $I_0 = \tfrac{\pi}{2}$ and $I_1 = 1$. To compute $I_6$:</p>
-$$I_6 = \frac{5}{6} I_4 = \frac{5}{6} \cdot \frac{3}{4} I_2 = \frac{5}{6} \cdot \frac{3}{4} \cdot \frac{1}{2} I_0 = \frac{15}{48} \cdot \frac{\pi}{2} = \frac{5\pi}{32}.$$
-<p>Each step reduces the exponent by $2$ until a base case is reached; the answer is assembled on the way back up.</p>
-<p><strong>Key Theorem (Well-Founded Reduction).</strong> Let $\{P_n\}$ satisfy a reduction $P_n = f(n) \cdot P_{n-k} + g(n)$ for all $n > n_0$, and suppose $P_{n_0}$ is finite. Then every $P_n$ is well-defined and can be expressed as a closed-form product-sum:</p>
-$$P_n = \left(\prod_{j=1}^{m} f(n - (j-1)k)\right) P_{n_0} + \sum_{i=0}^{m-1} g(n - ik) \prod_{j=0}^{i-1} f(n - jk),$$
-<p>where $m = \lfloor (n - n_0)/k \rfloor$. The proof follows by induction on $m$: the base case is trivial, and the inductive step substitutes the hypothesis into the recurrence and simplifies.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>from sympy import symbols, factorial, pi, simplify, Rational
-
-def I(n):
-    if n == 0:
-        return pi / 2
-    if n == 1:
-        return 1
-    return Rational(n - 1, n) * I(n - 2)
-
-for n in range(0, 9):
-    print(f"I_{n} =", simplify(I(n)))</code></pre>
-<p>Running this cell verifies the Wallis-type pattern and illustrates how the reduction formula collapses an infinite family of integrals to two base evaluations.</p>
+<p>A <strong>polynomial-time reduction</strong> from problem $X$ to problem $Y$, written $X \le_P Y$, is a polynomial-time algorithm $f$ that turns any instance $I$ of $X$ into an instance $f(I)$ of $Y$ such that</p>
+$$I \text{ is a YES-instance of } X \iff f(I) \text{ is a YES-instance of } Y.$$
+<p>A reduction is built and justified in three steps:</p>
+<li><strong>Transform:</strong> define $f$ and show that it runs in polynomial time.</li>
+<li><strong>Forward ($\Rightarrow$):</strong> turn a certificate (solution) for $I$ into a certificate for $f(I)$.</li>
+<li><strong>Backward ($\Leftarrow$):</strong> turn a certificate for $f(I)$ into a certificate for $I$.</li>
+<p><strong>Theorem.</strong> If $X \le_P Y$ and $Y \in \mathsf{P}$, then $X \in \mathsf{P}$.</p>
+<p><em>Proof.</em> Compute $f(I)$, then run the algorithm for $Y$ on it. Since $f$ runs in polynomial time, $|f(I)|$ is polynomial in $|I|$, so the total time is polynomial. The equivalence above guarantees the answer is correct. $\blacksquare$</p>
+<p>The contrapositive is how hardness spreads: if $X$ is NP-hard and $X \le_P Y$, then $Y$ is NP-hard.</p>
+<h3 id="worked-example-independent-set-le_p-vertex-cover">Worked example: Independent Set $\le_P$ Vertex Cover</h3>
+<p>An <em>independent set</em> contains no two adjacent vertices. A <em>vertex cover</em> touches every edge.</p>
+<li><strong>Transform:</strong> map $(G, k)$ to $(G, |V|-k)$.</li>
+<li><strong>Forward:</strong> if $S$ is independent with $|S| \ge k$, no edge has both ends in $S$. So $V \setminus S$ covers every edge and has size at most $|V|-k$.</li>
+<li><strong>Backward:</strong> if $C$ is a cover with $|C| \le |V|-k$, no edge has both ends outside $C$. So $V \setminus C$ is independent and has size at least $k$.</li>
+<h3 id="problem-solving-application-vertex-cover-le_p-set-cover">Problem-solving application: Vertex Cover $\le_P$ Set Cover</h3>
+<p>Set Cover asks whether at most $k$ of the given sets have union equal to a universe $U$.</p>
+<p><strong>Transform:</strong> let $U = E$. For each vertex $v$, create $S_v = \{\text{edges incident to } v\}$, and keep the same $k$. This takes $O(|V| \cdot |E|)$ time or less.</p>
+<p>Take edges $e_1=ab,\ e_2=bc,\ e_3=cd,\ e_4=bd$ with $k=2$:</p>
+$$S_a=\{e_1\},\ S_b=\{e_1,e_2,e_4\},\ S_c=\{e_2,e_3\},\ S_d=\{e_3,e_4\}.$$
+<p><strong>Forward:</strong> a cover $C$ of size at most $k$ gives the sets $\{S_v : v \in C\}$. Every edge has an endpoint in $C$, so their union is $E$.</p>
+<p><strong>Backward:</strong> if at most $k$ sets cover $E$, their vertices touch every edge.</p>
+<p>Here the cover $\{b,c\}$ corresponds to $S_b \cup S_c = U$.</p>
+<p><strong>Check your direction:</strong> to prove a new problem $Y$ is hard, reduce a known hard problem <em>to</em> $Y$. Reducing $Y$ to a hard problem proves nothing about $Y$'s hardness.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

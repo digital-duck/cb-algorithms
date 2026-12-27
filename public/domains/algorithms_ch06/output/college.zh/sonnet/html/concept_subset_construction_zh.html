@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subset Construction | Algorithms Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="subset-construction">Subset Construction</h2>
+<p><strong>子集构造</strong>（subset construction）从一个带边标签的有向图 $G=(V,E)$ 出发，隐式定义一个更大的图 $G'=(2^V,E')$。$G'$ 的每个顶点是 $V$ 的一个子集 $S$，对每个字符 $a\in\Sigma$，都有一条边 $S \xrightarrow{a} T$，其中</p>
+$$T=\delta'(S,a)=\{v\in V : \exists u\in S,\ (u,a,v)\in E\}.$$
+<p>若 $G$ 是一个无 $\varepsilon$ 转移的 NFA，起始状态为 $q_0$，接受状态集为 $F$，那么以 $\{q_0\}$ 为起点、以所有满足 $S\cap F\neq\varnothing$ 的 $S$ 为接受状态，$G'$ 就是一个 DFA。</p>
+<p><strong>定理</strong>：该 DFA 与原 NFA 识别同一语言。</p>
+<p><strong>证明</strong>：对串长归纳，证明 DFA 读完 $w$ 后所处的子集，恰为 NFA 读完 $w$ 后可能到达的全部状态。$w=\varepsilon$ 时两者都是 $\{q_0\}$；由 $\delta'$ 的定义，再读一个字符 $a$ 后结论仍成立。$\qquad\blacksquare$</p>
+<h3 id="例题">例题</h3>
+<p>设 $V=\{0,1,2\}$，$q_0=0$，$F=\{2\}$，边为 $0\xrightarrow{a}1$、$0\xrightarrow{a}2$、$1\xrightarrow{b}0$、$2\xrightarrow{b}1$。</p>
+<p>从 $\{0\}$ 开始做广度优先搜索（BFS），只生成可达子集：</p>
+<p>| 子集 | 读 $a$ | 读 $b$ | |---|---|---| | $\{0\}$ | $\{1,2\}$ | $\varnothing$ | | $\{1,2\}$（接受） | $\varnothing$ | $\{0,1\}$ | | $\{0,1\}$ | $\{1,2\}$ | $\{0\}$ | | $\varnothing$ | $\varnothing$ | $\varnothing$ |</p>
+<p>理论上有 $2^3=8$ 个子集，实际只需 4 个。</p>
+<pre class="mermaid">graph LR
+    A["起始：{0}"] -->|a| B["接受：{1,2}"]
+    B -->|b| C["{0,1}"]
+    C -->|a| B
+    C -->|b| A
+    A -->|b| D["空集（死状态）"]
+    B -->|a| D</pre>
+<p><em>由可达子集构成的 DFA（省略了空集到自身的转移）。</em></p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题</strong>：机器人位于地图 $G$ 的某个未知顶点，每个顶点对每条指令都恰有一条出边。求最短指令串，使机器人最终位置唯一确定。</p>
+<p><strong>解法</strong>：在 $G'$ 中从 $S=V$ 出发做 BFS，第一次到达 $|T|=1$ 的顶点时，路径上的标签即为答案；若搜索完毕仍未到达，则无解。</p>
+<p><strong>复杂度</strong>：设 $n=|V|$，实际访问了 $k$ 个子集。用邻接表和长度为 $n$ 的位向量实现，时间为 $O\big(k(|\Sigma|n+|E|)\big)$（视哈希一个子集为 $O(n)$）。最坏情况下 $k$ 随 $n$ 指数增长，因此应当<strong>按需生成</strong>顶点，而不是预先建出整个 $G'$。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch6: Basic Graph Algorithms (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

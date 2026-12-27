@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,30 +43,24 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="cut-capacity">Cut Capacity</h2>
-<p><strong>Definition.</strong> Let $G = (V, E)$ be a directed graph with a distinguished source $s \in V$ and sink $t \in V$. Each edge $(u, v) \in E$ carries a non-negative capacity $c(u, v) \geq 0$. An <strong>$s$-$t$ cut</strong> is a partition $(S, T)$ of $V$ such that $s \in S$ and $t \in T$. The <strong>cut capacity</strong> is the total capacity of edges crossing from $S$ to $T$:</p>
-$$\text{cap}(S, T) = \sum_{\substack{u \in S,\, v \in T \\ (u,v) \in E}} c(u, v).$$
-<p>Note carefully that only forward-crossing edges—those directed from $S$ into $T$—contribute to $\text{cap}(S, T)$. Edges directed from $T$ back into $S$ are ignored in the capacity sum, though they matter when computing the net flow across the cut.</p>
-<p><strong>Worked Example.</strong> Consider the graph with $V = \{s, a, b, t\}$ and edges $c(s,a)=3$, $c(s,b)=2$, $c(a,t)=2$, $c(b,t)=3$, $c(a,b)=1$. Take the cut $S = \{s, a\}$, $T = \{b, t\}$. The forward-crossing edges are $(s,b)$ and $(a,t)$ and $(a,b)$, giving</p>
-$$\text{cap}(S,T) = c(s,b) + c(a,t) + c(a,b) = 2 + 2 + 1 = 5.$$
-<p>The cut $S' = \{s\}$, $T' = \{a,b,t\}$ yields $\text{cap}(S',T') = c(s,a)+c(s,b) = 3+2 = 5$ as well. The minimum cut in this network has capacity $4$, achieved by $S^<em> = \{s,a,b\}$, $T^</em> = \{t\}$ with forward edges $(a,t)$ and $(b,t)$.</p>
-<p><strong>Max-Flow Min-Cut Theorem (Ford–Fulkerson, 1956).</strong> For any $s$-$t$ network, the maximum value of any feasible $s$-$t$ flow equals the minimum capacity over all $s$-$t$ cuts:</p>
-$$\max_f |f| = \min_{(S,T)} \text{cap}(S, T).$$
-<p>The proof proceeds by showing that when no augmenting path remains in the residual graph, the reachable set from $s$ in the residual graph defines a cut whose capacity exactly equals the current flow value, establishing both bounds simultaneously.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>import sympy as sp
-from sympy.combinatorics.named_groups import SymmetricGroup
-
-# Represent capacities as a dictionary and compute cut capacity
-cap = {('s','a'): 3, ('s','b'): 2, ('a','t'): 2, ('b','t'): 3, ('a','b'): 1}
-
-def cut_capacity(cap, S, T):
-    return sum(c for (u, v), c in cap.items() if u in S and v in T)
-
-S = {'s', 'a'}
-T = {'b', 't'}
-print(cut_capacity(cap, S, T))  # Expected: 5</code></pre>
+<p><strong>Definition.</strong> Let $G=(V,E)$ be a flow network with source $s$, sink $t$, and edge capacities $c(u,v)\ge 0$. An <strong>$(s,t)$-cut</strong> $(S,T)$ splits $V$ into two disjoint sets with $s\in S$, $t\in T$, and $T = V\setminus S$. Its <strong>capacity</strong> is</p>
+$$c(S,T)=\sum_{(u,v)\in E,\;u\in S,\;v\in T} c(u,v).$$
+<p>Only edges pointing <em>from</em> $S$ <em>to</em> $T$ count. Edges pointing from $T$ back to $S$ contribute nothing.</p>
+<p><strong>Worked example.</strong> A network has these directed edges and capacities: $s\to a$ (10), $s\to b$ (5), $a\to b$ (4), $a\to t$ (7), $b\to t$ (8). With two intermediate vertices, there are $2^2=4$ cuts:</p>
+<p>| $S$ | Edges from $S$ to $T$ | $c(S,T)$ | |---|---|---| | $\{s\}$ | $sa, sb$ | $10+5=15$ | | $\{s,a\}$ | $sb, ab, at$ | $5+4+7=16$ | | $\{s,b\}$ | $sa, bt$ | $10+8=18$ | | $\{s,a,b\}$ | $at, bt$ | $7+8=15$ |</p>
+<p>For $S=\{s,b\}$, the edge $a\to b$ runs from $T$ into $S$, so it is excluded.</p>
+<p><strong>Why it matters: an upper bound on flow.</strong> For any feasible flow $f$ and any $(s,t)$-cut, the flow value satisfies $|f|\le c(S,T)$.</p>
+<p><em>Proof.</em> By flow conservation, $|f|$ equals the net flow across the cut:</p>
+$$|f|=\sum_{u\in S,\,v\in T} f(u,v)\;-\sum_{v\in T,\,u\in S} f(v,u).$$
+<p>Since $0\le f(u,v)\le c(u,v)$, the first sum is at most $c(S,T)$ and the subtracted sum is nonnegative. Hence $|f|\le c(S,T)$. $\blacksquare$</p>
+<p><strong>Problem-solving application.</strong> Suppose the network models water pipes, and you must find the maximum delivery rate from $s$ to $t$.</p>
+<li><strong>Bound it.</strong> The smallest cut above has capacity 15, so no routing can exceed 15.</li>
+<li><strong>Achieve it.</strong> Send 7 units along $s\to a\to t$, 3 along $s\to a\to b\to t$, and 5 along $s\to b\to t$. The total is 15.</li>
+<li><strong>Conclude.</strong> A flow that equals a cut's capacity proves both are optimal: the flow is maximum and the cut is minimum.</li>
+<p>The <strong>max-flow min-cut theorem</strong> guarantees that such a matching pair always exists in a finite network.</p>
+<p>To find bottlenecks, inspect a minimum cut. For $S=\{s\}$, the saturated pipes leaving the source limit throughput. However, $\{s,a,b\}$ is also a minimum cut, so the pipes into $t$ are an equally tight bottleneck. Upgrading only one of these groups will not increase the maximum flow; you must enlarge both.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

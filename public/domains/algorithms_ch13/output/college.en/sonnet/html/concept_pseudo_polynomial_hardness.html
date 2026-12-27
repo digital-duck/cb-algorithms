@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pseudo Polynomial Hardness | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="pseudo-polynomial-hardness">Pseudo Polynomial Hardness</h2>
+<p><strong>Definition.</strong> Let an instance have input length $L$ bits and largest numeric value $M$. An algorithm is <strong>polynomial</strong> if its running time is bounded by a polynomial in $L$. It is <strong>pseudo-polynomial</strong> if its running time is bounded by a polynomial in $L$ and $M$. The difference matters because writing $M$ takes only about $\log_2 M$ bits, so $M$ can be exponential in $L$.</p>
+<p>An NP-hard problem is <strong>weakly NP-hard</strong> if its hardness depends on large numbers, as when it has a pseudo-polynomial algorithm. It is <strong>strongly NP-hard</strong> if it remains NP-hard even when $M \le p(L)$ for some polynomial $p$.</p>
+<p><strong>Theorem.</strong> A strongly NP-hard problem has no pseudo-polynomial algorithm unless $\mathrm{P}=\mathrm{NP}$.</p>
+<p><em>Proof.</em> Suppose such an algorithm exists. On instances with $M \le p(L)$, its running time is polynomial in $L$ and $p(L)$, hence polynomial in $L$. It therefore solves an NP-hard problem in polynomial time, so $\mathrm{P}=\mathrm{NP}$. $\blacksquare$</p>
+<p><strong>Worked example.</strong> <em>Subset Sum</em> asks whether some of $n$ positive integers add to a target $T$. Track the set of reachable sums up to $T$, adding one item at a time. For items $\{3,5,7\}$ and $T=12$:</p>
+<p>| Item added | Reachable sums | |---|---| | none | $\{0\}$ | | 3 | $\{0,3\}$ | | 5 | $\{0,3,5,8\}$ | | 7 | $\{0,3,5,7,8,10,12\}$ |</p>
+<p>Since 12 is reachable ($5+7$), the answer is yes. A table implementation takes $O(nT)$ time. This is <em>not</em> polynomial: $T$ needs $b \approx \log_2 T$ bits, so the cost is $O(n2^b)$. Adding one bit to $T$ can double the work. Subset Sum is therefore weakly NP-hard.</p>
+<p><strong>Problem-solving application.</strong> You must split jobs between machines.</p>
+<li><strong>Two identical machines, minimize finish time.</strong> This is the Partition problem in optimization form. With integer durations totaling $S$, run the reachable-sums method up to $\lfloor S/2 \rfloor$, in $O(nS)$ time. For $n=200$ and $S=10^5$, that is about $10^7$ basic steps, which is very practical. For $S=10^{18}$, it is not.</li>
+<li><strong>Number of machines given as part of the input.</strong> The problem is now strongly NP-hard (by reduction from 3-Partition). Rescaling or hoping for small durations will not yield a pseudo-polynomial exact algorithm unless $\mathrm{P}=\mathrm{NP}$. Use approximation, heuristics, or exponential search instead.</li>
+<p><strong>Diagnostic habit:</strong> when you see a bound such as $O(nW)$, ask whether $W$ is a <em>count of objects</em> in the input or a <em>value written in binary</em>. Only the latter makes the bound pseudo-polynomial.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

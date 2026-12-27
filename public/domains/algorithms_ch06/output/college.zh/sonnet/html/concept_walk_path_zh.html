@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Walk Path | Algorithms Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="walk-path">Walk Path</h2>
+<p><strong>定义。</strong> 在图 $G=(V,E)$ 中，<strong>途径</strong>（walk）是一个顶点序列 $W=v_0v_1\cdots v_k$，其中每一对相邻顶点满足 $v_{i-1}v_i\in E$。$k$（经过的边数，重复的边重复计数）称为它的<strong>长度</strong>。如果 $v_0,\dots,v_k$ 两两不同，这条途径就是一条<strong>路径</strong>（path）。因此路径一定是途径，反之不然。</p>
+<p><strong>定理。</strong> 若存在从 $u$ 到 $v$ 的途径，则存在从 $u$ 到 $v$ 的路径。</p>
+<p><strong>证明。</strong> 在所有 $u$–$v$ 途径中取长度最短的一条 $W$。假设它不是路径，则有 $i<j$ 使 $v_i=v_j$。删去 $v_{i+1},\dots,v_j$ 后仍是一条 $u$–$v$ 途径，但长度减少了 $j-i>0$，与最短性矛盾。$\qquad\blacksquare$</p>
+<pre class="mermaid">graph LR
+    A((A)) --- B((B))
+    B --- C((C))
+    C --- A
+    C --- D((D))</pre>
+<p><em>示例图：一个三角形 ABC，外加一条悬挂边 CD。</em></p>
+<p><strong>例题。</strong> 在上图中，$W=ABCACD$ 是长度为 $5$ 的途径，但 $A$ 和 $C$ 重复出现，所以不是路径。按证明中的方法，删去两个 $A$ 之间的绕行段 $BCA$，得到 $ACD$。它的顶点互不相同，是一条长度为 $2$ 的路径。</p>
+<p><strong>解题应用：途径计数。</strong> 设 $M$ 为邻接矩阵，则 $(M^k)_{uv}$ 等于长度为 $k$ 的 $u$–$v$ 途径数。理由是对 $k$ 归纳：按途径的倒数第二个顶点 $w$ 分类，得</p>
+$$(M^k)_{uv}=\sum_{w\in V}(M^{k-1})_{uw}\,M_{wv}.$$
+<p><strong>问题：</strong> 从 $A$ 到 $D$ 长度为 $4$ 的途径有几条？其中有几条是路径？</p>
+<p><strong>解：</strong> $D$ 的唯一邻居是 $C$，所以只需数长度为 $3$ 的 $A$–$C$ 途径。$C$ 的邻居是 $A,B,D$，而从 $A$ 出发走两步到达这三点的方法数分别为 $2,1,1$。因此共有 $2+1+1=4$ 条途径。</p>
+<p>路径数为 $0$：长度为 $4$ 的路径需要 $5$ 个不同顶点，而图中只有 $4$ 个。</p>
+<p><strong>要点：</strong> 矩阵幂数出的是途径，<strong>不是</strong>路径。判断“能否到达”时两者等价（由上述定理）；但做“路径计数”时必须排除重复顶点，不能直接套用 $M^k$。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch6: Basic Graph Algorithms (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

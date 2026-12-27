@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exp Class | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="exp-class">Exp Class</h2>
+<p><strong>Definition.</strong> The class $\mathsf{EXP}$ (or EXPTIME) contains every decision problem that a deterministic Turing machine can solve in at most $2^{p(n)}$ steps, where $n$ is the input length and $p$ is a polynomial:</p>
+$$\mathsf{EXP} = \bigcup_{c \ge 1} \mathsf{DTIME}\!\left(2^{n^c}\right)$$
+<p>It sits at the top of this chain:</p>
+$$\mathsf{P} \subseteq \mathsf{NP} \subseteq \mathsf{PSPACE} \subseteq \mathsf{EXP}$$
+<p>It is proven that $\mathsf{P} \neq \mathsf{EXP}$, so at least one of these inclusions is strict. Which one remains unknown. Some problems in $\mathsf{EXP}$ are provably outside $\mathsf{P}$, such as deciding the winner in generalized $n \times n$ chess (without the fifty-move rule).</p>
+<pre class="mermaid">flowchart TD
+    subgraph EXP
+        subgraph PSPACE
+            subgraph NP
+                P["P"]
+            end
+        end
+    end</pre>
+<p><em>Nested complexity classes: each inner class is contained in the one around it.</em></p>
+<p><strong>Worked example.</strong> Show that SUBSET-SUM is in $\mathsf{EXP}$: given integers $a_1,\dots,a_k$ and a target $t$, does some subset sum to $t$?</p>
+<li><strong>Algorithm:</strong> try every subset, add its elements, and compare the sum with $t$.</li>
+<li><strong>Count:</strong> there are $2^k$ subsets, and each takes time polynomial in the input length $n$.</li>
+<li><strong>Bound:</strong> since $k \le n$, the total is $2^k \cdot \text{poly}(n) \le 2^{O(n)} \subseteq 2^{O(n^2)}$.</li>
+<p>Therefore SUBSET-SUM $\in \mathsf{EXP}$. This is only an upper bound. The problem is also in $\mathsf{NP}$, so membership in $\mathsf{EXP}$ does not mean a problem <em>requires</em> exponential time.</p>
+<p><strong>Problem-solving application.</strong> To prove that any $L \in \mathsf{NP}$ lies in $\mathsf{EXP}$, use brute force over certificates. By definition, there is a polynomial-time verifier $V(x, w)$ with $|w| \le |x|^k$.</p>
+<pre><code>def decide(x, V, k):
+    for w in all_bitstrings(max_length=len(x)**k):
+        if V(x, w):
+            return True
+    return False</code></pre>
+<p>The loop runs at most $2^{n^k+1}$ times, and each call to $V$ costs $\text{poly}(n)$. The total is $2^{O(n^k)}$, so $L \in \mathsf{EXP}$.</p>
+<p><strong>Your turn.</strong> An algorithm runs in $n!$ steps. Does it place its problem in $\mathsf{EXP}$? Since $n! \le n^n = 2^{n \log_2 n} \le 2^{n^2}$, it does. By contrast, a bound of $2^{2^n}$ exceeds $2^{n^c}$ for every constant $c$ and does not establish membership.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

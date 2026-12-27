@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,40 +43,26 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="min-vertex-cover">Min Vertex Cover</h2>
-<p><strong>Definition.</strong> Let $G = (V, E)$ be an undirected graph. A <em>vertex cover</em> is a subset $S \subseteq V$ such that every edge $\{u, v\} \in E$ has at least one endpoint in $S$—that is, for all $\{u,v\} \in E$, $u \in S$ or $v \in S$ (or both). A <em>minimum vertex cover</em> (MVC) is a vertex cover of smallest possible cardinality, denoted $\tau(G)$. Intuitively, the set $S$ "covers" every edge in the graph, and we seek the most economical such set.</p>
-<p><strong>Worked Example.</strong> Consider the path graph $P_4$ on vertices $\{1, 2, 3, 4\}$ with edges $\{1,2\}, \{2,3\}, \{3,4\}$. The set $\{2, 3\}$ covers all three edges: $\{1,2\}$ is covered by $2$; $\{2,3\}$ by both; $\{3,4\}$ by $3$. No single vertex covers all three edges (vertex $2$ misses $\{3,4\}$, vertex $3$ misses $\{1,2\}$), so $\tau(P_4) = 2$ and $S^* = \{2,3\}$ is an MVC.</p>
-<p><strong>Key Theorem (König's Theorem, 1931).</strong> In every bipartite graph $G$,</p>
-$$\tau(G) = \nu(G),$$
-<p>where $\nu(G)$ denotes the size of a maximum matching. That is, the minimum number of vertices needed to cover all edges equals the maximum number of pairwise non-adjacent edges. The proof constructs an MVC directly from a maximum matching via an alternating-path argument (Hall's theorem). König's theorem does <em>not</em> extend to general graphs—for odd cycles, $\tau > \nu$—making MVC NP-hard in the general case.</p>
-<p><strong>Connection to Independent Sets.</strong> The complement of any vertex cover is an independent set: $S$ is a vertex cover if and only if $V \setminus S$ is an independent set. Consequently, $\tau(G) + \alpha(G) = |V|$, where $\alpha(G)$ is the independence number. Finding a maximum independent set is therefore equivalent to finding an MVC.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>import sympy.combinatorics as sc
-from sympy.combinatorics import Graph
-
-# Build P_4 manually via adjacency dict
-edges = [(1,2),(2,3),(3,4)]
-vertices = [1,2,3,4]
-
-def is_vertex_cover(cover, edges):
-    return all(u in cover or v in cover for u,v in edges)
-
-# Brute-force MVC for small graphs
-from itertools import combinations
-n = len(vertices)
-mvc = None
-for r in range(1, n+1):
-    for subset in combinations(vertices, r):
-        if is_vertex_cover(set(subset), edges):
-            mvc = set(subset)
-            break
-    if mvc:
-        break
-
-print(f"Minimum vertex cover: {mvc}, size = {len(mvc)}")
-# Output: Minimum vertex cover: {2, 3}, size = 2</code></pre>
-<p>This brute-force enumeration is exponential in $|V|$; polynomial algorithms exist only for bipartite graphs (via max-flow) and for approximations within factor $2$ in the general case.</p>
+<p><strong>Definition.</strong> Given an undirected graph $G=(V,E)$, a <strong>vertex cover</strong> is a set $C \subseteq V$ such that every edge $\{u,v\}\in E$ has $u\in C$ or $v\in C$. A <strong>minimum vertex cover</strong> is a cover of smallest size, denoted $\tau(G)$. Finding one is NP-hard, so no polynomial-time algorithm for general graphs is known.</p>
+<p><strong>Worked example.</strong> Let $V=\{1,2,3,4,5\}$ and $E=\{12,13,23,34,45\}$.</p>
+<p>To prove a cover is minimum, we need both a construction and a lower bound.</p>
+<li><strong>Construction:</strong> $C=\{1,3,4\}$ touches all five edges, so $\tau(G)\le 3$.</li>
+<li><strong>Lower bound:</strong> The triangle $1,2,3$ requires at least two of its vertices. Edge $45$ shares no vertex with the triangle, so it requires one more. Hence $\tau(G)\ge 3$.</li>
+<p>Therefore $\tau(G)=3$.</p>
+<p><strong>A fast approximation.</strong> A <strong>matching</strong> is a set of edges with no shared endpoints. Repeatedly pick any uncovered edge, add <em>both</em> endpoints to $C$, and stop when every edge is covered. This takes $O(|V|+|E|)$ time.</p>
+<p><strong>Theorem.</strong> The result satisfies $|C|\le 2\,\tau(G)$.</p>
+<p><em>Proof.</em> The chosen edges form a matching $M$. Any cover needs a distinct vertex for each edge of $M$, so $\tau(G)\ge |M|$. Since $|C|=2|M|$, we get $|C|\le 2\tau(G)$. $\qquad\blacksquare$</p>
+<p>In our graph, choosing $12$ and then $34$ gives $C=\{1,2,3,4\}$. Its size is $4$, within the guaranteed bound of $6$.</p>
+<p><strong>Problem-solving application.</strong> A museum wants guards at corridor junctions so that every corridor is watched from at least one end. Junctions are vertices and corridors are edges. Can $k$ guards suffice?</p>
+<p>When $k$ is small, use a <strong>branching search</strong>. Pick an uncovered edge $uv$; one of its endpoints <em>must</em> be in the cover.</p>
+<li>Try $u$: delete it and its edges, then recurse with $k-1$.</li>
+<li>If that fails, try $v$ in the same way.</li>
+<li>Succeed when no edges remain. Fail if edges remain and $k=0$.</li>
+<p>The search tree has depth at most $k$ and two branches per node. With $O(|E|)$ work per node, the total time is $O(2^k|E|)$. This is exponential only in $k$, not in the size of the museum.</p>
+<p><strong>Check the structure first.</strong> In bipartite graphs, <strong>Kőnig's theorem</strong> states that $\tau(G)$ equals the size of a maximum matching, so the problem is solvable in polynomial time.</p>
+<p><strong>Try it:</strong> What is $\tau$ for a cycle on $n$ vertices? Each vertex covers only two of the $n$ edges, giving a lower bound of $\lceil n/2\rceil$. Now construct a cover that achieves it.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

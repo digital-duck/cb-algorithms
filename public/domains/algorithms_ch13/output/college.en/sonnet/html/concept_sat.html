@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,27 +43,26 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="sat">Sat</h2>
-<p><strong>Definition.</strong> Let $\mathcal{F}$ be a propositional formula built from Boolean variables $x_1, x_2, \ldots, x_n \in \{0, 1\}$ using the connectives $\land$ (AND), $\lor$ (OR), and $\lnot$ (NOT). A <em>truth assignment</em> is a function $\sigma : \{x_1, \ldots, x_n\} \to \{0, 1\}$. The formula $\mathcal{F}$ is <strong>satisfiable</strong> (SAT) if there exists at least one assignment $\sigma$ such that $\mathcal{F}$ evaluates to $1$ under $\sigma$. Otherwise, $\mathcal{F}$ is <em>unsatisfiable</em> (UNSAT). A formula that evaluates to $1$ under every assignment is called a <em>tautology</em>.</p>
-<p><strong>Conjunctive Normal Form.</strong> The SAT problem is most commonly studied when $\mathcal{F}$ is written in <em>conjunctive normal form</em> (CNF): a conjunction of <em>clauses</em>, each clause being a disjunction of <em>literals</em> (a variable or its negation):</p>
-$$\mathcal{F} = \bigwedge_{i=1}^{m} \left( \bigvee_{j \in C_i} \ell_{ij} \right),$$
-<p>where each $\ell_{ij}$ is a literal over $\{x_1, \ldots, x_n\}$.</p>
-<p><strong>Worked Example.</strong> Consider $\mathcal{F} = (x_1 \lor x_2) \land (\lnot x_1 \lor x_3) \land (\lnot x_2 \lor \lnot x_3)$. Try $\sigma = \{x_1 = 1, x_2 = 0, x_3 = 1\}$:</p>
-<li>Clause 1: $1 \lor 0 = 1$ ✓  </li>
-<li>Clause 2: $0 \lor 1 = 1$ ✓  </li>
-<li>Clause 3: $1 \lor 0 = 1$ ✓  </li>
-<p>Since all clauses are satisfied, $\mathcal{F}$ is SAT and $\sigma$ is a <em>satisfying assignment</em> (or <em>model</em>).</p>
-<p><strong>Key Theorem (Cook–Levin, 1971).</strong> SAT is <strong>NP-complete</strong>: every problem whose solution can be <em>verified</em> in polynomial time can be <em>reduced</em> to SAT in polynomial time. Consequently, no polynomial-time algorithm for SAT is known, and finding one (or proving none exists) would resolve the Millennium Prize problem $\mathrm{P} \stackrel{?}{=} \mathrm{NP}$.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>from sympy.logic.boolalg import And, Or, Not, to_cnf
-from sympy.abc import x, y, z
-from sympy.logic.inference import satisfiable
-
-F = And(Or(x, y), Or(Not(x), z), Or(Not(y), Not(z)))
-model = satisfiable(F)
-print(model)   # {x: True, y: False, z: True} or similar</code></pre>
-<p><code>satisfiable</code> returns a model dictionary if SAT, or <code>False</code> if UNSAT. Modify the clauses to construct an unsatisfiable instance, such as adding $(\lnot x_1 \lor \lnot x_3)$, and observe the output change.</p>
+<p><strong>Definition.</strong> The Boolean satisfiability problem (<strong>SAT</strong>) asks: given a Boolean formula $\varphi$ over variables $x_1,\dots,x_n$, is there an assignment of True/False values that makes $\varphi$ True? If so, $\varphi$ is <em>satisfiable</em>. Otherwise it is <em>unsatisfiable</em>.</p>
+<p>SAT solvers usually expect <strong>conjunctive normal form (CNF)</strong>: an AND ($\land$) of <em>clauses</em>, each an OR ($\lor$) of <em>literals</em> (a variable or its negation $\neg x$). Every clause needs at least one true literal.</p>
+<p><strong>Worked example.</strong> Decide whether this formula is satisfiable:</p>
+$$\varphi=(x_1\lor x_2)\land(\neg x_1\lor x_3)\land(\neg x_2\lor\neg x_3)\land(x_1\lor\neg x_3)$$
+<p>Guess a value, then follow its forced consequences.</p>
+<li>Try $x_1=\text{T}$. The second clause now forces $x_3=\text{T}$.</li>
+<li>With $x_3=\text{T}$, the third clause forces $x_2=\text{F}$.</li>
+<li>The first and fourth clauses contain $x_1$, so they are already true.</li>
+<p>Thus $(x_1,x_2,x_3)=(\text{T},\text{F},\text{T})$ satisfies $\varphi$. Step-by-step forcing of this kind is called <strong>unit propagation</strong>. Combined with backtracking after contradictions, it forms the core of the DPLL algorithm.</p>
+<p><strong>Complexity.</strong> Checking a proposed assignment takes time linear in the formula's length, so SAT is in <strong>NP</strong>. Trying all assignments takes up to $2^n$ checks.</p>
+<p><strong>Theorem (Cook–Levin).</strong> SAT is NP-complete.</p>
+<p><em>Proof idea:</em> membership in NP follows from the fast check above. For hardness, take any NP problem and its polynomial-time verifier. One can build a polynomial-size formula whose variables describe each step of the verifier's computation. The formula is satisfiable exactly when some certificate makes the verifier accept.</p>
+<p>Consequently, a polynomial-time algorithm for SAT would prove $\mathsf{P}=\mathsf{NP}$. No such algorithm is known.</p>
+<p><strong>Problem-solving application.</strong> Can exams $A$, $B$, and $C$ fit into two time slots if every pair shares a student?</p>
+<p>Let $a$ mean "exam $A$ is in the morning," and define $b$ and $c$ similarly. Each conflicting pair must differ, so for $A$ and $B$:</p>
+$$(a\lor b)\land(\neg a\lor\neg b)$$
+<p>Add the matching clauses for pairs $(b,c)$ and $(a,c)$. The first two constraints give $a\neq b$ and $b\neq c$, which force $a=c$. This contradicts $a\neq c$, so the formula is <strong>unsatisfiable</strong>: a third slot is required.</p>
+<p>The general strategy is to choose variables for decisions, write clauses for constraints, and let a solver search. Although SAT is hard in the worst case, modern solvers often handle very large, structured instances in hardware verification and planning.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vertex States | Algorithms Ch07</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="vertex-states">Vertex States</h2>
+<p><strong>Definition.</strong> $\text{DFSAll}$ runs depth-first search until every vertex has been visited. It keeps a counter, $\text{clock}$, starting at $0$. The clock advances by one and stamps $v.\text{pre}$ when $\text{DFS}(v)$ begins, then advances again and stamps $v.\text{post}$ when that call ends. Comparing the current clock with these times gives each vertex exactly one of three states:</p>
+<p>| State | Condition | Meaning | |---|---|---| | <strong>New</strong> | $\text{clock} < v.\text{pre}$ | $\text{DFS}(v)$ has not started | | <strong>Active</strong> | $v.\text{pre} \le \text{clock} < v.\text{post}$ | $\text{DFS}(v)$ is on the recursion stack | | <strong>Finished</strong> | $v.\text{post} \le \text{clock}$ | $\text{DFS}(v)$ has returned |</p>
+<p>A vertex can only move from new to active to finished. The active vertices always form a directed path in $G$, matching the recursion stack.</p>
+<p><strong>Worked example.</strong> Take edges $A\to B$, $B\to C$, $C\to A$, $A\to D$, $D\to C$. Start at $A$ and explore neighbors alphabetically.</p>
+<p>| Vertex | $A$ | $B$ | $C$ | $D$ | |---|---|---|---|---| | $[\text{pre}, \text{post}]$ | $[1,8]$ | $[2,5]$ | $[3,4]$ | $[6,7]$ |</p>
+<p>At $\text{clock}=4$, $C$ is finished, $A$ and $B$ are active, and $D$ is new.</p>
+<p><strong>Key result (cycle test).</strong> A directed graph has a cycle if and only if some edge $u\to v$ satisfies $u.\text{post} < v.\text{post}$.</p>
+<p><em>Proof.</em> Suppose such an edge exists, and consider the moment $\text{DFS}(u)$ begins.</p>
+<li>If $v$ were new, $v$ would be visited before $\text{DFS}(u)$ returned, giving $v.\text{post} < u.\text{post}$.</li>
+<li>If $v$ were finished, then $v.\text{post} < u.\text{pre} < u.\text{post}$.</li>
+<p>Both contradict our assumption, so $v$ is active. Therefore a path runs from $v$ to $u$, and the edge $u\to v$ closes a cycle.</p>
+<p>Conversely, if every edge had $u.\text{post} > v.\text{post}$, post times would strictly decrease around any cycle, which is impossible. $\qquad\blacksquare$</p>
+<p><strong>Problem-solving application.</strong> <em>Does the example graph contain a cycle? Which edge reveals it?</em></p>
+<p>Check $u.\text{post} < v.\text{post}$ for each edge:</p>
+<li>$A\to B$: $8<5$, no.</li>
+<li>$B\to C$: $5<4$, no.</li>
+<li>$C\to A$: $4<8$, <strong>yes</strong>.</li>
+<li>$A\to D$: $8<7$, no.</li>
+<li>$D\to C$: $7<4$, no.</li>
+<p>Edge $C\to A$ points to a vertex that was active when $C$ was explored, so it is a <strong>back edge</strong>. The stack then held $A, B, C$, giving the cycle $A\to B\to C\to A$.</p>
+<p>Notice that $D\to C$ also reaches an already visited vertex, but $C$ was finished, so this edge signals no cycle. A simple "visited" flag cannot make this distinction. The test takes $O(V+E)$ time: one DFSAll plus one pass over the edges.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch7: Depth-First Search (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Degree | Algorithms Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="degree-度">Degree（度）</h2>
+<p><strong>定义</strong>：在无向图 $G=(V,E)$ 中，顶点 $v$ 的<strong>度</strong> $\deg(v)$ 是与 $v$ 关联的边数；在简单图中，它就等于 $v$ 的邻居个数。自环按 $2$ 计。在有向图中，需区分两种度：</p>
+<li><strong>入度</strong> $\deg^-(v)$：指向 $v$ 的边数；</li>
+<li><strong>出度</strong> $\deg^+(v)$：从 $v$ 出发的边数。</li>
+<p><strong>握手定理</strong>：任意有限无向图满足</p>
+$$\sum_{v\in V}\deg(v)=2|E|$$
+<p><strong>证明</strong>：每条边有两个端点（自环的两端是同一顶点），因此对所有度求和时，每条边恰好被计算两次。$\blacksquare$</p>
+<p><strong>推论</strong>：奇度顶点的个数必为偶数。这是因为度数总和是偶数，而奇数个奇数之和为奇数。</p>
+<p>在有向图中，每条边恰好贡献一个出度和一个入度，故</p>
+$$\sum_{v}\deg^+(v)=\sum_{v}\deg^-(v)=|E|$$
+<p><strong>例题</strong>：无向图的边为 $AB, AC, AD, BC$。</p>
+<pre class="mermaid">graph LR
+    A((甲 A)) --- B((乙 B))
+    A --- C((丙 C))
+    A --- D((丁 D))
+    B --- C</pre>
+<p><em>图示：顶点 A、B、C、D 的度分别为 3、2、2、1。</em></p>
+<p>度数之和为 $3+2+2+1=8=2\times 4$，与握手定理一致。奇度顶点是 $A$ 和 $D$，共 $2$ 个。</p>
+<p><strong>解题应用</strong></p>
+<p><strong>问题 1</strong>：能否让 $7$ 台计算机中的每一台都恰好与另外 $3$ 台直接相连？</p>
+<p><strong>解</strong>：度数之和应为 $7\times 3=21$。它是奇数，不可能等于 $2|E|$，所以<strong>不可能</strong>。</p>
+<p><strong>问题 2</strong>：一棵树有 $10$ 个顶点，其中叶子（度为 $1$）有 $k$ 个，其余顶点的度均为 $3$。求 $k$。</p>
+<p><strong>解</strong>：树的边数为 $|V|-1=9$，故</p>
+$$k+3(10-k)=18$$
+<p>解得 $k=6$。</p>
+<p><strong>算法视角</strong>：若图用邻接表存储，且每个顶点的表长已记录，则查询 $\deg(v)$（或出度）只需 $O(1)$；否则需遍历该表，耗时 $O(\deg(v))$。一次性求出有向图所有顶点的入度，只需扫描全部邻接表，对每条边 $u\to w$ 令 <code>indeg[w] += 1</code>，总时间为 $O(|V|+|E|)$。这正是拓扑排序（Kahn 算法）的第一步：入度为 $0$ 的顶点没有任何前置依赖，可以最先处理。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch6: Basic Graph Algorithms (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

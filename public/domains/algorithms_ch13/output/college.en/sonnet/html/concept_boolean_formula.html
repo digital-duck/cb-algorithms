@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,26 +43,31 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="boolean-formula">Boolean Formula</h2>
-<p><strong>Definition.</strong> A <em>Boolean formula</em> is a well-formed expression built from a finite set of propositional variables $\{x_1, x_2, \ldots, x_n\}$, the logical constants $\top$ (true) and $\bot$ (false), and the connectives negation $(\lnot)$, conjunction $(\land)$, and disjunction $(\lor)$. Formally, the set $\mathcal{F}$ of Boolean formulas over variables $X$ is the smallest set satisfying: (i) every constant and every variable is in $\mathcal{F}$; (ii) if $\varphi, \psi \in \mathcal{F}$, then $\lnot\varphi$, $(\varphi \land \psi)$, and $(\varphi \lor \psi)$ are in $\mathcal{F}$. Each variable ranges over the domain $\mathbb{B} = \{0, 1\}$, and an <em>interpretation</em> is a function $v : X \to \mathbb{B}$ that assigns a truth value to every variable. The <em>truth value</em> of a formula $\varphi$ under $v$, written $\llbracket \varphi \rrbracket_v$, is computed inductively on the structure of $\varphi$.</p>
-<p><strong>Worked Example.</strong> Consider $\varphi = (x_1 \land \lnot x_2) \lor x_3$ over variables $\{x_1, x_2, x_3\}$. Under the interpretation $v(x_1) = 1$, $v(x_2) = 0$, $v(x_3) = 0$:</p>
-$$\llbracket \lnot x_2 \rrbracket_v = 1, \quad \llbracket x_1 \land \lnot x_2 \rrbracket_v = 1 \land 1 = 1, \quad \llbracket \varphi \rrbracket_v = 1 \lor 0 = 1.$$
-<p>A formula is <em>satisfiable</em> if some interpretation makes it true, <em>valid</em> (a tautology) if every interpretation does, and <em>unsatisfiable</em> if none does.</p>
-<p><strong>Key Theorem (Completeness of $\{\lnot, \land, \lor\}$).</strong> Every Boolean function $f : \mathbb{B}^n \to \mathbb{B}$ is expressible as a Boolean formula. In particular, the <em>disjunctive normal form</em> (DNF) of $f$ is</p>
-$$\varphi_f = \bigvee_{\substack{v \in \mathbb{B}^n \\ f(v)=1}} \bigwedge_{i=1}^{n} x_i^{v_i},$$
-<p>where $x_i^1 = x_i$ and $x_i^0 = \lnot x_i$. The DNF is obtained by taking one conjunctive clause per satisfying row of the truth table and disjoining them.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>from sympy.logic.boolalg import Or, And, Not, to_dnf
-from sympy.abc import x1, x2, x3
-
-phi = Or(And(x1, Not(x2)), x3)
-print("DNF:", to_dnf(phi, simplify=True))
-
-# Evaluate under v: x1=True, x2=False, x3=False
-v = {x1: True, x2: False, x3: False}
-print("Truth value:", phi.subs(v))</code></pre>
-<p>Running this cell confirms that the DNF simplifies to the original formula and that $\llbracket \varphi \rrbracket_v = \texttt{True}$, matching the hand calculation above.</p>
+<p><strong>Definition.</strong> A <em>Boolean formula</em> is an expression built from variables that take values in $\{\text{T}, \text{F}\}$, combined with the operators $\land$ (And), $\lor$ (Or) and $\lnot$ (Not). It is defined recursively:</p>
+<li>Every variable $x$ is a formula.</li>
+<li>If $\varphi$ and $\psi$ are formulas, then so are $\lnot\varphi$, $(\varphi \land \psi)$ and $(\varphi \lor \psi)$.</li>
+<p>An <em>assignment</em> $\alpha$ gives each variable a truth value. The value of a formula under $\alpha$ follows the same recursion: $\lnot\varphi$ is true exactly when $\varphi$ is false, $\varphi\land\psi$ when both are true, and $\varphi\lor\psi$ when at least one is true. A formula is <strong>satisfiable</strong> if some assignment makes it true, and a <strong>tautology</strong> if every assignment does.</p>
+<p><strong>Worked example.</strong> Evaluate $\varphi = (x \lor y) \land \lnot(x \land z)$ under $x=\text{T}, y=\text{F}, z=\text{T}$.</p>
+<p>Work from the innermost subformulas outward:</p>
+<li>$x \lor y = \text{T}$</li>
+<li>$x \land z = \text{T}$, so $\lnot(x \land z) = \text{F}$</li>
+<li>$\varphi = \text{T} \land \text{F} = \text{F}$</li>
+<p>Changing only $z$ to $\text{F}$ makes $\varphi$ true, so $\varphi$ is satisfiable but not a tautology.</p>
+<pre class="mermaid">graph TD
+    A["And: F"] --> B["Or: T"]
+    A --> C["Not: F"]
+    B --> D["x = T"]
+    B --> E["y = F"]
+    C --> F["And: T"]
+    F --> G["x = T"]
+    F --> H["z = T"]</pre>
+<p><em>Parse tree of the formula; values are computed from the leaves up to the root.</em></p>
+<p><strong>Problem-solving application.</strong> A server team has three rules: at least one of servers $A$ or $B$ runs; $A$ and $C$ never run together; $C$ must run. Encode them as</p>
+$$(a \lor b) \land \lnot(a \land c) \land c.$$
+<p>To solve it, look for forced values first. The clause $c$ forces $c=\text{T}$. Then $\lnot(a \land c)$ forces $a=\text{F}$, and $a \lor b$ forces $b=\text{T}$. The only valid configuration is therefore $B$ and $C$ running, with $A$ off.</p>
+<p>Forced choices are not always available. A formula with $n$ variables has $2^n$ assignments, so exhaustive checking of a formula of length $m$ takes $O(2^n \cdot m)$ time. <em>Evaluating</em> one assignment takes only $O(m)$, but deciding whether <em>any</em> satisfying assignment exists (the SAT problem) is NP-complete (Cook–Levin theorem). No polynomial-time algorithm for it is known.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

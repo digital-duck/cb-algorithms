@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Optimal Binary Search Tree | Algorithms Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="optimal-binary-search-tree">Optimal Binary Search Tree</h2>
+<p><strong>定义</strong>　给定有序键 $k_1<k_2<\cdots<k_n$ 及其访问频率 $f_1,\dots,f_n$，<strong>最优二叉搜索树</strong>是使加权搜索代价</p>
+$$C(T)=\sum_{i=1}^{n} f_i\,\bigl(\mathrm{depth}_T(k_i)+1\bigr)$$
+<p>最小的二叉搜索树（根的深度为 0）。这里只考虑查找成功的情形。</p>
+<p><strong>递推关系</strong>　设 $e(i,j)$ 为键 $k_i,\dots,k_j$ 的最小代价，$w(i,j)=\sum_{t=i}^{j}f_t$，则</p>
+$$e(i,j)=\min_{i\le r\le j}\bigl[e(i,r-1)+e(r+1,j)\bigr]+w(i,j),\qquad e(i,i-1)=0$$
+<p><strong>正确性（最优子结构）</strong>　若选 $k_r$ 为根，左、右子树的键集合就随之确定。两棵子树中的每个键都比在独立子树中深一层，连同根本身，额外代价恰为 $w(i,j)$。若某棵子树不是最优的，换成更优的子树会降低总代价，与整棵树最优矛盾。因此只需枚举根 $r$。</p>
+<p><strong>例题</strong>　键 $A<B<C$，频率为 $34, 8, 50$。按区间长度从小到大计算：</p>
+<p>| 区间 | 各候选根的代价 | 最优值 | |---|---|---| | 单键 | — | $34,\ 8,\ 50$ | | $A..B$ | $A{:}\,50,\ B{:}\,76$ | $50$（根 $A$） | | $B..C$ | $B{:}\,108,\ C{:}\,66$ | $66$（根 $C$） | | $A..C$ | $A{:}\,158,\ B{:}\,176,\ C{:}\,142$ | $142$（根 $C$） |</p>
+<p>最优树以 $C$ 为根，$A$ 是其左孩子，$B$ 是 $A$ 的右孩子。形状平衡的树（以 $B$ 为根）代价为 $176$，反而更差。</p>
+<p><strong>解题应用</strong>　“总把频率最高的键放在根”这一贪心策略并不可靠。当频率为 $3,3,4$ 时，贪心选 $C$ 为根，最好代价为 $19$；选 $B$ 为根只需 $17$。所以应使用动态规划：</p>
+<pre><code>def optimal_bst(f):
+    n = len(f)
+    e = [[0]*(n+1) for _ in range(n+1)]   # e[i][j]：半开区间 [i, j)
+    root = [[None]*(n+1) for _ in range(n+1)]
+    for length in range(1, n+1):
+        for i in range(n-length+1):
+            j = i + length
+            e[i][j], root[i][j] = min(
+                (e[i][r] + e[r+1][j], r) for r in range(i, j))
+            e[i][j] += sum(f[i:j])
+    return e[0][n], root</code></pre>
+<p><strong>复杂度</strong>　共有 $\Theta(n^2)$ 个区间，每个区间枚举 $O(n)$ 个根，时间为 $\Theta(n^3)$，空间为 $\Theta(n^2)$（上面代码中的求和不改变量级）。Knuth 优化利用最优根的单调性</p>
+$$root(i,j-1)\le root(i,j)\le root(i+1,j)$$
+<p>只在此范围内枚举，可将时间降到 $O(n^2)$。</p>
+<p><strong>练习</strong>　对频率 $2,7,3,5$ 填表，并根据 <code>root</code> 表递归画出最优树。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch3: Backtracking (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

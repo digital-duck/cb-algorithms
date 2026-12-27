@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,23 +43,23 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="karp-reduction">Karp Reduction</h2>
-<p><strong>Definition.</strong> Let $A$ and $B$ be decision problems (languages over $\{0,1\}^<em>$). A </em>Karp reduction<em> (also called a </em>polynomial-time many-one reduction<em>) from $A$ to $B$, written $A \leq_p B$, is a function $f : \{0,1\}^</em> \to \{0,1\}^*$ satisfying two conditions:</p>
-<li>$f$ is computable in polynomial time.</li>
-<li>For every input $x$: $x \in A \iff f(x) \in B$.</li>
-<p>Intuitively, $f$ translates any instance of $A$ into an instance of $B$ such that "yes" maps to "yes" and "no" maps to "no." If $A \leq_p B$ and $B$ is solvable in polynomial time, then so is $A$—simply compute $f(x)$ and feed it to $B$'s algorithm. Karp reductions are the formal backbone of $\mathbf{NP}$-hardness: a problem $B$ is $\mathbf{NP}$-hard if every problem $A \in \mathbf{NP}$ satisfies $A \leq_p B$.</p>
-<p><strong>Worked Example: 3-SAT $\leq_p$ Independent Set.</strong> Given a 3-CNF formula $\varphi$ with $k$ clauses $C_1, \ldots, C_k$, construct a graph $G = (V, E)$ as follows. For each clause $C_i = (\ell_{i,1} \vee \ell_{i,2} \vee \ell_{i,3})$, introduce three vertices $v_{i,1}, v_{i,2}, v_{i,3}$ (one per literal) and connect them in a triangle. Then add an edge between $v_{i,a}$ and $v_{j,b}$ whenever $i \neq j$ and $\ell_{i,a} = \neg \ell_{j,b}$ (conflicting literals). Set the target size $t = k$. The claim is: $\varphi$ is satisfiable $\iff$ $G$ has an independent set of size $k$.</p>
-<p><em>Proof sketch.</em> ($\Rightarrow$) A satisfying assignment picks at least one true literal per clause; choosing the corresponding vertex yields $k$ vertices with no edges between them—triangle edges are avoided by selecting one vertex per triangle, and conflict edges are avoided because a variable cannot be simultaneously true and false. ($\Leftarrow$) An independent set of size $k$ must contain exactly one vertex per triangle; the literals these represent are mutually consistent and satisfy every clause. The construction runs in $O(k^2)$ time, confirming polynomiality.</p>
-<p><strong>Key Theorem (Cook–Levin, Karp 1972).</strong> If $A \leq_p B$ and $B \in \mathbf{P}$, then $A \in \mathbf{P}$. Equivalently, if $A$ is $\mathbf{NP}$-hard and $A \leq_p B$, then $B$ is $\mathbf{NP}$-hard. This transitivity property makes Karp reductions the primary tool for proving new problems hard.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>from sympy import symbols, And, Or, Not, satisfiable
-
-# 3-CNF: (x1 ∨ x2 ∨ ¬x3) ∧ (¬x1 ∨ x3 ∨ x2) ∧ (¬x2 ∨ ¬x3 ∨ x1)
-x1, x2, x3 = symbols('x1 x2 x3')
-phi = And(Or(x1, x2, ~x3), Or(~x1, x3, x2), Or(~x2, ~x3, x1))
-model = satisfiable(phi)
-print(model)  # {x1: True, x2: False, x3: False} or similar</code></pre>
+<p>A <strong>Karp reduction</strong> (polynomial-time many-one reduction) from a language $A$ to a language $B$, written $A \le_p B$, is a function $f$ computable in polynomial time such that for every string $x$:</p>
+$$x \in A \iff f(x) \in B$$
+<p>It translates any question about $A$ into a single question about $B$ with the same yes/no answer. The reduction does not solve either problem. It only transforms the input.</p>
+<p><strong>Theorem.</strong> If $A \le_p B$ and $B \in P$, then $A \in P$.</p>
+<p><strong>Proof.</strong> On input $x$ with $|x| = n$, compute $f(x)$, then run the decider for $B$ on it. Suppose $f$ takes at most $p(n)$ steps and the decider takes at most $q(m)$ steps on inputs of length $m$, where $q$ is nondecreasing. Since $|f(x)| \le n + p(n)$, the total time is at most $p(n) + q(n + p(n))$, which is polynomial. Correctness follows from the "iff." $\blacksquare$</p>
+<h3 id="worked-example-independent-set-le_p-clique">Worked Example: Independent Set $\le_p$ Clique</h3>
+<p>An <em>independent set</em> is a set of vertices with no edges among them. A <em>clique</em> is a set with every possible edge among them.</p>
+<p><strong>Reduction:</strong> map $(G, k)$ to $(\overline{G}, k)$, where the complement $\overline{G}$ has the same vertices and exactly the edges missing from $G$.</p>
+<p>Take $G$ with vertices $\{1,2,3,4\}$ and edges $\{12, 23, 34\}$. Then $\overline{G}$ has edges $\{13, 14, 24\}$. The set $\{1,3\}$ is independent in $G$ and is a clique in $\overline{G}$.</p>
+<p><strong>Correctness:</strong> $S$ is independent in $G$ exactly when every pair in $S$ is a non-edge of $G$, that is, an edge of $\overline{G}$. <strong>Running time:</strong> checking all vertex pairs takes $O(|V|^2)$.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p>To design a reduction: (1) define $f$, (2) prove Yes maps to Yes, (3) prove No maps to No (often via the contrapositive: if $f(x) \in B$, then $x \in A$), and (4) bound the running time.</p>
+<p><strong>Try it:</strong> show Independent Set $\le_p$ Vertex Cover. A <em>vertex cover</em> touches every edge.</p>
+<p><strong>Solution:</strong> let $n = |V|$ and map $(G,k)$ to $(G, n-k)$. A set $S$ is independent exactly when no edge has both endpoints in $S$, meaning $V \setminus S$ covers every edge. An independent set of size at least $k$ therefore exists iff a vertex cover of size at most $n-k$ exists. If $k > n$, output a fixed No-instance instead.</p>
+<p><strong>Watch the direction.</strong> To prove a new problem $B$ is NP-hard, reduce a <em>known</em> NP-hard problem $A$ <strong>to</strong> $B$. Showing $B \le_p A$ only shows that $B$ is no harder than $A$.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

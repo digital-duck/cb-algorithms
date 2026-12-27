@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vertex Reweighting | Algorithms Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="vertex-reweighting">Vertex Reweighting</h2>
+<p><strong>Definition.</strong> Let $G=(V,E)$ be a directed graph with edge weights $w$. <strong>Vertex reweighting</strong> assigns a price (or <em>potential</em>) $h(v)$ to each vertex and replaces every weight with</p>
+$$w_h(u,v) = w(u,v) + h(u) - h(v).$$
+<p><strong>Theorem.</strong> For any fixed pair $s,t$, a path from $s$ to $t$ is shortest under $w_h$ exactly when it is shortest under $w$.</p>
+<p><strong>Proof.</strong> For a path $p = (v_0=s, v_1, \dots, v_k=t)$, the intermediate prices telescope:</p>
+$$w_h(p)=\sum_{i=1}^{k}\big[w(v_{i-1},v_i)+h(v_{i-1})-h(v_i)\big] = w(p)+h(s)-h(t).$$
+<p>Every $s$-to-$t$ path shifts by the same constant, so their ranking is unchanged. $\blacksquare$</p>
+<p>On a cycle, $s=t$, so its weight does not change at all. Reweighting therefore cannot remove a negative cycle.</p>
+<p><strong>Choosing prices.</strong> Dijkstra's algorithm requires nonnegative weights. Add a new source $q$ with a zero-weight edge to every vertex, and let $h(v)=\delta(q,v)$, the shortest-path distance from $q$. The triangle inequality $h(v)\le h(u)+w(u,v)$ then gives $w_h(u,v)\ge 0$.</p>
+<p><strong>Worked example.</strong> Take $w(a,b)=-2$, $w(b,c)=-1$, and $w(a,c)=2$.</p>
+<li>Shortest distances from $q$ are $h(a)=0$, $h(b)=-2$, $h(c)=-3$.</li>
+<li>The new weights are $w_h(a,b)=0$, $w_h(b,c)=0$, and $w_h(a,c)=5$.</li>
+<li>The paths $a\to b\to c$ and $a\to c$ originally cost $-3$ and $2$. They now cost $0$ and $5$. Both rose by $h(a)-h(c)=3$.</li>
+<li>To recover a true distance, undo the shift: $\delta(a,c)=0-h(a)+h(c)=-3$.</li>
+<p><strong>Problem-solving application: all-pairs shortest paths.</strong> You need distances between all pairs in a sparse road or cost network with some negative edges and no negative cycles. <strong>Johnson's algorithm</strong> works as follows:</p>
+<li>Run Bellman–Ford once from $q$ to find $h$, in $O(VE)$ time. If it detects a negative cycle, stop.</li>
+<li>Compute $w_h$ for every edge, in $O(E)$ time.</li>
+<li>Run Dijkstra from each vertex using $w_h$.</li>
+<li>Convert each result back: $\delta(u,v)=\delta_h(u,v)-h(u)+h(v)$.</li>
+<p>With Fibonacci heaps, the total time is $O(V^2\log V+VE)$. For sparse graphs, this beats the $O(V^3)$ Floyd–Warshall algorithm asymptotically.</p>
+<p><strong>Common pitfall.</strong> Adding one constant to every edge does <em>not</em> work, because it penalizes paths with more edges. If $w(b,c)$ were $3$, the route through $b$ would cost $1$, beating the direct cost of $2$. Adding $2$ to every edge changes these costs to $5$ and $4$, reversing the answer. Vertex prices avoid this because intermediate terms cancel.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch10: All-Pairs Shortest Paths (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

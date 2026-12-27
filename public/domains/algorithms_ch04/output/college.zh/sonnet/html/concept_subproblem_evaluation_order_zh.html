@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subproblem Evaluation Order | Algorithms Ch04</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="subproblem-evaluation-order">Subproblem Evaluation Order</h2>
+<p><strong>定义</strong>　动态规划中，若计算状态 $u$ 需要用到状态 $v$ 的值，就在依赖图中画一条边 $v \to u$。<strong>子问题求值顺序</strong>是所有状态的一个排列，使每条边 $v \to u$ 中的 $v$ 都排在 $u$ 之前，即依赖图的一个<strong>拓扑序</strong>。</p>
+<p><strong>定理</strong>　合法的求值顺序存在，当且仅当依赖图是有向无环图（DAG）。 <strong>证明</strong>：若存在环，环上排在最前的状态依赖一个排在它后面的状态，矛盾。反之，有限 DAG 必有入度为 0 的顶点；将其取出排在最前，剩余图仍是 DAG，归纳即得拓扑序。$\qquad\blacksquare$</p>
+<p><strong>例题：最长回文子序列</strong>　设 $L(i,j)$ 为子串 $s[i..j]$ 的答案。边界为 $L(i,i)=1$，且当 $i>j$ 时 $L(i,j)=0$。当 $i<j$ 时：</p>
+$$L(i,j)=\begin{cases}L(i+1,j-1)+2, & s_i=s_j\\ \max\{L(i+1,j),\,L(i,j-1)\}, & s_i\ne s_j\end{cases}$$
+<p>$L(i,j)$ 依赖下方、左方和左下方的格子。按行从 $i=1$ 递增填表是<strong>错误的</strong>，因为第 $i+1$ 行尚未算出。两种正确顺序是：</p>
+<li>$i$ 从 $n$ 递减到 $1$，内层 $j$ 从 $i+1$ 递增到 $n$；</li>
+<li>按区间长度 $\ell=j-i+1$ 从 $2$ 递增到 $n$（沿对角线）。</li>
+<p>取 $s=\text{bab}$：长度 2 时，$L(1,2)=L(2,3)=1$；长度 3 时，因 $s_1=s_3$，$L(1,3)=L(2,2)+2=3$。</p>
+<pre class="mermaid">graph BT
+    A["L(1,1)=1"] --> D["L(1,2)=1"]
+    B["L(2,2)=1"] --> D
+    B --> E["L(2,3)=1"]
+    C["L(3,3)=1"] --> E
+    B --> F["L(1,3)=3"]</pre>
+<p><em>图示：计算 bab 时实际用到的依赖关系，箭头从先算的状态指向后算的状态。</em></p>
+<p><strong>解题应用</strong>　面对新的递推式，可按以下步骤确定顺序：</p>
+<li>列出右端出现的所有状态。</li>
+<li>找一个沿每条依赖边都严格变化的量（行号、区间长度等）。</li>
+<li>按该量从边界向目标循环。</li>
+<li>若难以找到，改用记忆化递归，由调用栈自动得到拓扑序（仍要求无环）。</li>
+<p><strong>练习</strong>：背包递推 $F(i,w)=\max\{F(i-1,w),\,F(i-1,w-w_i)+v_i\}$（当 $w\ge w_i$）若压缩为一维数组 $F[w]$，$w$ 应按什么方向循环？ <strong>解</strong>：必须<strong>递减</strong>。更新 $F[w]$ 时需要上一轮的 $F[w-w_i]$，递减循环保证较小下标尚未被覆盖；若递增，同一物品可能被重复选取。时间复杂度为 $O(nW)$，空间为 $O(W)$。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch4: Dynamic Programming (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

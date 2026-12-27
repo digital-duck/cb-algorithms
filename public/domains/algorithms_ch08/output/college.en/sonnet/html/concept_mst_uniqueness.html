@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mst Uniqueness | Algorithms Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="mst-uniqueness">Mst Uniqueness</h2>
+<p><strong>Definition.</strong> A <em>minimum spanning tree</em> (MST) of a connected, weighted, undirected graph $G=(V,E)$ is a spanning tree $T$ that minimizes $w(T)=\sum_{e\in T}w(e)$.</p>
+<p><strong>Theorem.</strong> If all edge weights of a connected graph are distinct, then $G$ has exactly one MST.</p>
+<p><strong>Proof (exchange argument).</strong> Suppose $T_1\neq T_2$ are both MSTs. Let $e$ be the lightest edge belonging to exactly one of them, say $e\in T_1$. Adding $e$ to $T_2$ creates a cycle $C$. Since $T_1$ contains no cycle, some edge $f\in C$ is not in $T_1$. Thus $f$ also belongs to exactly one tree, and by the choice of $e$ and distinctness, $w(e)<w(f)$. Now $T' = T_2 + e - f$ is a spanning tree with</p>
+$$w(T') = w(T_2) + w(e) - w(f) < w(T_2),$$
+<p>contradicting the minimality of $T_2$. $\blacksquare$</p>
+<p><strong>Worked example.</strong> Take vertices $A,B,C,D$ with weights $AB=1$, $BC=2$, $AC=3$, $CD=4$, $BD=5$.</p>
+<p>Kruskal's algorithm scans edges from lightest to heaviest:</p>
+<li>Accept $AB$.</li>
+<li>Accept $BC$.</li>
+<li>Reject $AC$ (cycle $A$-$B$-$C$).</li>
+<li>Accept $CD$. All four vertices are now connected.</li>
+<p>The MST is $\{AB, BC, CD\}$, with weight $7$. Because the weights are distinct, Prim's algorithm from any starting vertex must return these same edges.</p>
+<p><strong>Problem-solving application.</strong> The converse is false: repeated weights do <strong>not</strong> guarantee multiple MSTs. A triangle with weights $1,1,2$ has a unique MST, while weights $1,2,2$ give two.</p>
+<p>To decide uniqueness when ties exist:</p>
+<li>Build any MST $T$.</li>
+<li>For each edge $uv\notin T$, find the maximum weight $M$ on the path from $u$ to $v$ in $T$.</li>
+<li>If every such edge satisfies $w(uv)>M$, then $T$ is unique. If some edge has $w(uv)=M$, swapping it for a path edge of weight $M$ yields another MST.</li>
+<p>In the example, $AC$ has $3>\max(1,2)$ and $BD$ has $5>\max(2,4)$, confirming uniqueness.</p>
+<p><strong>Try it.</strong> Change $AC$ to weight $2$. The path $A$-$B$-$C$ has maximum $M=2$, so $AC$ can replace $BC$. The graph now has two MSTs, $\{AB,BC,CD\}$ and $\{AB,AC,CD\}$, each of weight $7$.</p>
+<p>A direct implementation of this test walks one tree path per non-tree edge, taking $O(VE)$ time after the MST is built.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch8: Minimum Spanning Trees (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

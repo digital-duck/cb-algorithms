@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>State Summary Minimization | Algorithms Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="state-summary-minimization">State Summary Minimization</h2>
+<p><strong>定义。</strong> 状态摘要最小化是递归与动态规划的一条设计原则：每次递归调用只携带"决定未来所必需的最少信息"，而不是完整的决策历史。</p>
+<p>设 $h$ 为一段历史，摘要函数为 $\sigma(h)$。若 $\sigma(h_1)=\sigma(h_2)$ 能保证：对任意后续决策序列 $t$，二者的可行性与后续收益都相同，则称 $\sigma$ 是<strong>充分的</strong>。反之，若存在某个 $t$ 能区分 $h_1$ 与 $h_2$，它们就<strong>必须</strong>对应不同状态。因此，最小状态数等于"不可区分"这一等价关系的等价类个数。</p>
+<p><strong>例题。</strong> 从数组 $[3,8,4,5]$ 中选数，相邻元素不能同时选，求最大和。</p>
+<p>未来只关心"上一个数是否被选"，不关心更早选了哪些。令 $A_i,B_i$ 分别表示不选、选第 $i$ 个数时的最优值：</p>
+$$A_i=\max(A_{i-1},B_{i-1}),\qquad B_i=A_{i-1}+a_i$$
+<p>初始 $(A_0,B_0)=(0,-\infty)$，依次得到 $(0,3)$、$(3,8)$、$(8,7)$、$(8,13)$。答案为 $13$。枚举全部历史需要指数时间，此法只需 $O(n)$ 时间、$O(1)$ 空间。</p>
+<p><strong>解题应用。</strong> 求长度为 $n$、不含子串 <code>11</code>、且 <code>1</code> 的个数能被 $3$ 整除的二进制串数目。</p>
+<p>思考两个问题：下一位能否填 <code>1</code>？最终个数是否合格？于是状态只需 $(r,b)$：$r$ 是已有 <code>1</code> 的个数模 $3$，$b$ 是末位。</p>
+$$f_{i+1}(r,0)=f_i(r,0)+f_i(r,1),\qquad f_{i+1}(r,1)=f_i\big((r-1)\bmod 3,\,0\big)$$
+<p>初始 $f_0(0,0)=1$，其余为 $0$；答案为 $f_n(0,0)+f_n(0,1)$。例如 $n=5$ 时答案为 $2$（<code>00000</code> 与 <code>10101</code>）。</p>
+<p><strong>最小性证明。</strong> 这 $6$ 个状态不能再合并：</p>
+<li>若 $r\ne r'$，取后缀 <code>0</code> 再接 $k$ 个 <code>10</code>，其中 $k\equiv -r \pmod 3$。它使 $r$ 合格，而使 $r'$ 不合格。</li>
+<li>若 $r$ 相同但 $b$ 不同，取一个以 <code>1</code> 开头、能补足个数的合法后缀。末位为 <code>0</code> 时可接受，末位为 <code>1</code> 时会产生 <code>11</code>。</li>
+<p><strong>设计步骤：</strong> 先问"哪些过去信息会影响未来"，以此定义状态；再尝试寻找区分后缀。找不到区分后缀的两个状态，经证明确实等价后即可合并。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch3: Backtracking (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

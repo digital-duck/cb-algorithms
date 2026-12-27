@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,37 +43,29 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="maximum-flow">Maximum Flow</h2>
-<p><strong>Definition.</strong> Let $G = (V, E)$ be a directed graph with a designated <em>source</em> $s \in V$ and <em>sink</em> $t \in V$. A <em>capacity function</em> $c : E \to \mathbb{R}_{\geq 0}$ assigns a non-negative upper bound to each edge. A <em>flow</em> is a function $f : E \to \mathbb{R}_{\geq 0}$ satisfying two conditions:</p>
-<li><strong>Capacity constraint</strong>: $0 \leq f(u,v) \leq c(u,v)$ for all $(u,v) \in E$.</li>
-<li><strong>Flow conservation</strong>: for every vertex $v \notin \{s, t\}$,</li>
-$$\sum_{u:(u,v)\in E} f(u,v) = \sum_{w:(v,w)\in E} f(v,w).$$
-<p>The <em>value</em> of the flow is $|f| = \sum_{w:(s,w)\in E} f(s,w)$, the total flow leaving the source. The <strong>maximum flow problem</strong> asks for a flow $f^*$ that maximises $|f|$ subject to the above constraints.</p>
-<p><strong>Worked Example.</strong> Consider the graph with vertices $\{s, a, b, t\}$ and directed edges:</p>
-$$s \xrightarrow{10} a, \quad s \xrightarrow{8} b, \quad a \xrightarrow{5} b, \quad a \xrightarrow{7} t, \quad b \xrightarrow{9} t.$$
-<p>One feasible flow assigns $f(s,a)=7$, $f(s,b)=8$, $f(a,b)=0$, $f(a,t)=7$, $f(b,t)=8$, giving $|f|=15$. No augmenting path from $s$ to $t$ remains in the residual graph, so $|f^*|=15$.</p>
-<p><strong>Key Theorem (Max-Flow Min-Cut).</strong> For any network $(G, c, s, t)$,</p>
-$$\max_{f} |f| = \min_{(S,T)} \sum_{\substack{u \in S,\, v \in T \\ (u,v)\in E}} c(u,v),$$
-<p>where the minimum is taken over all <em>$s$–$t$ cuts</em> $(S, T)$, i.e., partitions $V = S \cup T$ with $s \in S$ and $t \in T$. The theorem follows from the Ford–Fulkerson method: the algorithm terminates precisely when no augmenting path exists in the residual graph, at which point the set of vertices reachable from $s$ in that graph defines a minimum cut.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>import sympy as sp
-from sympy.combinatorics.named_groups import *
-
-# SymPy does not ship a max-flow solver; use NetworkX for computation.
-import networkx as nx
-
-G = nx.DiGraph()
-G.add_edge('s', 'a', capacity=10)
-G.add_edge('s', 'b', capacity=8)
-G.add_edge('a', 'b', capacity=5)
-G.add_edge('a', 't', capacity=7)
-G.add_edge('b', 't', capacity=9)
-
-flow_value, flow_dict = nx.maximum_flow(G, 's', 't')
-print("Maximum flow value:", flow_value)   # Expected: 15
-print("Flow on each edge:", flow_dict)</code></pre>
-<p>Running this cell confirms $|f^*| = 15$ and exhibits the edge-level flow decomposition, illustrating both the capacity constraints and conservation law at every interior vertex.</p>
+<p><strong>Definition.</strong> A <em>flow network</em> is a directed graph $G=(V,E)$ with capacities $c(u,v)\ge 0$, a source $s$, and a sink $t$. A <strong>flow</strong> $f$ assigns a value to each edge such that:</p>
+<li><strong>Capacity:</strong> $0 \le f(u,v) \le c(u,v)$.</li>
+<li><strong>Conservation:</strong> at every vertex other than $s$ and $t$, flow in equals flow out.</li>
+<p>The <strong>value</strong> $|f|$ is the net flow leaving $s$. A <strong>maximum flow</strong> is a flow of largest possible value.</p>
+<p><strong>Method (Ford–Fulkerson).</strong> Build the <em>residual graph</em>: each edge offers forward capacity $c-f$ and backward capacity $f$, which lets you undo earlier choices. While there is an $s\to t$ path with positive residual capacity, push the path's smallest residual capacity along it.</p>
+<p><strong>Worked example.</strong> Capacities are $s\to a$: 10, $s\to b$: 5, $a\to b$: 15, $a\to t$: 5, $b\to t$: 10.</p>
+<p>| Augmenting path | Amount | Total | |---|---|---| | $s\to a\to b\to t$ | 10 | 10 | | $s\to b\to a\to t$ | 5 | 15 |</p>
+<p>The second path uses $b\to a$, a <em>backward</em> residual edge. It cancels 5 units on $a\to b$ and redirects them to $t$.</p>
+<p><strong>Proving optimality.</strong> An <em>$s$-$t$ cut</em> $(S,T)$ splits the vertices so that $s\in S$ and $t\in T$. Its capacity $c(S,T)$ is the total capacity of edges from $S$ to $T$.</p>
+<p><strong>Max-Flow Min-Cut Theorem.</strong></p>
+$$\max_f |f| = \min_{(S,T)} c(S,T)$$
+<p><em>Proof sketch.</em> All flow must cross every cut, so $|f|\le c(S,T)$. When no augmenting path remains, let $S$ be the vertices reachable from $s$ in the residual graph. Edges leaving $S$ are full and edges entering $S$ are empty, so $|f|=c(S,T)$. $\blacksquare$</p>
+<p>Here, the cut $S=\{s\}$ has capacity $10+5=15$, so our flow is optimal.</p>
+<p><strong>Complexity.</strong> With integer capacities, Ford–Fulkerson runs in $O(E\,|f^<em>|)$, where $f^</em>$ is a maximum flow. Choosing shortest augmenting paths (Edmonds–Karp) gives $O(VE^2)$. Orlin's algorithm, combined with that of King, Rao, and Tarjan, achieves $O(VE)$.</p>
+<p><strong>Problem-solving application.</strong> Workers $A, B, C$ need jobs $1, 2, 3$. $A$ can do jobs 1 or 2, $B$ only job 1, and $C$ jobs 2 or 3. How many jobs can be filled?</p>
+<li>Connect $s$ to each worker.</li>
+<li>Connect each worker to their eligible jobs.</li>
+<li>Connect each job to $t$.</li>
+<li>Give every edge capacity 1.</li>
+<p>Because capacities are integers, some maximum flow is integral, so each unit of flow is one assignment. The maximum is 3: $A\to 2$, $B\to 1$, $C\to 3$.</p>
+<p>The modeling lesson: express limits as capacities, then let the minimum cut identify the bottleneck.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch12: Applications of Flows and Cuts (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

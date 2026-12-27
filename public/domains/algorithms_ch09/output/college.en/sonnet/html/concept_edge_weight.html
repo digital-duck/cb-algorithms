@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,36 +43,23 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="edge-weight">Edge Weight</h2>
-<p><strong>Definition.</strong> Let $G = (V, E)$ be a graph. An <em>edge weight function</em> is a map $w : E \to \mathbb{R}$ that assigns a real number $w(u,v)$ to each edge $\{u,v\} \in E$. The pair $(G, w)$ is called a <em>weighted graph</em>. When all weights are non-negative, the weight of an edge is typically interpreted as a cost, distance, or capacity. A graph without an explicit weight function is treated as uniformly weighted: $w(e) = 1$ for all $e \in E$.</p>
-<p>The <em>weight of a path</em> $P = (v_0, v_1, \ldots, v_k)$ is the sum of its constituent edge weights:</p>
-$$w(P) = \sum_{i=0}^{k-1} w(v_i,\, v_{i+1}).$$
-<p>This additive structure is what makes edge weights analytically tractable and computationally useful.</p>
-<p><strong>Worked example.</strong> Consider the weighted graph $G$ with vertex set $V = \{A, B, C, D\}$ and edges</p>
-$$E = \{\{A,B\},\{B,C\},\{A,C\},\{C,D\}\}$$
-<p>with weights $w(A,B)=4$, $w(B,C)=1$, $w(A,C)=3$, $w(C,D)=2$. Two paths connect $A$ to $D$:</p>
-<li>$P_1 = A \to C \to D$: $\;w(P_1) = 3 + 2 = 5$.</li>
-<li>$P_2 = A \to B \to C \to D$: $\;w(P_2) = 4 + 1 + 2 = 7$.</li>
-<p>Thus $P_1$ is the lighter path, demonstrating that the shortest path by hop count ($P_2$ uses two hops from $A$) need not coincide with the minimum-weight path.</p>
-<p><strong>Theorem (Minimum-weight path).</strong> Let $(G, w)$ be a finite connected weighted graph with $w(e) \geq 0$ for all $e \in E$. For any two vertices $s, t \in V$, there exists a path $P^<em>$ from $s$ to $t$ satisfying $w(P^</em>) \leq w(P)$ for every path $P$ from $s$ to $t$. Moreover, $P^*$ contains no repeated vertices: any cycle appearing in a path can be excised without increasing its total weight, since all cycle edges contribute non-negatively.</p>
-<p><strong>Lab cell.</strong></p>
-<pre><code>import networkx as nx
-
-G = nx.Graph()
-G.add_weighted_edges_from([
-    ("A", "B", 4),
-    ("B", "C", 1),
-    ("A", "C", 3),
-    ("C", "D", 2),
-])
-
-path   = nx.dijkstra_path(G, "A", "D", weight="weight")
-length = nx.dijkstra_path_length(G, "A", "D", weight="weight")
-
-print("Shortest path :", path)    # ['A', 'C', 'D']
-print("Total weight  :", length)  # 5</code></pre>
-<p>Running this cell confirms that the minimum-weight path is $P_1$ with total weight $5$, matching the manual calculation above.</p>
+<p>An <strong>edge weight</strong> is a number attached to an edge of a graph, representing a quantity such as distance, cost, or time. Formally, a weighted graph $G=(V,E)$ comes with a function $w: E \to \mathbb{R}$. The weight of a path $P = (v_0, v_1, \dots, v_k)$ is the sum of the weights of its edges:</p>
+$$w(P) = \sum_{i=1}^{k} w(v_{i-1}, v_i)$$
+<p>A <strong>shortest path</strong> between two vertices is one that minimizes $w(P)$. "Shortest" refers to total weight, not the number of edges. Weights may be negative (a refund, or energy recovered), but if a cycle with negative total weight can be reached on the way to the destination, no shortest path exists, because each extra lap lowers the total.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>An undirected road network has travel times in minutes: $AB=4$, $AC=2$, $CB=1$, $BD=5$, $CD=8$. Find the fastest route from $A$ to $D$.</p>
+<p>List the paths that repeat no vertex:</p>
+<p>| Path | Weight | |---|---| | $A \to B \to D$ | $4+5=9$ | | $A \to C \to D$ | $2+8=10$ | | $A \to C \to B \to D$ | $2+1+5=8$ | | $A \to B \to C \to D$ | $4+1+8=13$ |</p>
+<p>The fastest route is $A \to C \to B \to D$, at 8 minutes, even though it uses more edges than $A \to B \to D$.</p>
+<p>Listing every path becomes impractical for large graphs. Algorithms such as Dijkstra's (for nonnegative weights) and Bellman–Ford (which also handles negative weights) solve the problem efficiently.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Modeling delays.</strong> Suppose each road ends in a 2-minute stop. Add 2 to every weight. Now $A \to C \to B \to D$ costs $8 + 3(2) = 14$, while $A \to B \to D$ costs $9 + 2(2) = 13$. The optimal route changes, because adding a constant to every edge penalizes paths with more edges.</p>
+<p><strong>Turning products into sums.</strong> A network link succeeds with probability $p$, and links fail independently. A path's reliability is the <em>product</em> of its probabilities, but path weights are <em>sums</em>. Define $w = -\ln p$. Since</p>
+$$-\ln(p_1 p_2) = (-\ln p_1) + (-\ln p_2),$$
+<p>minimizing total weight maximizes reliability. Also, $0 < p \le 1$ gives $w \ge 0$, so Dijkstra's algorithm applies.</p>
+<p>For instance, two links with $p=0.9$ have total weight about $0.211$. One direct link with $p=0.8$ has weight about $0.223$. The two-link route is therefore more reliable $(0.81 > 0.80)$.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch9: Shortest Paths (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

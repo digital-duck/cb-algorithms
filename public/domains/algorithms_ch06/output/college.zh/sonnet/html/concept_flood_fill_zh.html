@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flood Fill | Algorithms Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="flood-fill">Flood Fill</h2>
+<p><strong>定义。</strong> 给定 $m\times n$ 的像素图、起点像素 $s$ 和新颜色 $c'$，<strong>Flood Fill（泛洪填充）</strong> 把包含 $s$ 的同色连通区域全部改为 $c'$。它可以化为图的可达性问题：构造图 $G=(V,E)$，其中 $V$ 是所有像素；当两个像素上下或左右相邻且颜色相同时，在它们之间连一条边（4-连通）。需要改色的正是从 $s$ 出发可达的顶点，因此用 BFS 或 DFS 即可求解。</p>
+<pre><code>from collections import deque
+
+def flood_fill(img, sr, sc, new):
+    old = img[sr][sc]
+    if old == new:              # 否则改色无法起到"已访问"标记的作用
+        return img
+    img[sr][sc] = new
+    q = deque([(sr, sc)])
+    while q:
+        r, c = q.popleft()
+        for x, y in ((r-1,c), (r+1,c), (r,c-1), (r,c+1)):
+            if 0 &lt;= x &lt; len(img) and 0 &lt;= y &lt; len(img[0]) and img[x][y] == old:
+                img[x][y] = new  # 入队时立即改色，避免重复入队
+                q.append((x, y))
+    return img</code></pre>
+<p><strong>正确性。</strong> 只有与已改色像素相邻的原色像素才会入队，所以改色的像素都从 $s$ 可达。反之，假设某个可达像素未被改色，则在从 $s$ 到它的路径上取第一个未改色的像素 $v$。$v$ 的前驱已经改色并入过队，处理该前驱时必然会发现 $v$，矛盾。</p>
+<p><strong>复杂度。</strong> 每个像素至多入队一次，每次检查 4 个邻居，故时间为 $O(mn)$，最坏额外空间为 $O(mn)$。</p>
+<p><strong>例题。</strong> 从 $(0,0)$ 出发，将颜色改为 $2$：</p>
+$$\begin{bmatrix}1&1&0\\1&0&1\\1&1&1\end{bmatrix}\;\longrightarrow\;\begin{bmatrix}2&2&0\\2&0&2\\2&2&2\end{bmatrix}$$
+<p>访问顺序为 $(0,0),(1,0),(0,1),(2,0),(2,1),(2,2),(1,2)$，共 7 个像素。注意 $(1,2)$ 与起点看似被隔开，实际上可以绕道底行到达。</p>
+<p><strong>解题应用：寻找被包围区域。</strong> 在由 $0$ 和 $1$ 组成的网格中，找出无法经由 $0$ 走到边界的所有 $0$。逐个判断每个 $0$ 能否到达边界，最坏需要 $O((mn)^2)$ 时间。更好的做法是<strong>反向思考</strong>：</p>
+<li>对边界上每个仍为 $0$ 的像素执行 Flood Fill，改成临时标记 $2$。</li>
+<li>扫描全图，剩下的 $0$ 就是被包围的像素。</li>
+<li>将 $2$ 恢复为 $0$。</li>
+<p>各次填充不会重复访问同一像素，总时间仍为 $O(mn)$。在上面的原图中，$(0,2)$ 位于边界，会被标记；$(1,1)$ 则是唯一被包围的像素。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch6: Basic Graph Algorithms (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

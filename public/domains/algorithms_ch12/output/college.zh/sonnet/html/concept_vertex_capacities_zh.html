@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vertex Capacities | Algorithms Ch12</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="vertex-capacities">Vertex Capacities</h2>
+<p><strong>定义</strong></p>
+<p>经典最大流问题只限制边：$0 \le f(u,v) \le c(u,v)$。<strong>顶点容量</strong>进一步要求流经顶点 $v$ 的总流量不超过 $c(v)$。对源点 $s$、汇点 $t$ 以外的顶点：</p>
+$$\sum_{u} f(u,v) \;=\; \sum_{w} f(v,w) \;\le\; c(v)$$
+<p>处理方法是<strong>拆点</strong>：</p>
+<li>将 $v$ 拆为 $v_{in}$ 和 $v_{out}$；</li>
+<li>添加边 $v_{in}\to v_{out}$，容量为 $c(v)$；</li>
+<li>原入边 $(u,v)$ 改为指向 $v_{in}$，原出边 $(v,w)$ 改为从 $v_{out}$ 出发。</li>
+<p><strong>定理</strong>：原网络与拆点网络的最大流值相等。</p>
+<p><strong>证明</strong>：给定原网络的可行流，令 $f(v_{in},v_{out})$ 等于 $v$ 的总流入量，则它不超过 $c(v)$，且两个副本都满足流量守恒。反之，将拆点网络中的每条内部边收缩回一个顶点，即得满足顶点容量的可行流。两个方向都保持流值不变。$\qquad\blacksquare$</p>
+<pre class="mermaid">flowchart LR
+    s((s)) -->|10| Ai((a入))
+    Ai -->|4| Ao((a出))
+    s -->|5| Bi((b入))
+    Bi -->|8| Bo((b出))
+    Ao -->|10| t((t))
+    Bo -->|10| t</pre>
+<p><em>拆点后的网络：内部边“a入→a出”和“b入→b出”的容量即原顶点容量。</em></p>
+<p><strong>例题</strong></p>
+<p>原网络有两条路径 $s\to a\to t$ 和 $s\to b\to t$。边容量为 $c(s,a)=10$，$c(s,b)=5$，$c(a,t)=c(b,t)=10$；顶点容量为 $c(a)=4$，$c(b)=8$。</p>
+<p>每条路径的瓶颈是其上的最小容量：</p>
+<li>经 $a$：$\min(10,4,10)=4$</li>
+<li>经 $b$：$\min(5,8,10)=5$</li>
+<p>两条路径不共享边或中间顶点，故最大流为 $4+5=9$。若忽略顶点容量，结果会是 $15$。最小割为 $\{(a_{in},a_{out}),\,(s,b_{in})\}$，容量 $4+5=9$，验证了答案。</p>
+<p><strong>解题应用：顶点不相交路径</strong></p>
+<p>问题：从 $s$ 到 $t$ 最多有几条除端点外互不经过相同顶点的路径？</p>
+<p>建模：令每条边容量为 $1$，每个中间顶点容量为 $1$，拆点后求最大流。由整数流定理，存在整数最大流，可分解为若干条单位流路径，流值即为所求。</p>
+<p><strong>复杂度</strong>：拆点后顶点数至多 $2|V|$，边数为 $|E|+|V|$，规模仍是线性的。用 Ford–Fulkerson 求上述单位容量问题，流值至多 $|V|$，时间为 $O\big(|V|(|V|+|E|)\big)$。</p>
+<p><strong>易错点</strong>：若 $s$ 或 $t$ 本身有容量限制，也必须拆点，并以 $s_{in}$ 为源、$t_{out}$ 为汇。在无向图中，应先把每条边 $\{u,v\}$ 换成两条有向边 $u_{out}\to v_{in}$ 和 $v_{out}\to u_{in}$。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch12: Applications of Flows and Cuts (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

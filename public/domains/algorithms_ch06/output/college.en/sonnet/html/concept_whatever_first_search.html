@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,57 +43,29 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="whatever-first-search">Whatever First Search</h2>
-<p><strong>Definition.</strong> Let $G = (V, E)$ be a directed or undirected graph and let $s \in V$ be a designated source vertex. <em>Whatever First Search</em> (WFS) is a family of graph-traversal algorithms parameterised by a single abstract data structure called the <strong>bag</strong> $\mathcal{B}$, which supports two operations: $\textsc{Put}(v, \mathcal{B})$ (insert a vertex) and $\textsc{Pull}(\mathcal{B})$ (remove and return one vertex according to $\mathcal{B}$'s internal policy). Concretely:</p>
-<li>Mark $s$ as discovered; $\mathcal{B} \leftarrow \{s\}$.</li>
-<li>While $\mathcal{B} \neq \emptyset$: pull $u \leftarrow \textsc{Pull}(\mathcal{B})$; for each neighbour $v$ of $u$, if $v$ is undiscovered, mark $v$ and $\textsc{Put}(v, \mathcal{B})$.</li>
-<p>Every classical traversal is an instantiation: a LIFO stack yields depth-first search (DFS); a FIFO queue yields breadth-first search (BFS); a min-priority queue ordered by edge weight yields Dijkstra's algorithm.</p>
-<p><strong>Worked example.</strong> Consider the graph $G$ with vertices $\{A, B, C, D\}$ and edges $A{-}B,\, A{-}C,\, B{-}D,\, C{-}D$, source $s = A$.</p>
-<table style="border-collapse: collapse; border: 1px solid #333;">
-  <thead>
-    <tr>
-      <th style="border: 1px solid #333; padding: 6px 12px;">Step</th>
-      <th style="border: 1px solid #333; padding: 6px 12px;">Pull</th>
-      <th style="border: 1px solid #333; padding: 6px 12px;">Discover</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">$A$</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">$B, C$</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">2</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">$B$ (stack) or $C$ (queue)</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">…</td>
-    </tr>
-  </tbody>
-</table>
-<p>With a stack the pull order is $A, C, D, B$, tracing a depth-first path; with a queue it is $A, B, C, D$, processing vertices layer by layer. The bag abstraction makes both orderings instances of the <em>same</em> three-line pseudocode.</p>
-<p><strong>Key theorem.</strong> For any finite graph $G = (V, E)$ with $|V| = n$ and $|E| = m$, WFS terminates in $O(n + m)$ time regardless of the bag policy, provided each vertex is placed in $\mathcal{B}$ at most once (enforced by the discovered flag). The proof follows by a potential-function argument: define $\Phi = |\mathcal{B}|$; each vertex contributes exactly one $\textsc{Put}$ and one $\textsc{Pull}$, so the total work is $\Theta(n + m)$.</p>
-<p><strong>Lab cell.</strong></p>
-<pre><code>from collections import deque
-import sympy as sp
-
-def whatever_first_search(adj, source, use_stack=False):
-    discovered = {source}
-    bag = [source]          # list used as stack or queue
-    order = []
-    while bag:
-        u = bag.pop() if use_stack else bag.pop(0)
-        order.append(u)
-        for v in adj.get(u, []):
-            if v not in discovered:
-                discovered.add(v)
-                bag.append(v)
-    return order
-
-adj = {'A': ['B', 'C'], 'B': ['D'], 'C': ['D'], 'D': []}
-print("DFS:", whatever_first_search(adj, 'A', use_stack=True))
-print("BFS:", whatever_first_search(adj, 'A', use_stack=False))</code></pre>
-<p>Running this cell prints <code>DFS: ['A', 'C', 'D', 'B']</code> and <code>BFS: ['A', 'B', 'C', 'D']</code>, confirming that the sole structural difference between the two canonical traversals is the extraction policy of $\mathcal{B}$.</p>
+<p><strong>Definition.</strong> <em>Whatever-first search</em> (WFS) explores a graph from a start vertex $s$ using a "bag", any container that supports inserting an item and removing <em>some</em> item. Each item is a pair (parent, vertex).</p>
+<pre><code>WFS(s):
+    put (∅, s) into the bag
+    while the bag is not empty:
+        take (p, v) from the bag
+        if v is unmarked:
+            mark v;  parent(v) = p
+            for each edge vw:
+                put (v, w) into the bag</code></pre>
+<p><strong>Theorem.</strong> WFS marks exactly the vertices reachable from $s$, and the edges $(\text{parent}(v), v)$ for $v \ne s$ form a spanning tree of that set.</p>
+<p><strong>Proof.</strong> Every vertex inserted after $s$ is a neighbor of a marked vertex, so only reachable vertices get marked. For the converse, induct on distance from $s$. Let $u$ precede $v$ on a shortest path. By induction, $u$ is marked, so $(u,v)$ enters the bag. Each vertex is processed only once, so insertions are finite and the bag eventually empties. Thus $(u,v)$ is removed, and $v$ is marked then if not earlier. Finally, each parent is marked before its child, so parent pointers cannot form a cycle and always lead back to $s$. $\qquad\blacksquare$</p>
+<p><strong>Worked example.</strong> Take undirected edges $sa, sb, ab, ac, bd$, listing neighbors alphabetically. The bag can be a queue (remove the oldest item) or a stack (remove the newest).</p>
+<p>| Bag | Marking order | Tree edges | |---|---|---| | Queue | $s,a,b,c,d$ | $sa, sb, ac, bd$ | | Stack | $s,b,d,a,c$ | $sb, bd, ba, ac$ |</p>
+<p>Both runs reach the same vertices but build different trees. The theorem holds for either choice because the proof never depends on <em>which</em> item is removed.</p>
+<p><strong>Running time.</strong> In a graph with $V$ vertices and $E$ edges, at most $2E+1$ items enter the bag. If each bag operation costs $T$, the time on an adjacency list is $O(V + ET)$. Stacks and queues have $T=O(1)$, giving $O(V+E)$.</p>
+<p><strong>Problem-solving application.</strong> <em>A network has computers $1$–$7$ and cables $12, 23, 45, 67, 56$. How many extra cables are needed to connect everything?</em></p>
+<p>Loop over all vertices. Whenever one is unmarked, increment a counter and run WFS from it.</p>
+<li>Starting at $1$ marks $\{1,2,3\}$.</li>
+<li>Starting at $4$ marks $\{4,5,6,7\}$, since $4 \to 5 \to 6 \to 7$.</li>
+<p>The searches find $k=2$ separate groups, so we need $k-1 = 1$ cable. The total time is still $O(V+E)$ with a stack or queue, because marks persist between searches.</p>
+<p><strong>Your turn:</strong> How would you detect a cycle in an undirected simple graph? <em>Hint:</em> if $k$ counts the separate groups, compare $E$ with $V-k$.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch6: Basic Graph Algorithms (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

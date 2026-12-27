@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,23 +43,27 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="reduction-proof-technique">Reduction Proof Technique</h2>
-<p><strong>Definition.</strong> A <em>reduction</em> is a transformation that converts an instance of one problem into an instance of another, typically simpler or already-solved problem, in such a way that a solution to the second yields a solution to the first. Formally, let $A$ and $B$ be computational or mathematical problems. We say $A$ <em>reduces to</em> $B$, written $A \leq B$, if there exists a computable function $f$ such that for every instance $x$ of $A$,</p>
-$$x \in A \iff f(x) \in B.$$
-<p>The function $f$ is called the <em>reduction function</em> or <em>witness map</em>. The power of this technique lies in its transitivity: if $A \leq B$ and $B \leq C$, then $A \leq C$, so difficulty propagates along the chain.</p>
-<p><strong>Worked Example.</strong> Consider proving that finding the minimum element of a list $L = [a_1, \ldots, a_n]$ is no harder than sorting. Define $f(L) = \texttt{sort}(L)$, which returns a non-decreasing sequence $L'$. Then $\min(L) = L'[0]$. Any algorithm that sorts in $O(n \log n)$ time immediately gives a minimum-finding algorithm in the same bound, though we already know $O(n)$ suffices. The reduction shows <em>membership in a difficulty class</em>, not necessarily the tightest algorithm.</p>
-<p><strong>Key Theorem (Reduction and Hardness).</strong> Let $H$ be a problem known to require at least $T(n)$ steps in the worst case (a <em>lower bound</em>). If $H \leq_p P$ via a polynomial-time reduction (i.e., $f$ runs in $O(n^k)$ for some constant $k$), then $P$ also requires at least $T(n) - O(n^k)$ steps. In particular, if $T(n)$ is super-polynomial, no polynomial-time algorithm exists for $P$ unless one exists for $H$.</p>
-<p><em>Proof sketch.</em> Suppose an algorithm $\mathcal{A}$ solves $P$ in time $S(n)$. Compose $f$ with $\mathcal{A}$: the composed procedure solves $H$ in time $O(n^k) + S(n)$. If $S(n)$ is polynomial, the composition violates the lower bound on $H$, a contradiction. $\square$</p>
-<p><strong>Lab Cell (SymPy).</strong></p>
-<pre><code>from sympy import symbols, solve, Eq
-
-# Reduce root-finding to polynomial factoring
-x = symbols('x')
-p = x**3 - 6*x**2 + 11*x - 6   # instance of "find roots"
-roots = solve(Eq(p, 0), x)       # solved via factoring (the simpler B)
-print(roots)                      # [1, 2, 3]</code></pre>
-<p>This cell illustrates the pattern: the root-finding instance ($A$) is handed directly to <code>solve</code>, which internally reduces the problem to factoring over $\mathbb{Q}$ ($B$), returning solutions without the caller needing to implement the factor step.</p>
+<p>A <strong>polynomial-time reduction</strong> from $A$ to $B$, written $A \le_p B$, is a function $f$, computable in polynomial time, that maps instances of $A$ to instances of $B$ such that</p>
+$$x \text{ is a YES instance of } A \iff f(x) \text{ is a YES instance of } B.$$
+<p><strong>Theorem.</strong> If $A$ is NP-hard and $A \le_p B$, then $B$ is NP-hard.</p>
+<p><strong>Proof.</strong> Take any $L \in \text{NP}$. Since $A$ is NP-hard, $L \le_p A$ via some $g$. Then $f \circ g$ maps $L$ to $B$, preserves YES/NO answers, and runs in polynomial time, because $g$'s output has polynomial size. Hence $L \le_p B$. $\blacksquare$</p>
+<p>Direction matters: to show a <em>new</em> problem is hard, reduce a <em>known</em> hard problem <strong>to</strong> it.</p>
+<h3 id="worked-example-3-sat-le_p-independent-set">Worked Example: 3-SAT $\le_p$ Independent Set</h3>
+<p>Independent Set asks whether a graph has $k$ vertices with no edges among them. Given a 3-CNF formula $\varphi$ with $m$ clauses:</p>
+<li><strong>Construct.</strong> For each clause, create a triangle with one vertex per literal. Join every pair of complementary vertices ($x_i$ and $\neg x_i$). Set $k = m$.</li>
+<li><strong>Forward.</strong> If $\varphi$ is satisfiable, pick one true literal per clause. These $m$ vertices are independent, since we take one per triangle and never both $x_i$ and $\neg x_i$.</li>
+<li><strong>Backward.</strong> An independent set of size $m$ has exactly one vertex per triangle. Make those literals true; no contradiction is possible. Every clause is then satisfied.</li>
+<li><strong>Runtime.</strong> The graph has $3m$ vertices and $O(m^2)$ edges, so construction is polynomial.</li>
+<p>Therefore Independent Set is NP-hard.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem.</strong> Prove that Vertex Cover is NP-hard. It asks whether some set of at most $t$ vertices touches every edge.</p>
+<p><strong>Choose a source.</strong> Independent Set is structurally close.</p>
+<p><strong>Find the key fact.</strong> In $G=(V,E)$, a set $S$ is independent exactly when no edge has both endpoints in $S$, which means every edge has an endpoint in $V \setminus S$.</p>
+<p><strong>Reduce.</strong> Map $(G, k)$ to $(G, |V|-k)$.</p>
+<p><strong>Verify.</strong> $G$ has an independent set of size at least $k$ if and only if it has a vertex cover of size at most $|V|-k$. The map takes polynomial time, so Vertex Cover is NP-hard.</p>
+<p><strong>Checklist for your own proofs:</strong> choose a known NP-hard problem, define $f$, prove both directions, and bound the running time. To conclude <strong>NP-complete</strong>, also show the problem is in NP by giving a polynomial-time verifier.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

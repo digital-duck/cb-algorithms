@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exp Class | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="exp-class">Exp Class</h2>
+<p><strong>定义。</strong> $\mathrm{EXP}$（也记作 $\mathrm{EXPTIME}$）是确定性图灵机能在指数时间内解决的全部判定问题：</p>
+$$\mathrm{EXP}=\bigcup_{c\ge 1}\mathrm{DTIME}\!\left(2^{n^c}\right)$$
+<p>其中 $n$ 是<strong>输入的编码长度</strong>，$c$ 是与输入无关的常数。指数上允许任意多项式，因此 $2^{n}$、$2^{n^3}$、$n!$ 都在此范围内，而 $2^{2^n}$ 不在。</p>
+<p>它与其他复杂度类的关系是</p>
+$$\mathrm{P}\subseteq\mathrm{NP}\subseteq\mathrm{PSPACE}\subseteq\mathrm{EXP}$$
+<p><strong>例题：证明 $\mathrm{SAT}\in\mathrm{EXP}$。</strong> 设公式长度为 $n$，含 $k\le n$ 个变量。</p>
+<li>枚举全部 $2^k$ 种真值赋值。</li>
+<li>每种赋值用多项式时间 $O(n^d)$ 求值。</li>
+<li>任一赋值使公式为真就接受，否则拒绝。</li>
+<p>总时间为 $O(2^n\cdot n^d)=O(2^{n^2})$，故 $\mathrm{SAT}\in\mathrm{EXP}$。同样的“穷举加验证”方法可以证明 $\mathrm{NP}\subseteq\mathrm{EXP}$。注意，这只给出上界，并不说明 SAT 一定需要指数时间。</p>
+<p><strong>定理：$\mathrm{P}\ne\mathrm{EXP}$。</strong></p>
+<p><em>证明：</em> 时间层次定理指出，对时间可构造函数 $f,g$，若 $f(n)\log f(n)=o(g(n))$，则 $\mathrm{DTIME}(f)\subsetneq\mathrm{DTIME}(g)$。取 $f=2^n$、$g=2^{2n}$，得</p>
+$$\mathrm{P}\subseteq\mathrm{DTIME}(2^n)\subsetneq\mathrm{DTIME}(2^{2n})\subseteq\mathrm{EXP}\qquad\blacksquare$$
+<p>因此上面的包含链中至少有一个是真包含，但目前还不知道是哪一个。</p>
+<p><strong>解题应用：注意数字的编码长度。</strong> 问题：给定图灵机 $M$、输入 $x$ 和二进制整数 $t$，$M$ 能否在 $t$ 步内停机？</p>
+<li><strong>输入长度：</strong> $n\approx|M|+|x|+\log_2 t$。</li>
+<li><strong>算法：</strong> 直接模拟至多 $t$ 步。</li>
+<li><strong>分析：</strong> $t$ 最大可达约 $2^n$，每步模拟的开销至多为 $2^{O(n)}$ 量级，总时间仍为 $2^{O(n)}$，所以该问题属于 $\mathrm{EXP}$。</li>
+<p>“模拟 $t$ 步”看似是线性算法，但相对于输入长度却是指数级的。事实上，该问题是 $\mathrm{EXP}$ <strong>完全</strong>的：它属于 $\mathrm{EXP}$，且 $\mathrm{EXP}$ 中每个问题都能在多项式时间内归约到它。由 $\mathrm{P}\ne\mathrm{EXP}$ 可知，它<strong>不存在</strong>多项式时间算法。</p>
+<p><strong>解题要诀：</strong> 先确定输入长度 $n$，再把运行时间写成 $n$ 的函数；若能以 $2^{n^c}$ 为上界，该问题就在 $\mathrm{EXP}$ 中。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

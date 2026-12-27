@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,28 +43,22 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="bipartite-matching">Bipartite Matching</h2>
-<p><strong>Definition.</strong> A <em>bipartite graph</em> is a graph $G = (U \cup V, E)$ whose vertex set is partitioned into two disjoint sets $U$ and $V$ such that every edge $e \in E$ connects a vertex in $U$ to a vertex in $V$. A <em>matching</em> $M \subseteq E$ is a subset of edges in which no two edges share an endpoint. A <em>maximum matching</em> is a matching of largest possible cardinality $|M|$. When $|M| = |U| = |V|$, the matching is <em>perfect</em>.</p>
-<p>Bipartite matching formalises assignment problems that arise throughout science and engineering: assigning tasks to workers, pairing students to advisors, or coupling chemical reactants to reaction sites.</p>
-<p><strong>Worked Example.</strong> Consider the assignment problem with workers $U = \{w_1, w_2, w_3\}$ and jobs $V = \{j_1, j_2, j_3\}$, where each worker is qualified for a subset of jobs:</p>
-$$E = \{(w_1,j_1),\,(w_1,j_2),\,(w_2,j_2),\,(w_3,j_2),\,(w_3,j_3)\}.$$
-<p>One valid matching is $M = \{(w_1,j_1),(w_2,j_2),(w_3,j_3)\}$, which assigns every worker to a distinct job. Since $|M| = 3 = |U|$, this matching is perfect. No larger matching is possible because $|U|$ is an upper bound on $|M|$.</p>
-<p><strong>Key Theorem (König, 1931).</strong> <em>In any bipartite graph, the size of a maximum matching equals the size of a minimum vertex cover.</em></p>
-<p>A <em>vertex cover</em> is a set $C \subseteq U \cup V$ such that every edge has at least one endpoint in $C$. König's theorem guarantees that the two apparently unrelated combinatorial quantities are always equal in bipartite graphs—a property that fails for general graphs. The proof proceeds via the augmenting-path characterisation of maximum matchings (Berge's theorem): $M$ is maximum if and only if $G$ contains no $M$-augmenting path, a path that alternates between unmatched and matched edges and begins and ends at unmatched vertices. The algorithm of Hopcroft and Karp finds a maximum matching in $O\!\left(|E|\sqrt{|U|+|V|}\right)$ time by searching for augmenting paths in batches.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>import networkx as nx
-
-G = nx.Graph()
-G.add_nodes_from(["w1","w2","w3"], bipartite=0)
-G.add_nodes_from(["j1","j2","j3"], bipartite=1)
-G.add_edges_from([("w1","j1"),("w1","j2"),
-                  ("w2","j2"),("w3","j2"),("w3","j3")])
-
-matching = nx.bipartite.maximum_matching(G, top_nodes={"w1","w2","w3"})
-print(matching)  # {'w1':'j1', 'w2':'j2', 'w3':'j3', ...}
-print("Matching size:", len(matching) // 2)</code></pre>
-<p>Varying the edge set and re-running the cell reveals how the matching degrades when bottleneck vertices appear—directly illustrating König's theorem in practice.</p>
+<p><strong>Definition.</strong> A graph $G = (L \cup R, E)$ is <em>bipartite</em> if every edge joins a vertex in $L$ to a vertex in $R$. A <em>matching</em> $M \subseteq E$ is a set of edges that share no endpoints. The <strong>maximum bipartite matching</strong> problem asks for a matching of largest size.</p>
+<p><strong>Reduction to maximum flow.</strong> Add a source $s$ with an edge to every $u \in L$, and a sink $t$ with an edge from every $v \in R$. Direct the original edges from $L$ to $R$, and give every edge capacity $1$.</p>
+<p><strong>Theorem.</strong> The maximum matching size equals the maximum flow value.</p>
+<p><em>Proof.</em> A matching of size $k$ gives $k$ disjoint paths $s \to u \to v \to t$, hence a flow of value $k$. Conversely, the integrality theorem guarantees a maximum flow with every edge carrying $0$ or $1$. Each vertex in $L$ receives at most one unit and each vertex in $R$ sends at most one, so the saturated $L \to R$ edges form a matching whose size is the flow value. $\blacksquare$</p>
+<p>Ford–Fulkerson needs at most $\min(|L|, |R|) \le V/2$ augmentations of $O(V+E)$ each, for $O(VE)$ total when there are no isolated vertices.</p>
+<p><strong>Worked example.</strong> Let $L=\{a,b,c\}$, $R=\{1,2,3\}$, with edges $a1, a2, b1, c2, c3$.</p>
+<li>Augment along $s\to a\to 1\to t$.</li>
+<li>Vertex $b$ only likes $1$, which is taken. The residual graph still has the path $s\to b\to 1\to a\to 2\to t$. Traversing $1 \to a$ <em>cancels</em> the match $a1$, giving $b1$ and $a2$.</li>
+<li>Augment along $s\to c\to 3\to t$.</li>
+<p>The result $\{b1, a2, c3\}$ has size $3$, which is optimal because $|L|=3$.</p>
+<p><strong>Problem-solving application.</strong> Place as many non-attacking rooks as possible on a $3\times 3$ board where the only open squares are $(1,1), (2,1), (3,1), (3,2), (3,3)$, written as (row, column).</p>
+<p><em>Model:</em> rows form $L$, columns form $R$, and each open square is an edge. "No two rooks share a row or column" is exactly the matching condition.</p>
+<p><em>Solve:</em> match $(1,1)$ and $(3,2)$. Row $2$ only reaches column $1$, whose partner, row $1$, has no alternative. No augmenting path exists, so the answer is $2$.</p>
+<p><em>Certify:</em> row $3$ and column $1$ together touch every open square. Each rook must use one of these two lines, so no placement can exceed $2$. This is an instance of <strong>Kőnig's theorem</strong>: in bipartite graphs, maximum matching size equals minimum vertex cover size.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch12: Applications of Flows and Cuts (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

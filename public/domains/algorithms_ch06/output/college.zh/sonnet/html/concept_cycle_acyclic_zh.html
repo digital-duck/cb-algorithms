@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cycle Acyclic | Algorithms Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="cycle-acyclic">Cycle Acyclic</h2>
+<p><strong>定义。</strong> 在简单无向图中，<strong>环</strong>（cycle）是一条闭合途径 $v_0, v_1, \dots, v_k = v_0$，其中 $k \ge 3$，且 $v_0, \dots, v_{k-1}$ 两两不同，即每个顶点至多进入一次、离开一次。不含任何环子图的图称为<strong>无环图</strong>（acyclic graph），也叫<strong>森林</strong>；连通的无环图称为<strong>树</strong>。</p>
+<p><strong>例题。</strong> 设图的边为 $AB, BC, CA, CD, DE, DF$。</p>
+<pre class="mermaid">graph LR
+    A((A)) --- B((B))
+    B --- C((C))
+    C --- A
+    C --- D((D))
+    D --- E((E))
+    D --- F((F))</pre>
+<p><em>图中三角形 A–B–C 是唯一的环。</em></p>
+<li>$A\to B\to C\to A$ 是环。</li>
+<li>$A\to B\to C\to D\to C\to A$ 虽然闭合，但两次经过 $C$，因此不是环。</li>
+<li>删去边 $AB$ 后，图变为树：6 个顶点，5 条边。</li>
+<p><strong>定理。</strong> 若有限图中每个顶点的度都至少为 2，则图中必有环。</p>
+<p><strong>证明。</strong> 取一条最长路径 $u_0u_1\cdots u_t$。由于 $\deg(u_0)\ge 2$，$u_0$ 除 $u_1$ 外还有一个邻居 $w$。若 $w$ 不在路径上，路径可以继续延长，与“最长”矛盾；故 $w=u_i$（$i\ge 2$），于是 $u_0u_1\cdots u_iu_0$ 是一个环。$\qquad\blacksquare$</p>
+<p><strong>推论。</strong> 非空的有限无环图必有度不超过 1 的顶点。逐个删除这样的顶点并做归纳，可得：有 $n$ 个顶点、$k$ 个连通分支的图无环，当且仅当边数</p>
+$$m = n-k.$$
+<p><strong>解题应用。</strong> 某网络有 7 台交换机，依次铺设链路 $12, 23, 45, 56, 13, 67$。哪条链路会造成环路？</p>
+<p>方法（并查集思想）：逐条加边。若两端点原本分属不同分支，就合并两个分支；若已在同一分支，则该边必然成环。</p>
+<p>| 加入的边 | 结果 | |---|---| | $12, 23$ | 得到分支 $\{1,2,3\}$ | | $45, 56$ | 得到分支 $\{4,5,6\}$ | | $13$ | 1 与 3 已连通，<strong>成环</strong> $1\to2\to3\to1$ | | $67$ | 得到分支 $\{4,5,6,7\}$ |</p>
+<p>验证：$n=7$，$k=2$，$m=6 > n-k=5$，故图中有环。删去 $13$ 后，$m=5=n-k$，网络无环，且原有连通性保持不变。</p>
+<p><strong>练习。</strong> 一个无环图有 20 个顶点和 14 条边，它有几个连通分支？（答：$k=20-14=6$。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch6: Basic Graph Algorithms (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

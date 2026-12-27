@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weak Duality Flows Cuts | Algorithms Ch11</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="weak-duality-flows-cuts">Weak Duality Flows Cuts</h2>
+<p><strong>Definition.</strong> Take a network with capacities $c(u,v)\ge 0$, source $s$ and sink $t$. A <strong>flow</strong> $f$ satisfies $0\le f(u,v)\le c(u,v)$ on every edge, with inflow equal to outflow at every vertex except $s$ and $t$. Its <strong>value</strong> $|f|$ is the net flow out of $s$. An <strong>$s$–$t$ cut</strong> $(S,T)$ splits the vertices so that $s\in S$ and $t\in T$. Its <strong>capacity</strong> $c(S,T)$ is the total capacity of edges going from $S$ to $T$.</p>
+<p><strong>Theorem (weak duality).</strong> For every feasible flow $f$ and every cut $(S,T)$, $|f|\le c(S,T)$.</p>
+<p><strong>Proof.</strong> Conservation gives zero net outflow at every vertex of $S$ except $s$. Summing over $S$, edges internal to $S$ cancel, leaving</p>
+$$|f|=\sum_{u\in S,\,v\in T} f(u,v)-\sum_{v\in T,\,u\in S} f(v,u)\le \sum_{u\in S,\,v\in T} c(u,v)=c(S,T).$$
+<p>The inequality uses $f(u,v)\le c(u,v)$ on forward edges and $f(v,u)\ge 0$ on backward edges. $\qquad\blacksquare$</p>
+<p>Equality holds exactly when every forward edge is <strong>saturated</strong> ($f=c$) and every backward edge is empty ($f=0$).</p>
+<p><strong>Worked example.</strong> Edge labels below show flow/capacity.</p>
+<pre class="mermaid">flowchart LR
+    s -->|"3/3"| a
+    s -->|"2/4"| b
+    a -->|"1/1"| b
+    a -->|"2/2"| t
+    b -->|"3/3"| t</pre>
+<p><em>A flow of value 5 in a four-vertex network.</em></p>
+<p>Here $|f|=3+2=5$. For $S=\{s\}$, $c(S,T)=3+4=7$. For $S=\{s,a\}$, the forward edges are $s\to b$, $a\to b$ and $a\to t$, so $c=4+1+2=7$. For $S=\{s,a,b\}$, $c=2+3=5$.</p>
+<p>The last cut matches the flow value. Its forward edges are saturated and it has no backward edges.</p>
+<p><strong>Problem-solving application.</strong> Weak duality gives you a <strong>certificate of optimality</strong>. Since no flow can exceed 5 (the capacity of $\{s,a,b\}$), and you have a flow of value 5, the flow is maximum <em>and</em> the cut is minimum. You do not need to check any other flows or cuts.</p>
+<p>To find such a cut, build the <strong>residual graph</strong>, which records where flow can still be increased or undone. Let $S$ be the vertices reachable from $s$. Here $s\to b$ has 2 spare units, and $b\to a$ can undo 1 unit on $a\to b$. So $S=\{s,a,b\}$, while $t$ is unreachable.</p>
+<p><strong>Try it.</strong> A colleague claims a flow of value 9 in a network that has a cut of capacity 8. By weak duality this is impossible, so either a capacity constraint or conservation is violated somewhere.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

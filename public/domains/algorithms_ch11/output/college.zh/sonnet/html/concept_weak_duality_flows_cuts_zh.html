@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weak Duality Flows Cuts | Algorithms Ch11</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="weak-duality-flows-cuts">Weak Duality Flows Cuts</h2>
+<p><strong>定义。</strong> 设有向网络 $G=(V,E)$，源点为 $s$，汇点为 $t$，各边容量 $c(u,v)\ge 0$。<strong>可行流</strong> $f$ 满足两个条件：</p>
+<li><strong>容量约束</strong>：$0\le f(u,v)\le c(u,v)$</li>
+<li><strong>流量守恒</strong>：除 $s,t$ 外，每个顶点的流入量等于流出量</li>
+<p>流值 $|f|$ 是 $s$ 的净流出量。<strong>$s$-$t$ 割</strong> $(S,T)$ 将 $V$ 分成两部分，其中 $s\in S$，$t\in T=V\setminus S$。割容量只计算从 $S$ 指向 $T$ 的边：</p>
+$$c(S,T)=\sum_{u\in S,\,v\in T}c(u,v)$$
+<p><strong>定理（弱对偶性）。</strong> 对任意可行流 $f$ 和任意割 $(S,T)$，都有 $|f|\le c(S,T)$。</p>
+<p><strong>证明。</strong> 对 $S$ 中所有顶点的净流出量求和。由守恒律，只有 $s$ 的项非零；两端都在 $S$ 内的边正负抵消。因此</p>
+$$|f|=\sum_{u\in S,v\in T}f(u,v)-\sum_{v\in T,u\in S}f(v,u)\le \sum_{u\in S,v\in T}c(u,v)-0=c(S,T).\qquad\blacksquare$$
+<p><strong>取等条件</strong>：当且仅当所有 $S\to T$ 的边<strong>满载</strong>（$f=c$），且所有 $T\to S$ 的边<strong>流量为零</strong>。</p>
+<p><strong>例题。</strong> 网络的边容量为：$s\to a$: 3，$s\to b$: 2，$a\to b$: 1，$a\to t$: 2，$b\to t$: 3。</p>
+<p>取流 $f$，各边流量依次为 $3,2,1,2,3$。可以验证 $a,b$ 处守恒，且 $|f|=3+2=5$。</p>
+<li>割 $S=\{s\}$：容量为 $3+2=5$，等于 $|f|$。</li>
+<li>割 $S=\{s,b\}$：容量为 $c(s,a)+c(b,t)=3+3=6$。净流量为 $3+3-f(a,b)=5<6$。上界不紧，因为反向边 $a\to b$ 上有流量。</li>
+<p><strong>解题应用：最优性证书。</strong> 若找到一个可行流和一个割，使 $|f|=c(S,T)$，则立即可知：该流是<strong>最大流</strong>，该割是<strong>最小割</strong>。理由是任何流都不能超过这个割的容量，任何割的容量也不能低于这个流值。上例中 $|f|=c(\{s\},T)=5$，无需枚举其他流，即可断定最大流为 5。</p>
+<p>实际解题时，可按以下步骤操作：</p>
+<li>求出一个可行流。</li>
+<li>在残量网络中，找出从 $s$ 可达的所有顶点，记为 $S$。</li>
+<li>若 $t\notin S$，则 $(S,V\setminus S)$ 的容量恰好等于 $|f|$，最优性得证。</li>
+<li>若 $t\in S$，则存在增广路径，沿该路径增加流量后重复上述步骤。</li>
+<p><strong>练习。</strong> 某调度方案声称能在上述网络中从 $s$ 向 $t$ 每秒输送 6 个单位。请用一个割反驳它。再思考：若只能将一条边的容量增加 1，能否提高最大流？（提示：考察所有容量为 5 的割，寻找它们是否有公共边。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

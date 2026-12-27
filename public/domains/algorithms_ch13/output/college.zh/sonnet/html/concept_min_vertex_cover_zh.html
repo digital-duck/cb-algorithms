@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Min Vertex Cover | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="min-vertex-cover">Min Vertex Cover</h2>
+<p><strong>定义</strong>　给定无向图 $G=(V,E)$，若顶点集 $C\subseteq V$ 使每条边 $uv\in E$ 都至少有一个端点属于 $C$，则称 $C$ 为<strong>顶点覆盖</strong>。元素个数最少的顶点覆盖称为<strong>最小顶点覆盖</strong>，其大小记为 $\tau(G)$。求 $\tau(G)$ 是 NP 难问题，目前没有已知的多项式时间算法。</p>
+<p><strong>关键定理（匹配下界）</strong>　<strong>匹配</strong>是一组两两没有公共端点的边。对任意匹配 $M$，都有 $\tau(G)\ge |M|$。</p>
+<p><em>证明</em>：$M$ 中每条边都需要一个端点进入覆盖，而这些边不共享端点，所以至少需要 $|M|$ 个不同的顶点。$\qquad\blacksquare$</p>
+<p><strong>例题</strong>　设 $V=\{1,2,3,4,5\}$，$E=\{12,13,23,34,45\}$，求 $\tau(G)$。</p>
+<li><strong>下界</strong>：边 $12,13,23$ 构成三角形，至少要选其中 2 个顶点。边 $45$ 与三角形没有公共顶点，还需再选 1 个。故 $\tau(G)\ge 3$。</li>
+<li><strong>上界</strong>：取 $C=\{1,3,4\}$，逐一检查可知五条边全部被覆盖。</li>
+<li><strong>结论</strong>：上下界相等，所以 $\tau(G)=3$。</li>
+<p>注意，这里最大匹配只有 2 条边，可见匹配下界不一定能达到。（二分图中一定能达到，这就是 König 定理。）</p>
+<p><strong>解题应用：2-近似算法</strong>　某园区要在路口安装摄像头，使每条道路至少有一端被监控。路网很大时，精确求解代价过高，可以改用以下方法：</p>
+<li>令 $C=\varnothing$。</li>
+<li>任取一条尚未被覆盖的边 $uv$，把 $u$ 和 $v$ <strong>都</strong>加入 $C$。</li>
+<li>重复第 2 步，直到所有边都被覆盖。</li>
+<p>算法选中的边构成匹配 $M$，因此</p>
+$$|C| = 2|M| \le 2\,\tau(G).$$
+<p>即结果最多是最优解的两倍，运行时间为 $O(|V|+|E|)$。在例题中，若依次选中边 $12$ 和 $34$，得到 $C=\{1,2,3,4\}$，大小为 4，而最优值为 3。</p>
+<p><strong>精确求解技巧</strong>　若只问“是否存在大小不超过 $k$ 的覆盖”，可任取一条边 $uv$ 分两支递归：选 $u$，或选 $v$。每次选点后删去它所覆盖的边，并将 $k$ 减 1。递归深度至多为 $k$，总时间为 $O(2^k(|V|+|E|))$。当 $k$ 较小时，即使图很大也能高效求解。</p>
+<p><strong>练习</strong>：用分支法验证例题中的图不存在大小为 2 的顶点覆盖。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

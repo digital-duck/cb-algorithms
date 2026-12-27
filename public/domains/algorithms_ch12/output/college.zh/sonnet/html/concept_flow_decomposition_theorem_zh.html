@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flow Decomposition Theorem | Algorithms Ch12</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="flow-decomposition-theorem">Flow Decomposition Theorem</h2>
+<p><strong>定义。</strong> 设有向图 $G=(V,E)$，函数 $f:E\to\mathbb{R}_{\ge 0}$。若除 $s,t$ 外的每个顶点都满足流入量等于流出量，则称 $f$ 为 $(s,t)$-流。其流值 $|f|$ 是 $s$ 的净流出量，这里设 $|f|\ge 0$。</p>
+<p><strong>流分解定理。</strong> 任何非负 $(s,t)$-流都可写成</p>
+$$f=\sum_{i}\lambda_i\,\mathbf{1}_{P_i}+\sum_{j}\mu_j\,\mathbf{1}_{C_j},\qquad \lambda_i,\mu_j>0$$
+<p>其中 $P_i$ 是有向 $s\to t$ 路径，$C_j$ 是有向环，$\mathbf{1}_H$ 在 $H$ 的边上取 $1$，其余取 $0$。并且路径与环的总数不超过 $|E|$，$\sum_i\lambda_i=|f|$；若 $f$ 为整数流，则所有系数可取整数。</p>
+<p><strong>证明。</strong> 只考虑流量为正的边。</p>
+<li><strong>消环：</strong> 只要存在有向环，就从环上每条边减去其中的最小流量 $\delta$。守恒性和流值都不变。</li>
+<li><strong>取路径：</strong> 此时正流边构成无环图。若 $|f|>0$，从 $s$ 沿正流边前进；由守恒性，中间顶点必有出边，故最终到达 $t$。无环性还保证 $s$ 没有正的流入，所以该路径的最小流量 $\delta\le|f|$。减去它，得到流值为 $|f|-\delta$ 的非负流。</li>
+<li><strong>终止：</strong> 每一步至少使一条边的流量归零，故至多 $|E|$ 步。$\qquad\blacksquare$</li>
+<p><strong>例题。</strong> 设各边流量为：$sa=4,\ sb=1,\ ab=3,\ ba=1,\ at=2,\ bt=3$，流值为 $5$。</p>
+<p>| 步骤 | 提取对象 | 权重 | |---|---|---| | 1 | 环 $a\to b\to a$ | $1$ | | 2 | 路径 $s\to a\to b\to t$ | $2$ | | 3 | 路径 $s\to a\to t$ | $2$ | | 4 | 路径 $s\to b\to t$ | $1$ |</p>
+<p>路径权重之和为 $2+2+1=5=|f|$。环只在网络内部循环，对流值没有贡献。</p>
+<p><strong>解题应用。</strong> 在单位容量网络中，若最大流值为 $k$，能否找出 $k$ 条两两无公共边的 $s\to t$ 路径？</p>
+<p><strong>解：</strong> 取一个整数最大流，则每条边的流量为 $0$ 或 $1$。由定理，可分解出权重均为 $1$ 的路径，总权重为 $k$，因此恰有 $k$ 条路径。由于每条边的流量至多为 $1$，这些路径互不共享边。这正是证明 Menger 定理的关键一步。</p>
+<p>实际计算时，反复“找环或路径，再减去瓶颈值”即可，总时间可做到 $O(|V|\,|E|)$。网络路由和运输调度正是用这种方法，把“每条边运多少”转化为“沿哪些路线运多少”。</p>
+<p><strong>自测：</strong> 为什么一般应先消环？考虑 $st=2,\ ts=1$：若直接沿 $s\to t$ 提取权重 $2$，剩余流值会变成 $-1$。正确的分解是路径 $s\to t$（权重 $1$）加环 $s\to t\to s$（权重 $1$）。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch12: Applications of Flows and Cuts (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cycle Flow | Algorithms Ch11</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="cycle-flow">Cycle Flow</h2>
+<p><strong>定义。</strong> 设 $G=(V,E)$ 是有向图，$s,t\in V$。一个 $(s,t)$-流是满足以下条件的函数 $f:E\to\mathbb{R}_{\ge 0}$：每个顶点 $v\neq s,t$ 的流入量等于流出量。流的值定义为 $s$ 的净流出量：</p>
+$$|f|=\sum_{e\in\delta^{+}(s)}f(e)-\sum_{e\in\delta^{-}(s)}f(e)$$
+<p>对 $G$ 中的简单有向环 $C$，其对应的<strong>环流</strong>（cycle flow）为</p>
+$$\chi_C(e)=\begin{cases}1, & e\in C\\ 0, & e\notin C\end{cases}$$
+<p><strong>命题。</strong> $\chi_C$ 是值为 $0$ 的 $(s,t)$-流。</p>
+<p><strong>证明。</strong> 环上每个顶点恰有一条环内入边和一条环内出边，净流出量为 $1-1=0$；环外顶点的净流出量显然为 $0$。因此守恒条件成立。即使 $s$ 位于 $C$ 上，流出的 1 单位也会流回，故 $|\chi_C|=0$。$\qquad\blacksquare$</p>
+<p>由线性性，对任意常数 $\delta$，只要 $f-\delta\chi_C$ 仍然非负，它就是一个与 $f$ 等值的流。</p>
+<p><strong>例题。</strong> 流 $f$ 如下：</p>
+<p>| 边 | $s\to a$ | $a\to b$ | $b\to t$ | $b\to c$ | $c\to a$ | |---|---|---|---|---|---| | $f(e)$ | 3 | 5 | 3 | 2 | 2 |</p>
+<p>试消去其中的环，并保持流值不变。</p>
+<pre class="mermaid">flowchart LR
+    s((s)) -->|3| a((a))
+    a -->|5| b((b))
+    b -->|3| t((t))
+    b -->|2| c((c))
+    c -->|2| a</pre>
+<p><em>图中边上的数字为流量；$a\to b\to c\to a$ 构成一个有向环。</em></p>
+<p><strong>解。</strong> 取 $C=a\to b\to c\to a$。可消去的最大量是环上的瓶颈值：</p>
+$$\delta=\min\{5,2,2\}=2$$
+<p>令 $f'=f-2\chi_C$，则 $a\to b$ 变为 $3$，$b\to c$ 与 $c\to a$ 变为 $0$。剩下的正是路径 $s\to a\to b\to t$ 上的 3 单位流，流值仍为 $3$。</p>
+<p><strong>解题应用：流分解。</strong> 上例说明 $f=3\chi_P+2\chi_C$，其中 $\chi_P$ 是路径 $P$ 上的单位流。一般地，任何 $(s,t)$-流都可以分解为若干路径流与环流的非负组合：</p>
+<li>沿正流量边寻找一条 $s$–$t$ 路径或一个有向环。</li>
+<li>减去其瓶颈值 $\delta$。</li>
+<li>重复以上步骤，直到所有边的流量为零。</li>
+<p>每一轮至少使一条边的流量归零，所以最多进行 $|E|$ 轮。在最大流问题中，这意味着环流可以直接删除：流值不变，各边流量只减不增，容量约束依然满足。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

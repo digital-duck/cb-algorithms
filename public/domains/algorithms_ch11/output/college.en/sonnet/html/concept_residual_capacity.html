@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,30 +43,21 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="residual-capacity">Residual Capacity</h2>
-<p><strong>Definition.</strong> Let $G = (V, E)$ be a directed graph representing a flow network, where each edge $(u, v) \in E$ carries a non-negative <em>capacity</em> $c(u, v) \geq 0$. A <em>flow</em> on $G$ is a function $f : V \times V \to \mathbb{R}$ satisfying capacity constraints $0 \leq f(u,v) \leq c(u,v)$ and conservation at every interior vertex. Given such a flow $f$, the <strong>residual capacity</strong> of an ordered pair $(u, v)$ is defined as</p>
-$$c_f(u, v) \;=\; c(u, v) - f(u, v).$$
-<p>Intuitively, $c_f(u,v)$ measures how much additional flow can still be pushed from $u$ to $v$ without violating the capacity constraint. The <em>residual network</em> $G_f = (V, E_f)$ retains every pair $(u,v)$ for which $c_f(u,v) > 0$, and crucially includes the <em>reverse</em> arc $(v, u)$ with $c_f(v, u) = f(u, v)$, representing the option to cancel previously committed flow.</p>
-<p><strong>Worked example.</strong> Consider a single edge $(s, t)$ with $c(s,t) = 10$ and current flow $f(s,t) = 7$. Then</p>
-$$c_f(s,t) = 10 - 7 = 3, \qquad c_f(t,s) = 7 - 0 = 7.$$
-<p>The forward residual arc says we may push up to $3$ additional units from $s$ to $t$; the backward arc says we may redirect up to $7$ units by canceling existing flow. Both arcs appear in $G_f$, even though $(t,s)$ was absent from the original network.</p>
-<p><strong>Key theorem (Augmenting Path Theorem).</strong> A flow $f$ in network $G$ is a <em>maximum flow</em> if and only if the residual network $G_f$ contains no directed path from the source $s$ to the sink $t$ (no <em>augmenting path</em>). Each such path can increase the total flow by $\delta = \min_{(u,v) \in P} c_f(u,v)$, the <em>bottleneck residual capacity</em> along path $P$.</p>
-<p><em>Proof sketch.</em> By the Max-Flow Min-Cut Theorem, any $s$-$t$ cut $\{S, T\}$ satisfies $|f| \leq c(S,T)$. If no augmenting path exists, the reachable set from $s$ in $G_f$ defines a cut whose capacity equals $|f|$, certifying optimality.</p>
-<p><strong>Lab cell.</strong></p>
-<pre><code>import sympy as sp
-
-# Represent one edge: capacity and current flow
-c, f_val = 10, 7
-
-c_f_forward  = c - f_val          # residual capacity s→t
-c_f_backward = f_val              # residual capacity t→s (cancellation)
-
-bottleneck = sp.Rational(c_f_forward)  # symbolic form
-print(f"c_f(s,t) = {c_f_forward}")     # 3
-print(f"c_f(t,s) = {c_f_backward}")    # 7
-print(f"Bottleneck along path: {bottleneck}")</code></pre>
-<p>Running this cell confirms the residual values computed above and illustrates how SymPy can represent capacities symbolically for parametric analysis.</p>
+<p><strong>Definition.</strong> Let $G=(V,E)$ be a flow network with source $s$, sink $t$, capacities $c(u,v)\ge 0$, and a feasible flow $f$. Assume no pair of edges points in opposite directions. The <strong>residual capacity</strong> of an ordered vertex pair $(u,v)$ is</p>
+$$c_f(u,v)=\begin{cases} c(u,v)-f(u,v) & \text{if } (u,v)\in E \quad\text{(room to push more)}\\ f(v,u) & \text{if } (v,u)\in E \quad\text{(flow that can be canceled)}\\ 0 & \text{otherwise.}\end{cases}$$
+<p>The pairs with $c_f>0$ form the <strong>residual graph</strong> $G_f$. An $s$–$t$ path in $G_f$ is an <strong>augmenting path</strong>. Its <strong>bottleneck</strong> $\Delta$ is the smallest residual capacity along it.</p>
+<p><strong>Why augmentation is legal.</strong> Since $\Delta \le c_f(u,v)$ on every step, a forward step raises $f(u,v)$ to at most $c(u,v)$, and a backward step lowers $f(v,u)$ to at least $0$. Each intermediate vertex keeps inflow equal to outflow, so the new flow is feasible and its value grows by $\Delta$.</p>
+<p><strong>Worked example.</strong> Each edge below is labeled flow/capacity:</p>
+<p>| Edge | $s\to a$ | $s\to b$ | $a\to b$ | $a\to t$ | $b\to t$ | |---|---|---|---|---|---| | $f/c$ | 3/4 | 0/3 | 3/3 | 0/2 | 3/4 |</p>
+<p>The flow value is $3$. For edge $a\to b$, the forward residual is $c_f(a,b)=3-3=0$ and the backward residual is $c_f(b,a)=3$.</p>
+<p><strong>Problem-solving application.</strong> Is this flow maximum? Search $G_f$ for an augmenting path.</p>
+<li>The path $s\to b\to a\to t$ has residual capacities $3, 3, 2$, so $\Delta=2$.</li>
+<li>The step $b\to a$ is backward: it <em>reduces</em> $f(a,b)$ from $3$ to $1$. This reroutes $2$ units from $a$ directly to $t$, while flow from $s\to b$ replaces them at $b$. The value is now $5$.</li>
+<li>Next, $s\to b\to t$ has residual capacities $1, 1$, so augment by $1$. The value is now $6$.</li>
+<p>Now only $a$ and $b$ are reachable from $s$ in $G_f$. No augmenting path remains, so by the max-flow min-cut theorem the flow is maximum. As a check, the cut $(\{s,a,b\},\{t\})$ has capacity $2+4=6$.</p>
+<p><strong>Takeaway.</strong> Backward residual capacity lets an algorithm undo earlier routing choices. Without it, a greedy search would have stopped at value $4$, using only forward edges. Ford–Fulkerson repeats this search and augment step. Choosing shortest augmenting paths with BFS (Edmonds–Karp) guarantees $O(VE^2)$ running time.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

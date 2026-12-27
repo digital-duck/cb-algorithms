@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Residual Graph | Algorithms Ch11</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="residual-graph">Residual Graph</h2>
+<p><strong>定义。</strong> 给定流网络 $G=(V,E)$（容量为 $c$，假设没有反向平行边）和当前流 $f$，顶点对 $(u,v)$ 的<strong>残余容量</strong>为</p>
+$$c_f(u,v)=\begin{cases}c(u,v)-f(u,v), & (u,v)\in E\\ f(v,u), & (v,u)\in E\\ 0, & \text{其他}\end{cases}$$
+<p><strong>残余图</strong> $G_f=(V,E_f)$ 由所有 $c_f(u,v)>0$ 的边组成。其中，<strong>正向边</strong>表示还能增加多少流量，<strong>反向边</strong>表示可以撤销多少已有流量。因此 $|E_f|\le 2|E|$。</p>
+<p><strong>例题。</strong> 设容量为：$s\to a:3$，$s\to b:2$，$a\to b:2$，$a\to t:2$，$b\to t:3$。先沿 $s\to a\to b\to t$ 推送 2 单位流，此时 $G_f$ 为：</p>
+<p>| 原边 | 正向残余容量 | 反向残余容量 | |---|---|---| | $s\to a$ | 1 | 2 | | $s\to b$ | 2 | 0 | | $a\to b$ | 0 | 2 | | $a\to t$ | 2 | 0 | | $b\to t$ | 1 | 2 |</p>
+<p>$G_f$ 中从 $s$ 到 $t$ 的路径称为<strong>增广路径</strong>，可推送的流量等于路径上的最小残余容量（瓶颈）。</p>
+<p>路径 $s\to b\to a\to t$ 的瓶颈为 2。其中 $b\to a$ 是反向边：沿它推送 2 单位，就是取消原来 $a\to b$ 上的流量，让这部分流改走 $a\to t$。流值由 2 增至 4。</p>
+<p><strong>解题应用：判断是否最优。</strong> 更新后的 $G_f$ 中仍有路径 $s\to a\to b\to t$，瓶颈为 1。增广后流值为 5，此时从 $s$ 出发已没有任何残余边。</p>
+<p><strong>定理。</strong> $f$ 是最大流，当且仅当 $G_f$ 中不存在 $s$ 到 $t$ 的路径。</p>
+<p><strong>证明。</strong> 必要性：若存在增广路径，沿它推送瓶颈流量会使流值变大，故 $f$ 不是最大流。充分性：若不存在这样的路径，令 $S$ 为 $G_f$ 中从 $s$ 可达的顶点集，$T=V\setminus S$。由于没有残余边从 $S$ 指向 $T$，原图中 $S\to T$ 的边必然满载，$T\to S$ 的边流量必为零。于是 $|f|=c(S,T)$。任何流值都不超过任何割的容量，所以 $f$ 最大，且 $(S,T)$ 是最小割。∎</p>
+<p>本例中 $S=\{s\}$，割容量为 $3+2=5$，恰好等于流值。</p>
+<p><strong>算法提示。</strong> 反复在 $G_f$ 中寻找增广路径，就是 Ford–Fulkerson 方法。若用 BFS 选取边数最少的路径（Edmonds–Karp 算法），时间复杂度为 $O(VE^2)$。解题时务必保留反向边，否则算法可能停在非最优解上。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

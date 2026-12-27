@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planarity | Algorithms Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="planarity">Planarity</h2>
+<p><strong>Definition.</strong> A graph is <strong>planar</strong> if it can be drawn in the plane so that edges meet only at shared endpoints. Such a drawing is a <strong>planar embedding</strong>. Planarity belongs to the graph, not to a particular picture: one crossing drawing proves nothing, because another drawing may avoid the crossing.</p>
+<p>An embedding divides the plane into regions called <strong>faces</strong>, including the unbounded outer face.</p>
+<p><strong>Euler's formula.</strong> For every embedding of a connected planar graph with $v$ vertices, $e$ edges, and $f$ faces,</p>
+$$v - e + f = 2.$$
+<p><em>Proof.</em> A tree has $e = v-1$ and $f = 1$, so the formula holds. Any other connected graph has a cycle. Deleting one edge of that cycle keeps the graph connected and merges two faces, so $v - e + f$ is unchanged. Repeat until a tree remains. $\qquad\blacksquare$</p>
+<p><strong>Edge bound.</strong> If a simple planar graph has $v \ge 3$, then $e \le 3v - 6$.</p>
+<p><em>Proof.</em> First assume the graph is connected. Each face boundary has length at least 3, and each edge contributes exactly 2 to the total boundary length. Hence $3f \le 2e$. Substituting $f = 2 - v + e$ gives $e \le 3v-6$. A disconnected graph can be made connected by adding edges without losing planarity, so the bound still holds. $\qquad\blacksquare$</p>
+<p><strong>Worked example.</strong> Is the complete graph $K_4$ planar? Yes: draw a triangle, place the fourth vertex inside, and join it to all three corners. Then $v=4$, $e=6$, $f=4$, and $4-6+4=2$.</p>
+<p>What about $K_5$? It has $v=5$ and $e=10$, but $3(5)-6 = 9 < 10$. Therefore $K_5$ is <strong>not</strong> planar.</p>
+<p><strong>Problem-solving application.</strong> Three houses must each connect to three utilities without crossing lines. This graph is $K_{3,3}$, with $v=6$ and $e=9$. The general bound allows up to 12 edges, so it is inconclusive: satisfying $e \le 3v-6$ does <em>not</em> prove planarity.</p>
+<p>Use more structure. $K_{3,3}$ is bipartite, so it has no odd cycles, and every face boundary has length at least 4. Thus $4f \le 2e$. If it were planar, Euler's formula would give $f = 2-6+9 = 5$, requiring $20 \le 18$. This is impossible, so the utility puzzle has no solution in the plane.</p>
+<p><strong>The complete test.</strong> <strong>Kuratowski's theorem</strong> states that a finite graph is planar if and only if it contains no subdivision of $K_5$ or $K_{3,3}$. (A <em>subdivision</em> replaces edges with paths through new vertices.)</p>
+<p><strong>Strategy:</strong> to prove planarity, exhibit a crossing-free drawing. To disprove it, try an edge bound first, then look for a Kuratowski subgraph.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch6: Basic Graph Algorithms (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

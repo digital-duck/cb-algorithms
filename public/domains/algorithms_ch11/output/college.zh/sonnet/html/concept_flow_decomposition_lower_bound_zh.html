@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flow Decomposition Lower Bound | Algorithms Ch11</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="flow-decomposition-lower-bound">Flow Decomposition Lower Bound</h2>
+<p><strong>定义.</strong> 流分解定理指出：任何可行的 $s$–$t$ 流都能分解为至多 $E$ 条路径和环。所谓“基于路径/环”的最大流算法，是指每一步都沿一条 $s\to t$ 路径（或一个环）推送流量，并逐条边更新，例如 Ford–Fulkerson、Edmonds–Karp。</p>
+<p><strong>定理.</strong> 这类算法在最坏情况下需要 $\Omega(VE)$ 时间。</p>
+<p><strong>证明思路.</strong> 构造如下网络，其中 $V=2k+2$：</p>
+<li>一条长链 $s=v_0\to v_1\to\cdots\to v_k$，每条边容量为 $E'$；</li>
+<li>从 $v_k$ 到 $k$ 个节点 $u_1,\dots,u_k$，再由每个 $u_i$ 到 $t$，容量均为 $1$；</li>
+<li>$E'=k$，即扇出的路径数。</li>
+<p>最大流值为 $k$。每条 $s\to t$ 路径都要走完长度为 $k$ 的链，并且只能经过一个 $u_i$，携带至多 $1$ 单位流量。因此至少需要 $k$ 条路径，总长度为 $k(k+2)=\Theta(k^2)$。</p>
+<p>若要使 $E \gg V$，可将扇出部分换成完全二部图 $A\to B$（$|A|=|B|=k$，单位容量），再接到 $t$（$A$ 由 $v_k$ 供给，容量为 $k$；$B\to t$ 容量为 $k$）。此时 $E=\Theta(k^2)$，最大流为 $k^2$。每条路径只能使用一条单位容量的中间边，故需 $k^2=\Theta(E)$ 条路径，每条长 $\Theta(V)$，总工作量为 $\Omega(VE)$。$\qquad\blacksquare$</p>
+<pre class="mermaid">flowchart LR
+    s["源点 s"] -->|"k²"| c["长链（k 条边）"]
+    c -->|"k²"| v["链尾"]
+    v -->|"k"| A["A 组（k 个节点）"]
+    A -->|"每条边为 1，共 k² 条"| B["B 组（k 个节点）"]
+    B -->|"k"| t["汇点 t"]</pre>
+<p><em>图：下界构造。每单位流量都必须走完整条长链。</em></p>
+<p><strong>例题.</strong> 取 $k=100$。链有 $100$ 条边，中间有 $10^4$ 条单位边。路径算法必须找出 $10^4$ 条路径，每条长度为 $104$，约需 $1.04\times10^6$ 次边更新。而整个图只有约 $1.05\times 10^4$ 条边。</p>
+<p><strong>解题应用.</strong> 问题：如何突破该下界？关键是<strong>不要逐条路径地处理链上的流量</strong>。</p>
+<li><strong>预流推进（push–relabel）</strong>：可将 $k^2$ 单位流量作为超额量，一次性沿链整体推进，链部分只需 $O(k)$ 次推送。</li>
+<li><strong>动态树（link-cut tree）</strong>：用数据结构隐式维护路径，每次增广的摊还代价降为 $O(\log V)$，而不是 $O(V)$。</li>
+<p>注意，该下界只限制<strong>显式</strong>逐边处理路径的算法，并不是最大流问题本身的下界。分析算法时，应先判断它是否落在这一模型内：Edmonds–Karp 属于此类，预流推进则不属于。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

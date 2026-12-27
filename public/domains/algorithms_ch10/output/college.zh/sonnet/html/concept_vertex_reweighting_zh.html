@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vertex Reweighting | Algorithms Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="vertex-reweighting">Vertex Reweighting</h2>
+<p><strong>定义。</strong> 给定带权有向图 $G=(V,E)$，权函数为 $w$。<strong>顶点重赋权</strong>（vertex reweighting）为每个顶点 $v$ 指定一个"价格"（也称势函数）$h(v)\in\mathbb{R}$，并把每条边 $(u,v)$ 的权重改为</p>
+$$w_h(u,v)=w(u,v)+h(u)-h(v).$$
+<p><strong>定理（保持最短路径）。</strong> 对任意从 $s$ 到 $t$ 的路径 $p=\langle v_0=s,\dots,v_k=t\rangle$，有 $w_h(p)=w(p)+h(s)-h(t)$。</p>
+<p><strong>证明。</strong> </p>
+$$w_h(p)=\sum_{i=1}^{k}\big[w(v_{i-1},v_i)+h(v_{i-1})-h(v_i)\big]=w(p)+h(s)-h(t),$$
+<p>中间顶点的价格两两抵消。$\qquad\blacksquare$</p>
+<p>因此，所有 $s\to t$ 路径都平移同一个常数，长短顺序不变。环满足 $s=t$，权重完全不变，所以负环既不会产生，也不会消失。</p>
+<p><strong>如何选价格。</strong> 若希望所有新权重非负，可添加超级源点 $q$，向每个顶点连一条权为 $0$ 的边，用 Bellman-Ford 算法求出 $h(v)=\delta(q,v)$。由三角不等式 $h(v)\le h(u)+w(u,v)$，立即得到 $w_h(u,v)\ge 0$。这要求原图没有负环。</p>
+<p><strong>例题。</strong> 设边权为 $w(s,a)=2$，$w(s,b)=4$，$w(b,a)=-3$。</p>
+<li>从 $q$ 出发的最短距离：$h(s)=0,\ h(b)=0,\ h(a)=-3$。</li>
+<li>新权重：$w_h(s,a)=5,\ w_h(s,b)=4,\ w_h(b,a)=0$。</li>
+<li>比较两条 $s\to a$ 路径：原权重为 $2$ 和 $1$，新权重为 $5$ 和 $4$。两者都增加了 $h(s)-h(a)=3$，最优路径仍是 $s\to b\to a$。</li>
+<li>还原真实距离：$\delta(s,a)=\delta_h(s,a)-h(s)+h(a)=4-0-3=1$。</li>
+<p><strong>解题应用：稀疏图的全源最短路径。</strong> <strong>Johnson 算法</strong>先运行一次 Bellman-Ford 求 $h$，再从每个顶点运行一次 Dijkstra，最后按上式还原距离。使用斐波那契堆时，总时间为 $O(V^2\log V+VE)$；当图稀疏时，优于 Floyd-Warshall 的 $O(V^3)$。</p>
+<p><strong>常见陷阱。</strong> 能否给每条边统一加一个常数 $C$ 来消除负权？不能。含 $k$ 条边的路径会增加 $kC$，边数多的路径受罚更重。在上例中令 $C=3$，直达路径变为 $5$，绕行路径变为 $7+0=7$，最短路径就被改变了。顶点重赋权之所以正确，关键在于增量只取决于<strong>起点和终点</strong>，与路径经过哪些边无关。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch10: All-Pairs Shortest Paths (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

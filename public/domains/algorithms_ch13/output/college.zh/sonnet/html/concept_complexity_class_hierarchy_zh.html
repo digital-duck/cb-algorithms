@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complexity Class Hierarchy | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="complexity-class-hierarchy">Complexity Class Hierarchy</h2>
+<p><strong>定义</strong> 记指数塔 $\exp_0(m)=m$，$\exp_{k}(m)=2^{\exp_{k-1}(m)}$。对 $k\ge 1$，定义</p>
+$$k\text{-EXP}=\bigcup_{c}\mathrm{DTIME}\big(\exp_k(n^c)\big),\qquad \mathrm{ELEMENTARY}=\bigcup_{k}k\text{-EXP}$$
+<p>$k\text{-NEXP}$ 与 $k\text{-EXPSPACE}$ 分别用非确定性时间和确定性空间类似定义。这些类构成包含链：</p>
+$$\mathrm{P}\subseteq\mathrm{NP}\subseteq\mathrm{PSPACE}\subseteq\mathrm{EXP}\subseteq\mathrm{NEXP}\subseteq\mathrm{EXPSPACE}\subseteq 2\text{-EXP}\subseteq\cdots\subseteq\mathrm{ELEMENTARY}$$
+<p>链中的包含主要来自两个事实（$t(n)\ge n$ 且可构造）：</p>
+$$\mathrm{NTIME}(t)\subseteq\mathrm{DSPACE}(t)\subseteq\mathrm{DTIME}\big(2^{O(t)}\big)$$
+<p><strong>层级定理</strong> 若 $f,g$ 时间可构造，且 $f(n)\log f(n)=o(g(n))$，则 $\mathrm{DTIME}(f)\subsetneq\mathrm{DTIME}(g)$。空间与非确定性时间也有类似定理。由此可知 $\mathrm{P}\subsetneq\mathrm{EXP}\subsetneq 2\text{-EXP}$，$\mathrm{NP}\subsetneq\mathrm{NEXP}$，$\mathrm{PSPACE}\subsetneq\mathrm{EXPSPACE}$。但许多相邻的包含是否严格，至今未知。</p>
+<p><strong>例题</strong> 证明 $\mathrm{EXP}\subsetneq 2\text{-EXP}$。</p>
+<p>对任意常数 $c$，当 $n$ 充分大时 $n^c\le 2^{n/2}$，故 $\mathrm{EXP}\subseteq\mathrm{DTIME}(2^{2^{n/2}})$。令 $f=2^{2^{n/2}}$，$g=2^{2^{n}}$，则 $f\log f=2^{2^{n/2}}\cdot 2^{n/2}=o(g)$。由层级定理：</p>
+$$\mathrm{EXP}\subseteq\mathrm{DTIME}(f)\subsetneq\mathrm{DTIME}(g)\subseteq 2\text{-EXP}\qquad\blacksquare$$
+<p>注意：仅仅对每个 $c$ 分别证明严格包含是不够的，必须找到一个能同时容纳整个 $\mathrm{EXP}$ 的中间界。</p>
+<p><strong>解题应用</strong> 某验证算法是非确定性的，使用 $O(2^n)$ 空间。它最紧可归入哪个类？确定性时间上界是什么？</p>
+<li>由 Savitch 定理，$\mathrm{NSPACE}(s)\subseteq\mathrm{DSPACE}(s^2)$。</li>
+<li>$(2^n)^2=2^{2n}$ 仍是单指数，所以该问题属于 $\mathrm{EXPSPACE}$。</li>
+<li>再用“空间换时间”的上界，时间为 $2^{O(4^n)}$，所以它属于 $2\text{-EXP}$。</li>
+<p><strong>常见陷阱</strong> $\mathrm{ELEMENTARY}$ 要求指数塔的高度 $k$ 是<strong>固定常数</strong>。若算法需要 $\exp_n(1)$ 步（塔高随输入长度增长），这个运行时间就超出了任何初等界。不过，判断<em>问题</em>不属于 $\mathrm{ELEMENTARY}$ 需要下界证明，不能只凭某个算法很慢就下结论。</p>
+<p><strong>练习</strong> 已知 $\mathrm{P}\subsetneq\mathrm{EXP}$，说明 $\mathrm{P}\subseteq\mathrm{NP}\subseteq\mathrm{PSPACE}\subseteq\mathrm{EXP}$ 中至少有一个包含是严格的。我们能确定是哪一个吗？</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

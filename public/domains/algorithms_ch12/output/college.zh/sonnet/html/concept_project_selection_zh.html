@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Selection | Algorithms Ch12</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="project-selection">Project Selection</h2>
+<p><strong>定义。</strong> 项目选择问题（又称最大权闭合子图问题）：给定一组项目，项目 $i$ 有净收益 $p_i$（可正可负）。依赖关系 $i \to j$ 表示“选 $i$ 就必须选 $j$”。我们要找一个对依赖封闭的子集 $A$，使 $\sum_{i\in A} p_i$ 最大。</p>
+<p><strong>网络构造。</strong> 增设源点 $s$ 和汇点 $t$：</p>
+<li>若 $p_i>0$，连边 $s\to i$，容量为 $p_i$；</li>
+<li>若 $p_i<0$，连边 $i\to t$，容量为 $-p_i$；</li>
+<li>每条依赖 $i\to j$ 连边，容量为 $\infty$。</li>
+<p><strong>定理。</strong> 设 $P=\sum_{p_i>0}p_i$，则最大利润等于 $P - c_{\min}$，其中 $c_{\min}$ 为最小 $s$-$t$ 割容量。</p>
+<p><strong>证明。</strong> 令割为 $(\{s\}\cup A,\ \text{其余})$。割容量有限，当且仅当没有 $\infty$ 边从 $A$ 指向外部，即 $A$ 是封闭的。此时</p>
+$$c(A)=\sum_{i\notin A,\,p_i>0}p_i+\sum_{i\in A,\,p_i<0}(-p_i)=P-\sum_{i\in A}p_i.$$
+<p>因此最小化 $c(A)$ 等价于最大化利润。$\blacksquare$</p>
+<p><strong>例题。</strong> 项目 $a$ 收益 $10$，项目 $b$ 收益 $4$；设备 $x$ 成本 $8$，设备 $y$ 成本 $7$。依赖为 $a\to x$、$b\to x$、$b\to y$。</p>
+<pre class="mermaid">flowchart LR
+    s((源点 s)) -->|10| a[项目 a]
+    s -->|4| b[项目 b]
+    a -->|∞| x[设备 x]
+    b -->|∞| x
+    b -->|∞| y[设备 y]
+    x -->|8| t((汇点 t))
+    y -->|7| t</pre>
+<p><em>项目选择的最小割网络：正收益连源点，成本连汇点，依赖边容量无穷。</em></p>
+<p>求最大流：路径 $s\to a\to x\to t$ 可推送 $8$；路径 $s\to b\to y\to t$ 可推送 $4$。此时 $x\to t$ 已饱和，最大流为 $12$。在残量网络中，从 $s$ 可达 $a$（剩余容量 $2$）和 $x$，不可达 $b$、$y$。所以选 $A=\{a,x\}$，利润为 $14-12=2$，与 $10-8=2$ 一致。</p>
+<p><strong>解题应用。</strong> 解题步骤如下：</p>
+<li>将每个决策建模为带权节点。</li>
+<li>将“选 A 必须选 B”画成 $\infty$ 边 $A\to B$，注意方向。</li>
+<li>求最大流。</li>
+<li>取残量网络中从 $s$ 可达的节点作为最优方案。</li>
+<p>使用 Dinic 算法时，网络含 $V=n+2$ 个节点、$E\le n+m$ 条边（$m$ 为依赖数），时间复杂度为 $O(V^2E)$。</p>
+<p><strong>练习。</strong> 把例题中 $b$ 的收益改为 $9$。全选的利润为 $10+9-8-7=4$，优于只选 $\{a,x\}$ 的 $2$。请用最大流验证最小割容量为 $15$。这说明共享成本（设备 $x$）使项目之间不能孤立评估。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch12: Applications of Flows and Cuts (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

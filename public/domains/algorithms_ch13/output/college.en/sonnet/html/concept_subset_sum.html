@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subset Sum | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="subset-sum">Subset Sum</h2>
+<p><strong>Definition.</strong> Given positive integers $a_1, \dots, a_n$ and a target $T$, the <strong>subset sum problem</strong> asks whether some index set $I \subseteq \{1,\dots,n\}$ satisfies $\sum_{i \in I} a_i = T$. Each number may be used at most once.</p>
+<p>Brute force checks all $2^n$ subsets. Dynamic programming does better by recording only <em>which sums are reachable</em>. Let $R(i,t)$ be true if some subset of the first $i$ numbers sums to $t$. Then</p>
+$$R(i,t) = R(i-1,t) \;\lor\; \big[\,t \ge a_i \land R(i-1,\,t-a_i)\,\big],$$
+<p>with $R(0,0)$ true and $R(0,t)$ false for $t>0$.</p>
+<p><strong>Why it is correct.</strong> Any subset of the first $i$ numbers either omits $a_i$ (first term) or includes it, leaving $t-a_i$ to be formed from the earlier numbers (second term). These cases are exhaustive, so induction on $i$ proves the recurrence.</p>
+<p><strong>Worked example.</strong> Take $\{3,5,7,8\}$ with $T=15$.</p>
+<p>| Number added | Reachable sums $\le 15$ | |---|---| | none | 0 | | 3 | 0, 3 | | 5 | 0, 3, 5, 8 | | 7 | 0, 3, 5, 7, 8, 10, 12, <strong>15</strong> |</p>
+<p>The answer is yes. To recover the subset, trace backward: 15 first appeared using 7, leaving 8. The sum 8 first appeared using 5, leaving 3. So $3+5+7=15$.</p>
+<p><strong>Problem-solving application.</strong> Can jobs lasting $8,5,6,7,2$ minutes be split between two machines so both finish simultaneously? The total is 28, so we need a subset summing to $T=14$. (An odd total would mean an immediate "no.")</p>
+<pre><code>def subset_sum(nums, T):
+    reach = [True] + [False] * T
+    for a in nums:
+        for t in range(T, a - 1, -1):  # downward: use a only once
+            reach[t] = reach[t] or reach[t - a]
+    return reach[T]
+
+subset_sum([8, 5, 6, 7, 2], 14)  # True: {8, 6} and {5, 7, 2}</code></pre>
+<p><strong>Complexity.</strong> The algorithm takes $O(nT)$ time and $O(T)$ space. This is <strong>pseudo-polynomial</strong>: writing $T$ takes only about $b = \log_2 T$ bits, so the running time $O(n \cdot 2^b)$ is exponential in $b$. Subset sum is NP-complete, and no algorithm polynomial in the input length is known. In practice, use dynamic programming when $T$ is moderate. When $T$ is huge but $n$ is small (about 40), split the numbers into halves, list each half's sums, and search for a matching pair in roughly $O(n \cdot 2^{n/2})$ time.</p>
+<p><strong>Try it.</strong> What goes wrong if the inner loop runs upward? Test $\{3\}$ with $T=6$.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

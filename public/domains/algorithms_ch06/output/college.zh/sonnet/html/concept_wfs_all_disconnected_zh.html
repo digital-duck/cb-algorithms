@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wfs All Disconnected | Algorithms Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="wfs-all-disconnected">Wfs All Disconnected</h2>
+<p><strong>定义。</strong> 从单个起点 $s$ 出发，"任意优先搜索"（whatever-first search, WFS）只能标记与 $s$ 连通的顶点。若无向图 $G=(V,E)$ 不连通，就需要一个外层包装过程 <code>WFSAll</code>：</p>
+<pre><code>WFSAll(G):
+    for 每个顶点 v:  取消标记 v
+    count ← 0
+    for 每个顶点 v:
+        if v 未被标记:
+            count ← count + 1
+            WFS(v)        // 可同时记录 comp(u) ← count
+    return count</code></pre>
+<p><strong>定理。</strong> <code>WFSAll</code> 恰好访问每个顶点一次，且 <code>WFS</code> 的调用次数等于连通分量数。</p>
+<p><strong>证明。</strong> 外层循环检查每个顶点，未被标记者会立即被搜索，故无遗漏；已标记顶点不会被再次标记。<code>WFS(v)</code> 恰好标记 $v$ 所在的整个分量。因此每个分量只在其第一个顶点处触发一次调用。$\blacksquare$</p>
+<p><strong>复杂度。</strong> 标记数组只初始化一次，每条边至多从两端各扫描一次。若用邻接表，且"袋子"（栈或队列）的插入、删除为 $O(1)$，则总时间为 $O(V+E)$。注意不能在每次 <code>WFS</code> 内重置标记，否则结果错误。</p>
+<p><strong>示例。</strong> 设顶点为 $\{1,\dots,6\}$，边为 $\{12, 23, 45\}$。</p>
+<p>| 外层顶点 | 动作 | 本次标记 | count | |---|---|---|---| | 1 | 调用 WFS | 1, 2, 3 | 1 | | 2, 3 | 跳过 | — | 1 | | 4 | 调用 WFS | 4, 5 | 2 | | 5 | 跳过 | — | 2 | | 6 | 调用 WFS | 6 | 3 |</p>
+<pre class="mermaid">graph LR
+    subgraph 分量一
+        A((1)) --- B((2)) --- C((3))
+    end
+    subgraph 分量二
+        D((4)) --- E((5))
+    end
+    subgraph 分量三
+        F((6))
+    end</pre>
+<p><em>图：三个连通分量，<code>WFSAll</code> 对每个分量启动一次搜索。</em></p>
+<p><strong>解题应用。</strong> 某网络有 $n$ 台计算机和若干网线，最少再加几根网线才能使全网连通？</p>
+<li>建模：计算机为顶点，网线为边。</li>
+<li>运行 <code>WFSAll</code>，得到分量数 $k$。</li>
+<li>每根新线至多使分量数减 1，故至少需要 $k-1$ 根；依次连接各分量的代表顶点即可达到。</li>
+<p>上例中 $k=3$，需加 2 根线，例如 $34$ 和 $56$。</p>
+<p><strong>练习。</strong> 如何判断无向图是否为森林？提示：森林当且仅当 $E = V - k$，因此一次 <code>WFSAll</code> 即可在 $O(V+E)$ 时间内判定。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch6: Basic Graph Algorithms (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

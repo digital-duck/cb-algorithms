@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Floyd Warshall Algorithm | Algorithms Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="floyd-warshall-algorithm">Floyd Warshall Algorithm</h2>
+<p><strong>定义</strong></p>
+<p>Floyd–Warshall 算法求解<strong>全源最短路径</strong>（APSP）问题：给定带权有向图 $G=(V,E)$，顶点编号为 $1,\dots,n$，求任意两点间的最短距离。图中允许负权边，但不允许负权环。</p>
+<p>定义 $d_{ij}^{(r)}$ 为从 $i$ 到 $j$、且<strong>中间顶点编号均不超过 $r$</strong> 的最短路径长度。初始值 $d_{ij}^{(0)}$ 为：$i=j$ 时取 $0$；有边 $(i,j)$ 时取权值 $w_{ij}$；否则取 $\infty$。递推式为</p>
+$$d_{ij}^{(r)}=\min\left(d_{ij}^{(r-1)},\; d_{ir}^{(r-1)}+d_{rj}^{(r-1)}\right)$$
+<p><strong>正确性</strong>：无负环时，只需考虑简单路径。最优路径要么不经过 $r$（第一项），要么恰好经过 $r$ 一次；后者可拆成 $i\to r$ 与 $r\to j$ 两段，每段的中间顶点编号都不超过 $r-1$（第二项）。对 $r$ 归纳即得结论。</p>
+<pre><code>for r in range(n):          # 中间顶点必须在最外层
+    for i in range(n):
+        for j in range(n):
+            d[i][j] = min(d[i][j], d[i][r] + d[r][j])</code></pre>
+<p>时间复杂度为 $O(V^3)$。由于第 $r$ 轮中第 $r$ 行和第 $r$ 列不变，可以原地更新，空间复杂度为 $O(V^2)$。</p>
+<pre class="mermaid">graph LR
+    A((1)) -->|4| B((2))
+    A -->|11| C((3))
+    B -->|2| C
+    C -->|3| A</pre>
+<p><em>例题所用的三顶点带权有向图。</em></p>
+<p><strong>例题</strong></p>
+<p>对上图依次放开中间顶点：</p>
+$$D^{(0)}=\begin{pmatrix}0&4&11\\\infty&0&2\\3&\infty&0\end{pmatrix}$$
+<li>$r=1$：$d_{32}=\min(\infty,\,3+4)=7$</li>
+<li>$r=2$：$d_{13}=\min(11,\,4+2)=6$</li>
+<li>$r=3$：$d_{21}=\min(\infty,\,2+3)=5$</li>
+$$D^{(3)}=\begin{pmatrix}0&4&6\\5&0&2\\3&7&0\end{pmatrix}$$
+<p><strong>解题应用</strong></p>
+<li><strong>还原路径</strong>：维护 <code>nxt[i][j]</code>，表示 $i$ 到 $j$ 路径上的下一个顶点。有边时初始化为 $j$；当经由 $r$ 更短时，令 <code>nxt[i][j] = nxt[i][r]</code>。</li>
+<li><strong>检测负环</strong>：算法结束后，若某个 $d_{ii}<0$，则图中存在负权环。</li>
+<li><strong>传递闭包</strong>：把 $\min$ 换成逻辑“或”，把 $+$ 换成逻辑“与”，即可判断任意两点是否可达。</li>
+<li><strong>算法选择</strong>：稠密图或顶点数较少（几百个）时很合适。稀疏且权值非负的图，从每个顶点各运行一次 Dijkstra 通常更快，用二叉堆时为 $O(VE\log V)$。</li>
+<p><strong>练习</strong>：在上图中加入边 $3\to 2$，权值为 $1$。哪些最短距离会改变？（答案：只有 $d_{32}$ 由 $7$ 变为 $1$。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch10: All-Pairs Shortest Paths (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

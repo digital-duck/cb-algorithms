@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,27 +43,22 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="directed-edge">Directed Edge</h2>
-<p><strong>Definition.</strong> Let $G = (V, E)$ be a directed graph (digraph), where $V$ is a finite set of <em>vertices</em> and $E$ is a set of ordered pairs of distinct vertices. A <strong>directed edge</strong> (also called an <em>arc</em>) is an element $e = (u, v) \in E$, where $u, v \in V$ and $u \neq v$. The vertex $u$ is the <strong>tail</strong> (or <em>source</em>) of $e$, and $v$ is the <strong>head</strong> (or <em>target</em>). The direction is essential: $(u, v)$ and $(v, u)$ are distinct edges and need not both belong to $E$.</p>
-<p>The <strong>out-degree</strong> of a vertex $u$, written $\deg^+(u)$, counts the number of directed edges with tail at $u$; the <strong>in-degree</strong> $\deg^-(u)$ counts those with head at $u$. For a digraph on $n$ vertices and $m$ edges, the handshaking identity generalises to</p>
-$$\sum_{u \in V} \deg^+(u) \;=\; \sum_{u \in V} \deg^-(u) \;=\; m.$$
-<p><strong>Worked example.</strong> Consider the digraph $G = (V, E)$ with $V = \{1, 2, 3\}$ and $E = \{(1,2),\,(1,3),\,(2,3)\}$. The directed edge $(1, 2)$ runs from vertex $1$ to vertex $2$, but $(2, 1) \notin E$, so information (or flow) travels one way only. Computing degrees: $\deg^+(1) = 2$, $\deg^+(2) = 1$, $\deg^+(3) = 0$; $\deg^-(1) = 0$, $\deg^-(2) = 1$, $\deg^-(3) = 2$. Both sums equal $m = 3$, confirming the identity.</p>
-<p><strong>Theorem (Degree-Sum for Digraphs).</strong> For any digraph $G = (V, E)$ with $|E| = m$,</p>
-$$\sum_{v \in V} \deg^+(v) = \sum_{v \in V} \deg^-(v) = m.$$
-<p><em>Proof sketch.</em> Each directed edge $(u, v)$ contributes exactly $1$ to $\deg^+(u)$ and exactly $1$ to $\deg^-(v)$, so every edge is counted once in each sum.</p>
-<p><strong>Lab cell.</strong></p>
-<pre><code>import networkx as nx
-
-G = nx.DiGraph()
-G.add_edges_from([(1, 2), (1, 3), (2, 3)])
-
-for v in G.nodes():
-    print(f"v={v}  out={G.out_degree(v)}  in={G.in_degree(v)}")
-
-print("Sum of out-degrees:", sum(d for _, d in G.out_degree()))
-print("Sum of in-degrees: ", sum(d for _, d in G.in_degree()))</code></pre>
-<p>Running this cell prints equal sums of $3$ for both degree sequences, directly verifying the theorem on the worked example.</p>
+<p><strong>Definition.</strong> A <strong>directed edge</strong> is an ordered pair $e = (u, v)$ of vertices. The first vertex $u$ is the <strong>tail</strong>, and the second vertex $v$ is the <strong>head</strong>. The edge points from tail to head, written $u \to v$.</p>
+<p>Order matters: $(u, v) \neq (v, u)$ whenever $u \neq v$. This differs from an undirected edge $\{u, v\}$, which is an unordered set. So $u \to v$ lets you travel from $u$ to $v$, but it says nothing about travelling from $v$ to $u$. A two-way connection needs both $(u, v)$ and $(v, u)$.</p>
+<p><strong>Worked example.</strong> Let $V = \{A, B, C, D\}$ and $E = \{(A,B), (A,C), (B,C), (C,A), (D,C)\}$. For each vertex, list where its edges lead and where its incoming edges start.</p>
+<p>| Vertex | Points to (vertex is the tail) | Pointed to by (vertex is the head) | |---|---|---| | $A$ | $B, C$ | $C$ | | $B$ | $C$ | $A$ | | $C$ | $A$ | $A, B, D$ | | $D$ | $C$ | none |</p>
+<p>Each of the five edges appears once in the middle column and once in the right column, because it has exactly one tail and exactly one head. No edge has $D$ as its head, so no other vertex can reach $D$. However, $D$ can reach $C$, and from there $A$ and $B$.</p>
+<p><strong>Problem-solving application.</strong> A course catalog records "take $X$ before $Y$" as the directed edge $(X, Y)$. Given</p>
+$$(\text{Algebra}, \text{Precalc}),\ (\text{Precalc}, \text{Calc}),\ (\text{Algebra}, \text{Stats}),$$
+<p>which course can you take first, and in what order can you take all four?</p>
+<li>You can take a course once no remaining edge has it as the head. At the start, only Algebra qualifies.</li>
+<li>Take Algebra and delete the edges where it is the tail. Precalc and Stats are now available.</li>
+<li>Take Precalc and delete its edge to Calc. Calc is now available.</li>
+<p>One valid order is Algebra, Precalc, Stats, Calc.</p>
+<p>Direction determines the answer. If you added $(\text{Calc}, \text{Algebra})$, then Algebra would require Calc, Calc would require Precalc, and Precalc would require Algebra. None of these three courses could ever be taken first.</p>
+<p><strong>Check yourself.</strong> A route map contains the edges $(P, Q)$, $(R, Q)$, and $(R, P)$. Can you travel from $P$ to $R$? No. The only edge with $R$ in it that touches $P$ is $(R, P)$, which points the wrong way, and the only edge leaving $P$ leads to $Q$, where no edge begins.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch6: Basic Graph Algorithms (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

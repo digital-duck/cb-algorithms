@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Residual Capacity | Algorithms Ch11</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="residual-capacity">Residual Capacity</h2>
+<p><strong>定义</strong>　给定容量网络 $G=(V,E)$ 和当前可行流 $f$，顶点对 $(u,v)$ 的<strong>残余容量</strong>（residual capacity）为（假设 $G$ 中没有反向平行边）：</p>
+$$
+c_f(u,v)=\begin{cases}
+c(u,v)-f(u,v), & (u,v)\in E\quad\text{（还能再推多少）}\\
+f(v,u), & (v,u)\in E\quad\text{（最多能撤回多少）}\\
+0, & \text{其他}
+\end{cases}
+$$
+<p>所有满足 $c_f(u,v)>0$ 的边构成<strong>残余网络</strong> $G_f$。$G_f$ 中从源点 $s$ 到汇点 $t$ 的简单路径 $P$ 称为<strong>增广路径</strong>，其瓶颈值为 $\Delta=\min_{(u,v)\in P}c_f(u,v)$。</p>
+<p><strong>增广引理</strong>　沿 $P$ 推送 $\Delta$（正向边加流，反向边减流），所得仍是可行流，且流值增加 $\Delta$。</p>
+<p><em>证明要点</em>：由 $\Delta\le c_f(u,v)$ 可知每条边的新流量仍在 $[0,c(u,v)]$ 内；路径上每个中间顶点的净流入变化为零，守恒性保持；$s$ 的净流出恰好增加 $\Delta$。$\qquad\blacksquare$</p>
+<p><strong>例题</strong>　网络容量为：$s\to a:3$，$s\to b:2$，$a\to b:2$，$a\to t:2$，$b\to t:3$。先沿 $s\to a\to b\to t$ 推送 2 单位流，则：</p>
+<p>| 原边 | 流量/容量 | 正向残余 | 反向残余 | |---|---|---|---| | $s\to a$ | 2/3 | 1 | 2 | | $s\to b$ | 0/2 | 2 | 0 | | $a\to b$ | 2/2 | 0 | 2 | | $a\to t$ | 0/2 | 2 | 0 | | $b\to t$ | 2/3 | 1 | 2 |</p>
+<p><strong>解题应用：求最大流</strong></p>
+<li>只看原图的剩余容量，容易忽略 $b\to a$。但在 $G_f$ 中，$s\to b\to a\to t$ 是增广路径，$\Delta=\min(2,2,2)=2$。其中 $b\to a$ 表示撤回 $a\to b$ 上的 2 单位流，让这部分流量改走 $a\to t$。此时流值为 4。</li>
+<li>更新残余容量后，又可找到 $s\to a\to b\to t$，$\Delta=\min(1,2,1)=1$。流值变为 5。</li>
+<li>此时 $s\to a$ 流量为 3，$s\to b$ 流量为 2，源点的出边全部饱和，$G_f$ 中不再有增广路径。割 $(\{s\},V\setminus\{s\})$ 的容量为 $3+2=5$，与流值相等，故<strong>最大流为 5</strong>。</li>
+<p><strong>要点</strong>　反向残余容量使算法可以修正先前的选择。反复寻找增广路径就是 Ford–Fulkerson 方法；若每次用 BFS 选取边数最少的路径（Edmonds–Karp 算法），时间复杂度为 $O(VE^2)$。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

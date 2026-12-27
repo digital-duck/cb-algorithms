@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,34 +43,25 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="residual-graph">Residual Graph</h2>
-<p><strong>Definition.</strong> Let $G = (V, E)$ be a directed graph in which each edge $(u, v) \in E$ carries a non-negative capacity $c(u, v) \geq 0$. Given a feasible flow $f$ on $G$, the <em>residual graph</em> $G_f = (V, E_f)$ is a directed graph on the same vertex set whose edges encode the remaining freedom to route additional flow. For every edge $(u, v) \in E$, define the <em>residual capacity</em></p>
-$$c_f(u, v) = c(u, v) - f(u, v).$$
-<p>The edge set $E_f$ contains the <em>forward edge</em> $(u, v)$ whenever $c_f(u, v) > 0$, and the <em>backward edge</em> $(v, u)$ whenever $f(u, v) > 0$. The backward edge represents the ability to cancel previously committed flow, effectively "un-routing" up to $f(u, v)$ units along the original direction.</p>
-<p><strong>Worked Example.</strong> Consider the network with vertices $\{s, a, t\}$ and edges $s \to a$ with capacity $4$, and $a \to t$ with capacity $3$. Suppose the current flow sends $f(s,a) = 3$ and $f(a,t) = 3$.</p>
-<li>Forward edge $s \to a$: residual capacity $4 - 3 = 1$.</li>
-<li>Backward edge $a \to s$: residual capacity $3$ (can cancel up to $3$ units).</li>
-<li>Forward edge $a \to t$: residual capacity $3 - 3 = 0$ (omitted from $G_f$).</li>
-<li>Backward edge $t \to a$: residual capacity $3$.</li>
-<p>Thus $G_f$ contains $s \to a$ (capacity 1), $a \to s$ (capacity 3), and $t \to a$ (capacity 3). An <em>augmenting path</em> is any $s$-to-$t$ path in $G_f$; the Ford–Fulkerson algorithm iteratively finds such paths and pushes flow along them until none remains.</p>
-<p><strong>Key Theorem (Max-Flow Min-Cut).</strong> The value of a maximum flow from $s$ to $t$ equals the capacity of a minimum $s$-$t$ cut. The residual graph certifies optimality: a flow $f^<em>$ is maximum if and only if $G_{f^</em>}$ contains no augmenting path from $s$ to $t$.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>import sympy as sp
-from sympy.combinatorics.named_groups import *
-
-# Represent residual capacities symbolically
-c, f_val = sp.symbols('c f', nonneg=True)
-
-residual_forward  = sp.Max(c - f_val, 0)
-residual_backward = sp.Max(f_val,     0)
-
-print("Forward residual :", residual_forward)
-print("Backward residual:", residual_backward)
-
-# Concrete instance: c=4, f=3
-print(residual_forward.subs([(c, 4), (f_val, 3)]))   # 1
-print(residual_backward.subs([(c, 4), (f_val, 3)]))  # 3</code></pre>
+<p><strong>Definition.</strong> Let $G=(V,E)$ be a flow network with capacities $c$, source $s$, sink $t$, and current flow $f$. Assume no pair of edges points in opposite directions. The <strong>residual capacity</strong> of an ordered pair $(u,v)$ is</p>
+$$
+c_f(u,v)=\begin{cases}
+c(u,v)-f(u,v) & \text{if } (u,v)\in E \quad \text{(room to add flow)}\\
+f(v,u) & \text{if } (v,u)\in E \quad \text{(flow that can be undone)}\\
+0 & \text{otherwise}
+\end{cases}
+$$
+<p>The <strong>residual graph</strong> $G_f=(V,E_f)$ contains exactly the edges with positive residual capacity: $E_f=\{(u,v): c_f(u,v)>0\}$. It describes every legal way to change the current flow.</p>
+<p><strong>Worked example.</strong> Take edges $s\to a$, $s\to b$, $a\to b$, $a\to t$, and $b\to t$, each with capacity 5. Suppose we first send 4 units along $s\to a\to b\to t$. Then $G_f$ is:</p>
+<p>| Original edge | Flow | Forward residual | Backward residual | |---|---|---|---| | $s\to a$ | 4 | 1 | $a\to s$: 4 | | $a\to b$ | 4 | 1 | $b\to a$: 4 | | $b\to t$ | 4 | 1 | $t\to b$: 4 | | $s\to b$ | 0 | 5 | none | | $a\to t$ | 0 | 5 | none |</p>
+<p><strong>Problem-solving application.</strong> An <strong>augmenting path</strong> is a path from $s$ to $t$ in $G_f$. We can push flow along it equal to its <strong>bottleneck</strong>, the smallest residual capacity on the path.</p>
+<p>The path $s\to b\to a\to t$ has bottleneck $\min(5,4,5)=4$. Its middle step, $b\to a$, is a backward edge. Using it <em>cancels</em> 4 units on $a\to b$, redirecting them to $a\to t$. The flow value rises from 4 to 8.</p>
+<p>Now rebuild $G_f$. The paths $s\to a\to t$ and $s\to b\to t$ each have bottleneck 1, giving value 10. Both edges leaving $s$ are now full, so no augmenting path remains.</p>
+<p><strong>Theorem.</strong> A flow $f$ is maximum if and only if $G_f$ has no path from $s$ to $t$.</p>
+<p><em>Proof.</em> If such a path exists, augmenting along it increases the flow, so $f$ is not maximum. Conversely, if none exists, let $S$ be the set of vertices reachable from $s$ in $G_f$. Every original edge leaving $S$ is saturated, and every edge entering $S$ carries zero flow. Therefore the value of $f$ equals the capacity of the cut $(S,V\setminus S)$. No flow can exceed a cut's capacity, so $f$ is maximum. $\blacksquare$</p>
+<p><strong>Practice tip.</strong> Update $G_f$ after every augmentation. Building it takes $O(V+E)$ time, and omitting backward edges can leave you stuck with a suboptimal flow.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bfs Level Graph | Algorithms Ch11</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="bfs-level-graph">Bfs Level Graph</h2>
+<p><strong>定义。</strong> 给定流网络的当前流 $f$，残量图 $G_f=(V,E_f)$ 只包含残余容量 $c_f(u,v)>0$ 的边。顶点 $v$ 的<strong>层数</strong> $d(v)$ 是 $G_f$ 中从源点 $s$ 到 $v$ 的最短路径边数（不计容量大小），不可达时记 $d(v)=\infty$。<strong>层次图</strong> $L_f$ 只保留满足下式的残量边：</p>
+$$d(v)=d(u)+1$$
+<p>因此 $L_f$ 是有向无环图，其中每条从 $s$ 出发的路径都是最短路径。从 $s$ 做一次广度优先搜索（BFS）即可在 $O(V+E)$ 时间内求出所有层数。</p>
+<p><strong>例题。</strong> 边容量为：$s\to a:3$，$s\to b:2$，$a\to b:1$，$a\to t:2$，$b\to t:3$。</p>
+<p><em>第一阶段</em>：$d(s)=0,\ d(a)=d(b)=1,\ d(t)=2$。边 $a\to b$ 连接同层顶点，不进入 $L_f$。沿 $s\to a\to t$ 和 $s\to b\to t$ 各推送 2 单位流量。此时 $L_f$ 中已无 $s$ 到 $t$ 的路径，即得到一个<strong>阻塞流</strong>。</p>
+<p><em>第二阶段</em>：在新残量图上重新做 BFS，得 $d(a)=1,\ d(b)=2,\ d(t)=3$。沿 $s\to a\to b\to t$ 推送 1 单位。</p>
+<p><em>第三阶段</em>：$s$ 的出边全部饱和，$d(t)=\infty$，算法停止。最大流为 $5$。</p>
+<p><strong>定理。</strong> 每次按阻塞流增广后，$d(t)$ 严格增大。</p>
+<p><strong>证明要点。</strong> 增广产生的新残量边都是 $L_f$ 中边的反向边，从高层指向低层。所以新残量图中任一边 $(x,y)$ 仍满足 $d(y)\le d(x)+1$（此处 $d$ 为旧层数），新的 $s$–$t$ 路径长度至少为 $d(t)$。若长度恰好等于 $d(t)$，则每条边都使层数加 1，即整条路径原本就在 $L_f$ 中且未饱和，与阻塞流矛盾。$\qquad\blacksquare$</p>
+<p><strong>解题应用。</strong> 这就是 <strong>Dinic 算法</strong>的框架：</p>
+<li>BFS 建层次图；若 $t$ 不可达则结束。</li>
+<li>用 DFS 在层次图中寻找阻塞流，走不通的边不再重复尝试。</li>
+<li>回到第 1 步。</li>
+<p>由定理知 $d(t)\le V-1$，故至多有 $V-1$ 个阶段。每阶段求阻塞流需 $O(VE)$，总时间为 $O(V^2E)$。</p>
+<p>解题时常见的错误是增广后沿用旧层数。层数依赖当前残量图，每个阶段开始时都必须重新计算。算法结束时，BFS 可达的顶点集合还直接给出一个最小割：本例中为 $\{s\}$，割容量 $3+2=5$，与最大流相等。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

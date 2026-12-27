@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,40 +43,24 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="walk-path">Walk Path</h2>
-<p><strong>Definition.</strong> Let $G = (V, E)$ be a graph with vertex set $V$ and edge set $E$. A <em>walk</em> of length $k$ in $G$ is a finite sequence</p>
-$$W = (v_0, e_1, v_1, e_2, v_2, \ldots, e_k, v_k)$$
-<p>where each $e_i = \{v_{i-1}, v_i\} \in E$. A <em>walk path</em> (or simply a <em>path</em>) is a walk in which all vertices $v_0, v_1, \ldots, v_k$ are distinct; equivalently, no vertex is revisited. The vertex $v_0$ is called the <em>origin</em> and $v_k$ the <em>terminus</em>. When $v_0 = v_k$ and all intermediate vertices are distinct, the sequence is instead called a <em>cycle</em>.</p>
-<p>The distinction between a walk and a walk path matters for counting and complexity: walks permit repetition, while paths impose a global distinctness constraint that makes enumeration NP-hard in general.</p>
-<p><strong>Worked Example.</strong> Consider the graph $G$ with vertices $V = \{A, B, C, D\}$ and edges $E = \{\{A,B\}, \{B,C\}, \{C,D\}, \{A,C\}\}$.</p>
-<p>The sequence $(A, B, C, A, C, D)$ is a <em>walk</em> from $A$ to $D$ of length 5, but it is <strong>not</strong> a path because vertex $C$ appears twice (at positions 2 and 4).</p>
-<p>The sequence $(A, B, C, D)$ is a walk path of length 3: all four vertices are distinct. Similarly, $(A, C, D)$ is a walk path of length 2. Both are valid $A$-$D$ paths; shortest path algorithms select among such alternatives by some cost criterion.</p>
-<p><strong>Theorem (Existence of a Path from a Walk).</strong> <em>If a walk from $u$ to $v$ exists in $G$, then a walk path from $u$ to $v$ also exists.</em></p>
-<p><em>Proof sketch.</em> Let $W$ be a walk of minimum length from $u$ to $v$. If $W$ repeated some vertex $w$, say at positions $i < j$, then the sub-sequence obtained by deleting $(v_i, \ldots, v_{j-1})$ yields a shorter walk from $u$ to $v$, contradicting minimality. Hence the minimum-length walk is already a path. $\blacksquare$</p>
-<p>This theorem guarantees that connectivity via a walk is equivalent to connectivity via a path—a foundational fact underlying shortest-path algorithms such as BFS and Dijkstra's.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>import sympy.combinatorics as sc
-from sympy import symbols
-
-# Represent G as an adjacency dictionary
-G = {'A': ['B', 'C'], 'B': ['A', 'C'], 'C': ['B', 'D', 'A'], 'D': ['C']}
-
-def all_paths(graph, start, end, path=None):
-    path = (path or []) + [start]
-    if start == end:
-        return [path]
-    return [
-        p
-        for neighbor in graph[start]
-        if neighbor not in path
-        for p in all_paths(graph, neighbor, end, path)
-    ]
-
-paths = all_paths(G, 'A', 'D')
-for p in paths:
-    print(' → '.join(p))</code></pre>
-<p>Running this cell enumerates all walk paths from $A$ to $D$, confirming the two paths identified above and illustrating the backtracking structure inherent in path enumeration.</p>
+<h3 id="definition">Definition</h3>
+<p>Let $G=(V,E)$ be a graph. A <strong>walk</strong> is a sequence of vertices $v_0, v_1, \dots, v_k$ in which each consecutive pair is adjacent: $v_{i-1}v_i \in E$ for $i = 1,\dots,k$. Its <strong>length</strong> is $k$, the number of edge steps, not the number of vertices. A walk may reuse both vertices and edges.</p>
+<p>A <strong>path</strong> is a walk whose vertices are all distinct: $v_i \neq v_j$ whenever $i \neq j$. Because no vertex repeats, no edge can repeat either. A walk from $u$ to $v$ is called a $u$–$v$ walk.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Take the graph with vertices $A, B, C, D, E$ and edges $AB, BC, CD, BD, CE$.</p>
+<p>The sequence $A, B, C, D, B, C, E$ is a walk of length $6$, since every consecutive pair is an edge. It is not a path, because $B$ and $C$ each appear twice.</p>
+<p>To extract a path, find a repeated vertex and delete the detour between its two appearances. Here, cutting from the first $B$ to the second removes $C, D, B$ and leaves $A, B, C, E$, a path of length $3$.</p>
+<h3 id="a-key-theorem">A Key Theorem</h3>
+<p><strong>Theorem.</strong> If $G$ contains a $u$–$v$ walk, then it contains a $u$–$v$ path.</p>
+<p><strong>Proof.</strong> Among all $u$–$v$ walks, choose one, $W = v_0, \dots, v_k$, of minimum length. Suppose $v_i = v_j$ for some $i<j$. Then $v_0, \dots, v_i, v_{j+1}, \dots, v_k$ is still a $u$–$v$ walk, and it is shorter by $j-i$ steps. This contradicts the choice of $W$. Hence $W$ repeats no vertex, so it is a path. $\blacksquare$</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem.</strong> In the graph above, how many $A$–$E$ paths and how many $A$–$E$ walks are there?</p>
+<p><strong>Solution.</strong> Every route must begin $A \to B$ and end $C \to E$. A path can get from $B$ to $C$ in only two ways without repeating a vertex: directly, or through $D$. So there are exactly two paths:</p>
+$$A,B,C,E \quad (\text{length } 3), \qquad A,B,D,C,E \quad (\text{length } 4).$$
+<p>Walks are different. You can bounce $A, B, A, B, \dots$ as many times as you like before continuing to $E$, so there are <strong>infinitely many</strong> walks.</p>
+<p><strong>Strategy.</strong> To prove that two vertices are connected, building any walk is enough, since the theorem guarantees a path. This makes connectivity easy to chain: a $u$–$v$ path followed by a $v$–$w$ path may overlap, but the combination is still a $u$–$w$ walk, so a $u$–$w$ path exists. When you need a <em>shortest</em> route, you only have to search paths.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch6: Basic Graph Algorithms (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

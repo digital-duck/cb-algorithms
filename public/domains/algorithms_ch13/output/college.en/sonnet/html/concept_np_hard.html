@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,34 +43,25 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="np-hard">Np Hard</h2>
-<p><strong>Definition.</strong> A decision problem $L$ is said to be <em>NP-hard</em> if every problem in the complexity class $\mathbf{NP}$ can be reduced to $L$ in polynomial time. Formally, $L$ is NP-hard when for every $L' \in \mathbf{NP}$ there exists a polynomial-time many-one reduction $f$ such that</p>
-$$x \in L' \iff f(x) \in L.$$
-<p>Crucially, NP-hard problems need not themselves belong to $\mathbf{NP}$: the class NP-hard is not restricted to decision problems and includes optimization and function problems whose certificates may not be efficiently verifiable. A problem that is both NP-hard and in $\mathbf{NP}$ is called <em>NP-complete</em>. NP-hardness therefore characterizes the <em>lower bound</em> on difficulty — solving an NP-hard problem in polynomial time would collapse $\mathbf{P}$ and $\mathbf{NP}$.</p>
-<p><strong>Worked Example: The Travelling Salesman Problem.</strong> Consider $n$ cities with pairwise distances $d_{ij} \geq 0$. The optimization form of TSP asks: find a Hamiltonian cycle $\pi$ minimizing $\sum_{i=1}^{n} d_{\pi(i),\pi(i+1)}$. The corresponding decision version asks whether a tour of cost at most $B$ exists. This decision problem is NP-complete (and the optimization version NP-hard) because the NP-complete problem Hamiltonian Cycle reduces to it in polynomial time: set all edge weights to $1$ and let $B = n$; a tour of cost $n$ exists if and only if a Hamiltonian cycle exists.</p>
-<p><strong>Key Theorem (Cook–Levin, 1971).</strong> Boolean Satisfiability (SAT) — the problem of deciding whether a propositional formula has a satisfying assignment — is NP-complete. Consequently, any problem to which SAT reduces in polynomial time is NP-hard. This theorem underpins the entire reductive hierarchy: one establishes NP-hardness of a new problem $L$ by exhibiting a polynomial-time reduction from a <em>known</em> NP-hard problem to $L$.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>from itertools import permutations
-import sympy as sp
-
-# Brute-force TSP on a small instance (NP-hard in general)
-distances = {
-    (0,1): 10, (0,2): 15, (0,3): 20,
-    (1,2): 35, (1,3): 25, (2,3): 30,
-}
-dist = lambda a, b: distances.get((min(a,b), max(a,b)), 0)
-
-cities = [1, 2, 3]
-best_cost, best_tour = sp.oo, None
-for perm in permutations(cities):
-    tour = (0,) + perm + (0,)
-    cost = sum(dist(tour[i], tour[i+1]) for i in range(len(tour)-1))
-    if cost &lt; best_cost:
-        best_cost, best_tour = cost, tour
-
-print(f"Optimal tour: {best_tour}, cost: {best_cost}")</code></pre>
-<p>This exhaustive search runs in $O(n!)$ time, illustrating why no polynomial-time algorithm is known for NP-hard problems.</p>
+<p><strong>Definition.</strong> A problem $\Pi$ is <strong>NP-hard</strong> if a polynomial-time algorithm for $\Pi$ would imply a polynomial-time algorithm for every problem in NP. It is usually proved through <strong>polynomial-time reductions</strong>: $A \le_p \Pi$ means an algorithm for $\Pi$, plus polynomial extra work, solves $A$. So $\Pi$ is NP-hard if $A \le_p \Pi$ for every $A \in \text{NP}$.</p>
+<p>Because reductions compose, you need only one known NP-hard problem $H$:</p>
+$$H \le_p \Pi \implies \Pi \text{ is NP-hard}.$$
+<p>NP-hard does not mean "in NP." A problem that is both NP-hard and in NP is <strong>NP-complete</strong>. The halting problem is NP-hard but not even decidable.</p>
+<p><strong>Worked example.</strong> <em>Subset Sum</em> asks whether some of the positive integers $a_1,\dots,a_n$ add to $t$. It is known to be NP-hard. <em>Partition</em> asks whether a list can be split into two halves of equal sum. Show that Partition is NP-hard.</p>
+<p><em>Reduction.</em> Let $S=\sum a_i$, with $0 \le t \le S$. Add two numbers, $b=S+t$ and $c=2S-t$. The new total is $4S$, so each half must equal $2S$.</p>
+<p><em>Correctness.</em></p>
+<li>($\Rightarrow$) If a subset $T$ sums to $t$, then $T \cup \{c\}$ sums to $t+(2S-t)=2S$.</li>
+<li>($\Leftarrow$) In an equal split, $b$ and $c$ are on opposite sides, since $b+c=3S>2S$. The original numbers beside $c$ therefore sum to $2S-c=t$.</li>
+<p>The construction takes polynomial time, so Subset Sum $\le_p$ Partition. $\blacksquare$</p>
+<p>For $\{3,5,7\}$ with $t=8$: $S=15$, $b=23$, $c=22$. The split $\{22,3,5\}$ and $\{23,7\}$ gives $30=30$, revealing the solution $3+5=8$.</p>
+<p><strong>Problem-solving application.</strong> You must divide jobs with integer durations between two identical machines so that both finish as early as possible. A fast exact algorithm would also decide Partition: check whether the finishing time equals half the total duration. Your scheduling problem is therefore NP-hard.</p>
+<p>This guides your design choices:</p>
+<li><strong>Exploit small numbers.</strong> Dynamic programming solves it in $O(nD)$ time, where $D$ is the total duration. This is <em>pseudo-polynomial</em>: $D$ can be exponential in the number of bits needed to write it.</li>
+<li><strong>Approximate.</strong> Assigning the longest remaining job to the less-loaded machine finishes within $7/6$ of optimal.</li>
+<li><strong>Search exactly.</strong> Use branch-and-bound when instances are modest.</li>
+<p><strong>Common pitfall.</strong> Reduce <em>from</em> the known hard problem <em>to</em> yours. Showing $\Pi \le_p H$ only says that $\Pi$ is no harder than $H$.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

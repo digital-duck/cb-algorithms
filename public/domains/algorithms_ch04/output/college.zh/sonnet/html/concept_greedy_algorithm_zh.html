@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Greedy Algorithm | Algorithms Ch04</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="greedy-algorithm">Greedy Algorithm</h2>
+<p><strong>定义</strong>:贪心算法(greedy algorithm)通过一系列决策逐步构造解。每一步按某个固定准则直接选取当前最优的候选项,选定后永不撤销,也无需先求解递归子问题。它简单高效,但局部最优不一定导向全局最优,因此正确性必须证明。</p>
+<p><strong>例题:活动选择问题</strong>。给定活动区间 $[s_i, f_i)$,要选出最多的互不重叠活动。贪心准则是:每次选<strong>结束时间最早</strong>且与已选活动相容的活动。</p>
+<p>设活动为 $[1,4),[3,5),[0,6),[5,7),[8,9),[5,9)$。按结束时间排序后依次检查:</p>
+<li>选 $[1,4)$;</li>
+<li>跳过 $[3,5)$、$[0,6)$(与已选活动重叠);</li>
+<li>选 $[5,7)$;</li>
+<li>选 $[8,9)$;</li>
+<li>跳过 $[5,9)$。</li>
+<p>结果为 3 个活动。排序耗时 $O(n\log n)$,扫描耗时 $O(n)$,总计 $O(n\log n)$。</p>
+<p><strong>定理</strong>:最早结束准则给出最优解。</p>
+<p><strong>证明(交换论证)</strong>:设 $g$ 是结束最早的活动,$O$ 是任一最优解,$a$ 是 $O$ 中最早结束的活动。由于 $f_g \le f_a$,用 $g$ 替换 $a$ 后,各活动仍互不重叠,且数量不变,故存在包含 $g$ 的最优解。选定 $g$ 后,剩下的是与 $g$ 相容的活动所构成的同类问题,由归纳法即得结论。$\blacksquare$</p>
+<pre class="mermaid">flowchart TD
+    A["按结束时间排序"] --> B["取下一个活动"]
+    B --> C{"与已选活动相容?"}
+    C -->|是| D["加入解集"]
+    C -->|否| E["舍弃"]
+    D --> F{"还有活动?"}
+    E --> F
+    F -->|是| B
+    F -->|否| G["输出解集"]</pre>
+<p><em>活动选择的贪心流程:排序后单次扫描,每个决定都不回头。</em></p>
+<p><strong>解题应用:何时贪心会失败</strong>。用面额 $\{1,3,4\}$ 凑出 6,每次取最大面额得 $4+1+1$(3 枚),而最优解是 $3+3$(2 枚)。可见准则看似合理并不够。解题时建议按以下步骤:</p>
+<li>提出候选准则(最早结束、最大价值密度等);</li>
+<li>用小规模输入寻找反例;</li>
+<li>若找不到反例,用交换论证或"贪心始终领先"论证加以证明;</li>
+<li>若准则被推翻,考虑改用动态规划。</li>
+<p><strong>练习</strong>:活动选择若改用"时长最短优先",是否仍然最优?试用 $[0,5),[4,7),[6,11)$ 检验:贪心只能选 $[4,7)$ 这 1 个,而最优解可选 2 个,所以该准则不成立。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch4: Dynamic Programming (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

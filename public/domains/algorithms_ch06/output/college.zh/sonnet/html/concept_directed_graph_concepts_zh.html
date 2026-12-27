@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Directed Graph Concepts | Algorithms Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="directed-graph-concepts">Directed Graph Concepts</h2>
+<p><strong>定义</strong>　有向图 $D=(V,A)$ 由顶点集 $V$ 和弧集 $A$ 组成，弧 $(u,v)$（记作 $u\to v$）只能从 $u$ 走向 $v$。</p>
+<li><strong>有向途径</strong>：顶点序列 $v_0,v_1,\dots,v_k$，其中每一步都有 $(v_{i-1},v_i)\in A$。</li>
+<li><strong>有向路径</strong>：顶点互不重复的有向途径。</li>
+<li><strong>有向圈</strong>：$k\ge 1$、$v_0=v_k$ 且其余顶点互不重复的有向途径。</li>
+<li><strong>强连通</strong>：任意两个顶点 $u,v$ 之间，既能从 $u$ 到达 $v$，也能从 $v$ 到达 $u$。</li>
+<li><strong>有向无环图（DAG）</strong>：不含有向圈的有向图。</li>
+<p><strong>例题</strong>　设弧集为 $a\to b,\ b\to c,\ c\to a,\ c\to d,\ d\to e$。</p>
+<p>$a,b,c,d,e$ 是一条有向路径；$a,b,c,a$ 是一个有向圈，所以此图不是 DAG。由于从 $d$ 无法回到 $a$，整个图不是强连通的。其极大强连通子图（强连通分量）的顶点集为 $\{a,b,c\}$、$\{d\}$、$\{e\}$。把每个分量缩成一个点，所得的图一定是 DAG。</p>
+<p><strong>定理</strong>　有限有向图是 DAG，当且仅当它存在<strong>拓扑排序</strong>，即一种顶点排列，使每条弧都从前面指向后面。</p>
+<p><em>证明</em>：若存在拓扑排序，沿弧前进时位置严格后移，不可能回到起点，故无圈。反之，有限 DAG 必有入度为 $0$ 的顶点：否则可沿入弧无限倒退，顶点必然重复，从而形成圈。取出该顶点排在首位，剩余图仍是 DAG，归纳即得。$\qquad\blacksquare$</p>
+<p><strong>解题应用：安排选课顺序</strong>　先修关系为：微积分→概率论，微积分→机器学习，线性代数→机器学习，概率论→机器学习，编程→数据结构，数据结构→机器学习。</p>
+<p>按证明中的方法（Kahn 算法），反复选取入度为 $0$ 的课程，并删去它发出的弧：</p>
+<li>初始时，微积分、线性代数、编程的入度为 $0$。</li>
+<li>修完微积分后，概率论的入度降为 $0$。</li>
+<li>修完编程后，数据结构的入度降为 $0$。</li>
+<li>机器学习的四门先修课全部完成后，才可选修。</li>
+<p>因此一个可行顺序是：微积分、线性代数、编程、概率论、数据结构、机器学习。该算法的时间复杂度为 $O(|V|+|A|)$。如果尚有顶点未处理，却找不到入度为 $0$ 的顶点，就说明先修要求中存在循环。</p>
+<p><strong>练习</strong>　若增加弧“机器学习→微积分”，还能完成排课吗？（不能：微积分→机器学习→微积分构成有向圈。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch6: Basic Graph Algorithms (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

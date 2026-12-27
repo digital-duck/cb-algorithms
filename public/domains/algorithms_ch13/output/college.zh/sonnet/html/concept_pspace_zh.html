@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pspace | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="pspace">Pspace</h2>
+<p><strong>定义。</strong> $\mathrm{PSPACE}$ 是确定性图灵机使用多项式空间即可判定的全部判定问题的集合：</p>
+$$\mathrm{PSPACE}=\bigcup_{k\ge 1}\mathrm{DSPACE}(n^k)$$
+<p>其中 $n$ 为输入长度。它只限制内存，不限制时间。关键在于<strong>空间可以重复使用，时间不能</strong>。已知包含关系为</p>
+$$\mathrm{P}\subseteq\mathrm{NP}\subseteq\mathrm{PSPACE}\subseteq\mathrm{EXPTIME}$$
+<p>且 $\mathrm{P}\neq\mathrm{EXPTIME}$，所以这三个包含中至少有一个是严格的，但目前不知道是哪一个。</p>
+<p><strong>萨维奇定理（Savitch）。</strong> $\mathrm{PSPACE}=\mathrm{NPSPACE}$。 <em>证明思路：</em> 设非确定性机器使用 $s(n)\ge\log n$ 空间，则其格局至多有 $2^{O(s(n))}$ 个。要判断格局 $a$ 能否在 $t$ 步内到达 $b$，可枚举中点 $m$，递归检查 $a\to m$ 和 $m\to b$（各 $\lceil t/2\rceil$ 步），且两次检查共用同一块内存。递归深度为 $O(s(n))$，每层存储 $O(s(n))$，总空间为 $O(s(n)^2)$。多项式的平方仍是多项式。$\qquad\blacksquare$</p>
+<p><strong>例题。</strong> 判断量化布尔公式的真假：</p>
+$$\forall x\,\exists y\;\big[(x\lor y)\land(\lnot x\lor\lnot y)\big]$$
+<p>递归地尝试每个变量的取值：</p>
+<li>$x=0$：取 $y=1$，公式为真。</li>
+<li>$x=1$：取 $y=0$，公式为真。</li>
+<p>两个分支都成功，故原式为<strong>真</strong>。</p>
+<p>一般地，设有 $n$ 个变量，公式长度为 $L$。算法需尝试多达 $2^n$ 组赋值，但任一时刻只保存当前这一条递归路径，空间仅为 $O(n+L)$。该问题称为 TQBF，它是 $\mathrm{PSPACE}$ <strong>完全</strong>的：它属于 $\mathrm{PSPACE}$，且 $\mathrm{PSPACE}$ 中每个问题都可在多项式时间内归约到它。</p>
+<p><strong>解题应用。</strong> 问题：在 $n\times n$ 棋盘上，双方轮流落子且棋子不移除，先连成 $k$ 子者胜。证明“先手是否有必胜策略”属于 $\mathrm{PSPACE}$。</p>
+<li><strong>建立递归</strong>：当前玩家能获胜，当且仅当<strong>存在</strong>某一步，使得对手<strong>无法</strong>获胜。已分出胜负或棋盘下满时直接判定。</li>
+<li><strong>估计深度</strong>：每步占一格，深度至多 $n^2$。</li>
+<li><strong>估计每层内存</strong>：只需记录当前尝试的落子位置，需 $O(\log n)$ 位；返回时撤销该步即可。</li>
+<li><strong>合计</strong>：棋盘占 $O(n^2)$，递归栈占 $O(n^2\log n)$，均为多项式。故该问题属于 $\mathrm{PSPACE}$。$\qquad\blacksquare$</li>
+<p><strong>常用技巧：</strong> 深度为多项式的博弈树，用深度优先搜索即可在多项式空间内求解。若棋子可以移动、对局可能长达指数步，这一论证便不再适用。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

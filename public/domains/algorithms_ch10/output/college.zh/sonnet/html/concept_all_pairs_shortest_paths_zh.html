@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>All Pairs Shortest Paths | Algorithms Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="all-pairs-shortest-paths">All Pairs Shortest Paths</h2>
+<p><strong>定义。</strong> 给定带权有向图 $G=(V,E)$，顶点编号为 $1,\dots,n$，边权为 $w(i,j)$，且图中无负权环。<strong>全源最短路径</strong>问题要求对每一对顶点 $(i,j)$ 求出：</p>
+<li>距离矩阵 $D$：$D[i][j]=\delta(i,j)$，即从 $i$ 到 $j$ 的最短路径长度，不可达时为 $\infty$；</li>
+<li>前驱矩阵 $\Pi$：$\Pi[i][j]$ 是该最短路径上 $j$ 的前一个顶点，当 $i=j$ 或不可达时为空。</li>
+<p><strong>Floyd–Warshall 算法。</strong> 令 $d^{(k)}_{ij}$ 表示中间顶点只取自 $\{1,\dots,k\}$ 时的最短距离。初始值 $d^{(0)}_{ij}$ 为：$i=j$ 时取 $0$，有边时取 $w(i,j)$，否则取 $\infty$。递推式为</p>
+$$d^{(k)}_{ij}=\min\left(d^{(k-1)}_{ij},\; d^{(k-1)}_{ik}+d^{(k-1)}_{kj}\right)$$
+<p><strong>正确性（归纳法）：</strong> 无负环时，最短路径可取为简单路径。它要么不经过 $k$（对应第一项）；要么恰好经过 $k$ 一次，可拆成 $i\to k$ 和 $k\to j$ 两段，每段的中间顶点都小于 $k$（对应第二项）。若第二项更小，同时令 $\Pi[i][j]\leftarrow\Pi[k][j]$。时间复杂度为 $\Theta(n^3)$，空间复杂度为 $\Theta(n^2)$。</p>
+<p><strong>例题。</strong> 边为 $1\to2$（权 4）、$1\to3$（权 11）、$2\to3$（权 2）、$3\to1$（权 3）。</p>
+$$D^{(0)}=\begin{pmatrix}0&4&11\\\infty&0&2\\3&\infty&0\end{pmatrix}$$
+<li>$k=1$：$d_{32}=3+4=7$</li>
+<li>$k=2$：$d_{13}=4+2=6$</li>
+<li>$k=3$：$d_{21}=2+3=5$</li>
+$$D=\begin{pmatrix}0&4&6\\5&0&2\\3&7&0\end{pmatrix},\qquad \Pi=\begin{pmatrix}-&1&2\\3&-&2\\3&1&-\end{pmatrix}$$
+<p><strong>还原路径</strong> $3\to2$：$\Pi[3][2]=1$，$\Pi[3][1]=3$，倒序回溯得 $3\to1\to2$，长度为 7。</p>
+<p><strong>解题应用：仓库选址。</strong> 要在三个地点中选一个建仓库，使送货到最远地点的距离最小。取 $D$ 每一行的最大值，依次为 $6,5,7$，因此应选顶点 <strong>2</strong>。一次预处理之后，任意两点的距离都可在 $O(1)$ 时间内查到。</p>
+<p><strong>如何选算法：</strong></p>
+<li>稠密图，或含负权边：用 Floyd–Warshall。运行结束后若某个 $D[i][i]<0$，说明存在负权环。</li>
+<li>稀疏图且边权非负：从每个顶点各运行一次 Dijkstra，使用二叉堆时为 $O(VE\log V)$。</li>
+<li>稀疏图且含负权边：用 Johnson 算法，先重新赋权，再运行 Dijkstra。</li>
+<p><strong>练习：</strong> 在例题中加入边 $3\to2$（权 1），哪些 $D$ 和 $\Pi$ 的元素会改变？</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch10: All-Pairs Shortest Paths (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planarity | Algorithms Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="planarity">Planarity</h2>
+<p><strong>定义</strong> 若图 $G$ 能画在平面上，使任意两条边除公共端点外不相交，则称 $G$ 为<strong>可平面图</strong>；这样的画法称为<strong>平面嵌入</strong>。注意：画得有交叉不代表不可平面，关键在于是否<strong>存在</strong>某种无交叉画法。</p>
+<p><strong>欧拉公式</strong> 连通平面嵌入满足</p>
+$$V - E + F = 2$$
+<p>其中 $F$ 为面数（含外部无界面）。</p>
+<p><em>证明</em>：对边数归纳。若图是树，则 $E=V-1$、$F=1$，公式成立。否则删去环上的一条边，两个面合并为一个，$E$ 与 $F$ 各减 1，$V-E+F$ 不变。$\qquad\blacksquare$</p>
+<p><strong>推论</strong> 当 $V\ge 3$ 时，连通简单平面图的每个面至少由 3 条边围成，每条边至多贡献给两个面，故 $3F\le 2E$。代入欧拉公式得 $E\le 3V-6$。若图中还没有三角形，则 $4F\le 2E$，从而 $E\le 2V-4$。</p>
+<p><strong>例题</strong> $K_4$（4 个顶点两两相连）是否可平面？把三个顶点画成三角形，第四个放在内部并连向三者，即无交叉。验证：$4-6+4=2$。</p>
+<p><strong>解题应用</strong></p>
+<li><strong>$K_5$</strong>：$V=5,\ E=10 > 3\cdot5-6=9$，故不可平面。</li>
+<li><strong>$K_{3,3}$</strong>（三户人家各接水、电、气）：$V=6,\ E=9\le 12$，一般界无法判定。但二分图没有三角形，而 $9>2\cdot6-4=8$，故不可平面。因此单层电路板上无法无交叉地完成这种布线。</li>
+<p>注意：$E\le 3V-6$ 只是<strong>必要条件</strong>，满足它并不保证可平面。完整判据是 <strong>Kuratowski 定理</strong>：图可平面，当且仅当它不含 $K_5$ 或 $K_{3,3}$ 的细分（即在边上插入若干顶点所得的图）作为子图。</p>
+<pre class="mermaid">flowchart TD
+    A["给定连通简单图，V ≥ 3"] --> B{"E > 3V − 6 ？"}
+    B -- 是 --> N["不可平面"]
+    B -- 否 --> C{"无三角形且 E > 2V − 4 ？"}
+    C -- 是 --> N
+    C -- 否 --> D{"含 K5 或 K3,3 的细分？"}
+    D -- 是 --> N
+    D -- 否 --> P["可平面"]</pre>
+<p><em>平面性判定流程：先用边数不等式快速排除，再用 Kuratowski 定理作最终判断。</em></p>
+<p><strong>练习</strong> 某连通平面图有 8 个顶点，每个顶点度数为 3，它有几个面？由握手定理，$E=8\cdot3/2=12$，故 $F=2-8+12=6$。立方体正是这样的例子。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch6: Basic Graph Algorithms (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Turing Reduction | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="turing-reduction">Turing Reduction</h2>
+<p><strong>定义</strong>　问题 $A$ 可<strong>多项式时间图灵归约</strong>到问题 $B$（也称 Cook 归约），记作 $A \le_T^P B$，是指存在一个算法，它能把求解 $B$ 的子程序（称为<strong>谕示</strong>，oracle）当作黑盒使用，并在多项式时间内解出 $A$。每次调用谕示只计一步。算法可以多次调用谕示，可以根据前面的回答决定下一次问什么，也可以对回答取反。这一点不同于多一归约：后者只做一次实例转换，并且必须直接沿用 $B$ 的答案。</p>
+<p><strong>定理</strong>　若 $A \le_T^P B$ 且 $B \in P$，则 $A \in P$。</p>
+<p><strong>证明</strong>　设归约算法的运行时间不超过多项式 $p(n)$，则它至多调用谕示 $p(n)$ 次，每次查询的长度也不超过 $p(n)$。设 $B$ 可在单调多项式时间 $q(m)$ 内求解。用真实算法替换谕示后，总时间至多为 $p(n) + p(n)\cdot q(p(n))$，仍是多项式。$\blacksquare$</p>
+<p><strong>例题</strong>　已知谕示只回答公式“是否可满足”，如何找出一组满足赋值？</p>
+<p>取 $\varphi=(x_1\lor x_2)\land(\lnot x_1\lor\lnot x_2)\land(\lnot x_2\lor x_3)$。先询问 $\varphi$，回答“是”。然后逐个固定变量：</p>
+<li>令 $x_1=1$，化简后的公式仍可满足，保留该值。</li>
+<li>令 $x_2=1$，回答“否”，因此改为 $x_2=0$。</li>
+<li>令 $x_3=1$，回答“是”，保留该值。</li>
+<p>所得赋值为 $(1,0,1)$。一般地，$n$ 个变量只需 $n+1$ 次调用，所以 SAT 的搜索版本可归约到判定版本。</p>
+<pre class="mermaid">flowchart TD
+    A["输入公式"] --> B{"谕示：公式可满足吗？"}
+    B -- 否 --> C["输出：无解"]
+    B -- 是 --> D["取下一个变量，试设为真"]
+    D --> E{"谕示：仍可满足吗？"}
+    E -- 是 --> F["保留真值"]
+    E -- 否 --> G["改设为假"]
+    F --> H{"还有变量吗？"}
+    G --> H
+    H -- 有 --> D
+    H -- 无 --> I["输出满足赋值"]</pre>
+<p><em>图：利用判定谕示逐位构造 SAT 的满足赋值。</em></p>
+<p><strong>解题应用</strong>　谕示 $\text{VC}(G,k)$ 判断图 $G$ 是否有大小不超过 $k$ 的顶点覆盖。求五边形环 $C_5$ 的最小覆盖大小。</p>
+<p>答案单调：若 $k$ 可行，则更大的 $k$ 也可行，因此可在 $[0,5]$ 上二分查找。$k=2$ 得“否”，$k=4$ 得“是”，$k=3$ 得“是”，故最小值为 $3$。一般图只需 $O(\log |V|)$ 次调用。</p>
+<p><strong>解题要诀</strong>：设计图灵归约时，依次确认三点：向谕示问什么，如何利用回答，以及调用次数和查询长度是否都是多项式级的。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

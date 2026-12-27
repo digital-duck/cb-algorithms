@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dag Shortest Paths | Algorithms Ch09</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="dag-shortest-paths">Dag Shortest Paths</h2>
+<p><strong>Definition.</strong> Given a weighted directed acyclic graph (DAG) $G=(V,E)$ and a source $s$, <em>DAG shortest paths</em> computes the minimum path weight $\delta(s,v)$ to every vertex. Start with $d[s]=0$ and all other values $\infty$. Then visit the vertices in topological order (every edge points from an earlier vertex to a later one). At each vertex $u$, apply this update to every outgoing edge $(u,v)$ of weight $w(u,v)$:</p>
+$$d[v] \leftarrow \min\big(d[v],\; d[u] + w(u,v)\big)$$
+<p><strong>Theorem.</strong> When vertex $u$ is visited, $d[u]=\delta(s,u)$.</p>
+<p><em>Proof.</em> Use induction on topological position. Vertices before $s$ are unreachable, so $\infty$ is correct, and $d[s]=0$. For any later $u$, all its predecessors come earlier, so by hypothesis their values were correct when their edges into $u$ were processed. Thus $d[u]$ has taken the minimum over every possible final edge. $\blacksquare$</p>
+<p>Topological sorting costs $O(V+E)$, and each edge is processed once, so the total is $O(V+E)$. Negative weights are allowed, since a DAG has no cycles.</p>
+<pre class="mermaid">graph LR
+    s -->|2| a
+    s -->|6| b
+    a -->|3| b
+    a -->|8| c
+    b -->|-2| c
+    b -->|4| t
+    c -->|1| t</pre>
+<p><em>A weighted DAG with topological order s, a, b, c, t.</em></p>
+<p><strong>Worked example.</strong></p>
+<p>| Visit | $d[s]$ | $d[a]$ | $d[b]$ | $d[c]$ | $d[t]$ | |---|---|---|---|---|---| | start | 0 | ∞ | ∞ | ∞ | ∞ | | $s$ | 0 | 2 | 6 | ∞ | ∞ | | $a$ | 0 | 2 | 5 | 10 | ∞ | | $b$ | 0 | 2 | 5 | 3 | 9 | | $c$ | 0 | 2 | 5 | 3 | 4 |</p>
+<p>The shortest path to $t$ has weight 4. Tracing back the edge that last improved each value gives $s\to a\to b\to c\to t$.</p>
+<p><strong>Problem-solving application: project scheduling.</strong> Tasks take time, and some must finish before others start. The minimum completion time is set by the <em>longest</em> chain of dependent tasks. Model each task duration as an edge weight and run the same algorithm, replacing $\min$ with $\max$ and $\infty$ with $-\infty$.</p>
+<p>For example, let $d[\text{start}]=0$, with edges start→A (3), start→B (5), A→end (6), and B→end (2). Then $d[\text{end}]=\max(3+6,\;5+2)=9$. The longest chain is start→A→end, so delaying any task on it delays the whole project.</p>
+<p><strong>Practice.</strong> In the worked graph, change $w(b,c)$ to $5$. Recompute the table. You should find $d[t]=9$, reached directly from $b$.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch9: Shortest Paths (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

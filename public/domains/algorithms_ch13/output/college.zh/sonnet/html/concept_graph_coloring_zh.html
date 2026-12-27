@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graph Coloring | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="graph-coloring">Graph Coloring</h2>
+<p><strong>定义。</strong> 给定无向图 $G=(V,E)$，若映射 $c:V\to\{1,\dots,k\}$ 对每条边 $uv\in E$ 都满足 $c(u)\ne c(v)$，则称 $c$ 为 $G$ 的一个正常 $k$-着色。<strong>3-COLOR</strong> 问题是：判定 $G$ 是否存在正常 3-着色。</p>
+<p><strong>定理。</strong> 3-COLOR 是 NP 完全的。</p>
+<p><strong>证明。</strong> 给定一个着色，逐边检查只需 $O(|E|)$ 时间，故问题属于 NP。下面证明 $\text{3SAT}\le_p\text{3-COLOR}$。设公式 $\varphi$ 有 $n$ 个变量、$m$ 个子句，按如下方式构图：</p>
+<li><strong>调色板：</strong> 建三角形 $T,F,B$。三点颜色必然互异，用它们的名字称呼这三种颜色。</li>
+<li><strong>变量构件：</strong> 对每个变量建三角形 $x,\neg x,B$，使 $x,\neg x$ 恰好一个为 $T$、另一个为 $F$。</li>
+<li><strong>或门构件 $\mathrm{OR}(a,b)$：</strong> 新建三角形 $p,q,r$，连边 $ap,bq$，以 $r$ 为输出。若 $a=b=F$，则 $\{p,q\}=\{T,B\}$，迫使 $r=F$；若 $a,b$ 中至少一个为 $T$，则可令 $r=T$。</li>
+<li><strong>子句构件：</strong> 对子句 $(\ell_1\lor\ell_2\lor\ell_3)$ 构造 $\mathrm{OR}(\mathrm{OR}(\ell_1,\ell_2),\ell_3)$，并把最终输出连到 $F$ 和 $B$，迫使它为 $T$。</li>
+<p>若 $\varphi$ 可满足，按赋值给文字着色，每个子句构件都能补全着色。反之，在任一合法着色中，每个子句必有一个文字为 $T$，否则输出被迫为 $F$。图有 $3+2n+6m$ 个顶点、$3+3n+12m$ 条边，构造是多项式时间的。$\qquad\blacksquare$</p>
+<p><strong>例题。</strong> 子句 $(x_1\lor\neg x_2\lor x_3)$，取 $x_1=F,\ x_2=T,\ x_3=T$。</p>
+<li>第一个或门的输入为 $F,F$：令 $p=T,\ q=B$，则输出 $r=F$。</li>
+<li>第二个或门的输入为 $r=F$ 与 $x_3=T$：令 $p'=B,\ q'=F$，则输出 $r'=T$。</li>
+<p>$r'$ 与 $F,B$ 均不冲突，着色成功。若改取 $x_3=F$，则 $r'$ 被迫为 $F$，与调色板顶点 $F$ 冲突。</p>
+<p><strong>解题应用。</strong> 证明 <strong>4-COLOR</strong> 是 NP 完全的。</p>
+<p><em>思路：</em> 从 3-COLOR 归约。给 $G$ 添加一个与所有原顶点相邻的新顶点 $u$，得到 $G'$。$u$ 独占一种颜色，因此 $G'$ 可 4-着色当且仅当 $G$ 可 3-着色。再加上着色方案可在多项式时间内验证，即得结论。重复此法可推广到任意固定的 $k\ge 3$。</p>
+<p>注意：$k=2$ 时问题等价于判定二分图，用 BFS 在 $O(|V|+|E|)$ 时间内即可解决。归约方向也不能颠倒：要证明某问题困难，必须把<strong>已知的难问题</strong>归约到它。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

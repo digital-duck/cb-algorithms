@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pspace Hard | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="pspace-hard">Pspace Hard</h2>
+<h3 id="定义">定义</h3>
+<p>称语言 $B$ 是 <strong>PSPACE 难的</strong>（PSPACE-hard），如果对每个 $A\in\text{PSPACE}$ 都有 $A\le_p B$。也就是说，存在多项式时间可计算函数 $f$，使得</p>
+$$w\in A \iff f(w)\in B .$$
+<p>若同时 $B\in\text{PSPACE}$，则称 $B$ 是 <strong>PSPACE 完全的</strong>。“难”只给出下界：PSPACE 难问题不必属于 PSPACE，例如停机问题也是 PSPACE 难的。归约限定为多项式<strong>时间</strong>，是因为若允许多项式空间，归约本身就能解出 $A$，定义便失去意义。</p>
+<p><strong>定理</strong>：若 $B$ 是 PSPACE 难的，且 $B\le_p C$，则 $C$ 是 PSPACE 难的。</p>
+<p><strong>证明</strong>：任取 $A\in\text{PSPACE}$，设 $f$ 将 $A$ 归约到 $B$，$g$ 将 $B$ 归约到 $C$。由于 $|f(w)|$ 是 $|w|$ 的多项式，$g(f(w))$ 可在多项式时间内算出，且 $w\in A\iff g(f(w))\in C$。∎</p>
+<p>因此，证明新问题 $C$ 难，只需从一个已知的 PSPACE 难问题归约<strong>到</strong> $C$。最常用的起点是 TQBF（真量化布尔公式）。</p>
+<h3 id="例题">例题</h3>
+<p><strong>公式博弈</strong>要求量词按 $\exists,\forall$ 严格交替：两名玩家轮流给变量赋值，问 $\exists$ 方是否有必胜策略。请将下式归约为公式博弈：</p>
+$$\Phi=\exists x_1\,\exists x_2\,\forall y\,[(x_1\lor y)\land(x_2\lor\lnot y)]$$
+<p><strong>解</strong>：在两个相邻的 $\exists$ 之间插入公式中不出现的哑变量 $z$：</p>
+$$\Phi'=\exists x_1\,\forall z\,\exists x_2\,\forall y\,[(x_1\lor y)\land(x_2\lor\lnot y)]$$
+<p>哑变量不改变真值。此例中 $\exists$ 方取 $x_1=x_2=1$ 即必胜。一般情形下，至多使量词个数增加约一倍，故归约是多项式时间的。所以公式博弈是 PSPACE 难的。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题</strong>：设 $\text{FQBF}$ 为所有<strong>假</strong>量化布尔公式的集合。它是 PSPACE 难的吗？</p>
+<p><strong>解</strong>：构造 $f(\Phi)=\lnot\Phi$，并将否定号内移（$\exists$ 与 $\forall$ 互换）。于是 $\Phi$ 为真当且仅当 $f(\Phi)$ 为假，且 $f$ 只需线性时间。因此 $\text{TQBF}\le_p\text{FQBF}$，答案是肯定的。</p>
+<p><strong>结论的用途</strong>：由于 $\text{NP}\subseteq\text{PSPACE}$，PSPACE 难问题必然也是 NP 难的。若某个 PSPACE 难问题属于 $\text{P}$，则 $\text{P}=\text{PSPACE}$；若属于 $\text{NP}$，则 $\text{NP}=\text{PSPACE}$。学界普遍认为后者不成立，所以这类问题很可能连“多项式长度、可快速验证的证书”都没有。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Index Formulation | Algorithms Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="index-formulation">Index Formulation</h2>
+<p><strong>定义</strong>　Index formulation（下标表述）是改写递归算法的一种方法：递归调用时不再复制子数组，而是让所有调用共享同一个全局输入数组 $A$，只传递表示子问题范围的下标。原问题"处理数组 $B$"变为"处理 $A[lo..hi]$"（两端都包含）。此时子问题由 $(lo,hi)$ 唯一确定，长度为 $n=hi-lo+1$，当 $lo>hi$ 时子问题为空。</p>
+<p>这样改写只改变子问题的<strong>表示方式</strong>，不改变算法逻辑，却能消除每次复制带来的 $\Theta(n)$ 开销。</p>
+<p><strong>例题：二分查找</strong></p>
+<pre><code>def search(lo, hi, x):          # A 为全局有序数组
+    if lo &gt; hi:
+        return -1
+    mid = (lo + hi) // 2
+    if A[mid] == x:
+        return mid
+    if A[mid] &lt; x:
+        return search(mid + 1, hi, x)
+    return search(lo, mid - 1, x)</code></pre>
+<p>取 $A=[2,5,8,12,16,23,38]$，查找 $x=23$：</p>
+<li><code>search(0, 6)</code>：$mid=3$，$A[3]=12<23$，转向右半部分。</li>
+<li><code>search(4, 6)</code>：$mid=5$，$A[5]=23$，返回 $5$。</li>
+<p>返回值直接就是元素在原数组中的位置。若传递切片 <code>A[mid+1:]</code>，还须额外累加偏移量。</p>
+<p><strong>复杂度比较</strong>（最坏情况）</p>
+<li>复制子数组：$T(n)=T(n/2)+\Theta(n)$，各层代价构成几何级数，故 $T(n)=\Theta(n)$。</li>
+<li>传递下标：$T(n)=T(n/2)+\Theta(1)$，共约 $\log_2 n$ 层，故 $T(n)=\Theta(\log n)$。</li>
+<p>复制操作使二分查找退化到与线性扫描同阶。</p>
+<p><strong>解题应用：回文判断</strong></p>
+<p>问题：判断字符串是否为回文。直观写法是比较首尾字符，再递归处理 <code>s[1:-1]</code>，其代价为 $T(n)=T(n-2)+\Theta(n)=\Theta(n^2)$。</p>
+<p>改写分三步：</p>
+<li><strong>定义子问题</strong>：$P(i,j)$ 表示"$A[i..j]$ 是否为回文"。</li>
+<li><strong>确定边界</strong>：若 $i\ge j$，返回真。</li>
+<li><strong>写出递推</strong>：$P(i,j)=\big(A[i]=A[j]\big)\land P(i+1,\,j-1)$。</li>
+<p>初始调用为 $P(0,n-1)$。每层只做常数工作，总时间为 $\Theta(n)$。递归栈仍占 $\Theta(n)$ 空间，可见下标表述消除了复制开销，但并不消除递归深度。</p>
+<p><strong>自测</strong>：用下标表述写出"求数组最大值"的分治算法。提示：子问题为 $M(lo,hi)$，递推式为 $T(n)=2T(n/2)+\Theta(1)=\Theta(n)$。注意边界条件应设为 $lo=hi$。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch3: Backtracking (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

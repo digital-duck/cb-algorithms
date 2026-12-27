@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Split Multiply | Algorithms Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="split-multiply">Split Multiply</h2>
+<p><strong>定义。</strong> Split Multiply（拆分乘法）是一种用分治法计算两个 $n$ 位整数乘积的算法。取 $m=\lfloor n/2\rfloor$，将两数拆成高位和低位两部分：</p>
+$$x = a\cdot 10^m + b,\qquad y = c\cdot 10^m + d$$
+<p>展开乘积得</p>
+$$xy = ac\cdot 10^{2m} + (ad+bc)\cdot 10^m + bd$$
+<p>算法递归计算四个子乘积 $ac, ad, bc, bd$，再通过移位（乘以 $10$ 的幂）和加法合并结果。当数字只剩一位时直接相乘，这是递归的终止条件。</p>
+<p><strong>例题。</strong> 计算 $1234\times 5678$。这里 $m=2$，$a=12,\ b=34,\ c=56,\ d=78$。</p>
+<p>| 子乘积 | 结果 | |---|---| | $ac = 12\times56$ | $672$ | | $ad = 12\times78$ | $936$ | | $bc = 34\times56$ | $1904$ | | $bd = 34\times78$ | $2652$ |</p>
+<p>合并：</p>
+$$672\cdot10^4 + (936+1904)\cdot10^2 + 2652 = 7006652$$
+<p>表中每个两位数乘法，还会继续拆成四个一位数乘法，因此总共需要 $4\times4=16$ 次一位数乘法，与竖式乘法相同。</p>
+<p><strong>定理。</strong> Split Multiply 的运行时间为 $\Theta(n^2)$。</p>
+<p><strong>证明。</strong> 设 $n=2^k$。合并步骤只涉及移位和加法，耗时 $\Theta(n)$，故</p>
+$$T(n)=4\,T(n/2)+cn$$
+<p>递归树第 $i$ 层有 $4^i$ 个规模为 $n/2^i$ 的子问题，该层总代价为 $4^i\cdot c\,n/2^i = cn\cdot 2^i$。叶节点共有 $4^{\log_2 n}=n^2$ 个。因此</p>
+$$T(n)=\sum_{i=0}^{\log_2 n-1} cn\cdot 2^i + \Theta(n^2) = cn(n-1)+\Theta(n^2)=\Theta(n^2)\qquad\blacksquare$$
+<p><strong>解题应用。</strong> <em>问题：</em> 若输入长度从 $n$ 增至 $2n$，运行时间大约变为几倍？如果只需递归计算三个子乘积呢？</p>
+<p><em>分析：</em> 由 $T(n)=\Theta(n^2)$ 可知，对较大的 $n$，时间约变为 $4$ 倍。可见“分治”本身并不保证更快，关键在于子问题的个数。若能把四次递归减为三次，则递推式变为 $T(n)=3T(n/2)+\Theta(n)$，解为 $\Theta(n^{\log_2 3})\approx\Theta(n^{1.585})$，长度加倍时时间只变为约 $3$ 倍。</p>
+<p>这正是 Karatsuba 算法的思路。它利用恒等式</p>
+$$ad+bc=(a+b)(c+d)-ac-bd$$
+<p>只需计算 $ac$、$bd$ 和 $(a+b)(c+d)$ 三个乘积。用上面的例子验证：$46\times134-672-2652=2840$，恰好等于 $936+1904$。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch2: Recursion (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

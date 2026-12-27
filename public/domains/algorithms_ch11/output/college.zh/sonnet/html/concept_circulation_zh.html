@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Circulation | Algorithms Ch11</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="circulation">Circulation</h2>
+<p><strong>定义。</strong> 设有向图 $G=(V,E)$，每条边有容量 $c(e)\ge 0$。<strong>环流</strong>（circulation）是满足以下两个条件的函数 $f:E\to\mathbb{R}$：</p>
+<li><strong>容量约束</strong>：对每条边 $e$，有 $0\le f(e)\le c(e)$。</li>
+<li><strong>流量守恒</strong>：对<strong>每个</strong>顶点 $v\in V$（包括 $s$ 和 $t$），</li>
+$$\sum_{e\text{ 进入 }v} f(e)=\sum_{e\text{ 离开 }v} f(e)$$
+<p>普通的 $s$-$t$ 流允许源点净流出、汇点净流入；环流则不允许，因此它的流值 $|f|=0$。流值为零并不意味着每条边上的流量都为零：流可以沿着有向环不断循环。</p>
+<p><strong>定理（环分解）。</strong> 任何环流都可以分解为至多 $|E|$ 个有向环上的正流量之和。</p>
+<p><strong>证明。</strong> 任取一条流量为正的边。由守恒律，它的终点必有一条流量为正的出边。沿此不断前进，因为顶点有限，必然重复访问某个顶点，从而得到一个环 $C$。令 $\delta=\min_{e\in C}f(e)$，将环上每条边的流量减去 $\delta$。剩下的仍是环流，且至少有一条边的流量变为零。重复此过程，至多 $|E|$ 次即可结束。$\blacksquare$</p>
+<p><strong>例题。</strong> 下图是一个环流。例如在顶点 $s$ 处，流出量为 $3$，流入量为 $2+1=3$。它可分解为两个环：$s\to a\to t\to s$（流量 $2$）和 $s\to a\to b\to s$（流量 $1$）。</p>
+<pre class="mermaid">flowchart LR
+    s((s)) -->|3| a((a))
+    a -->|2| t((t))
+    t -->|2| s
+    a -->|1| b((b))
+    b -->|1| s</pre>
+<p><em>图：一个环流，边上的数字表示流量；每个顶点的流入量都等于流出量。</em></p>
+<p><strong>解题应用：降低运输成本。</strong> 现需从 $s$ 向 $t$ 运送 $2$ 单位货物。各边容量均为 $2$，单位费用为：$s\to a$ 为 $1$，$a\to t$ 为 $6$，$a\to b$ 为 $1$，$b\to t$ 为 $2$。当前方案走 $s\to a\to t$，总费用为 $2\times(1+6)=14$。能否改进？</p>
+<p>在<strong>残量网络</strong>中，撤销 $a\to t$ 上的流量相当于走反向边 $t\to a$，费用为 $-6$。于是环 $a\to b\to t\to a$ 的单位费用为</p>
+$$1+2-6=-3<0$$
+<p>沿此环最多可推送 $2$ 单位。叠加这个残量网络中的环流，不会改变 $s$ 到 $t$ 的流值，总费用却降为 $14+2\times(-3)=8$，对应新路线 $s\to a\to b\to t$。</p>
+<p>这就是<strong>消圈算法</strong>的核心：只要残量网络中存在负费用环，就沿它推送流量；当不存在负环时，当前的流即为该流值下的最小费用流。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

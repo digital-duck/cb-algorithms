@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -34,31 +42,31 @@ section:first-of-type{border-top:none;padding-top:0}
 <body>
 <div class="page">
   <main>
-    <h2 id="np-class">NP Class</h2>
-<p><strong>Definition.</strong> A decision problem $L$ belongs to the class <strong>NP</strong> (Nondeterministic Polynomial time) if there exists a polynomial-time <em>verifier</em> $V$ and a polynomial $p$ such that for every input $x$:</p>
-$$x \in L \iff \exists\, c \text{ with } |c| \leq p(|x|) \text{ and } V(x, c) = 1.$$
-<p>The string $c$ is called a <em>certificate</em> (or <em>witness</em>). Intuitively, NP captures every problem whose solutions can be <em>checked</em> efficiently, even if finding them may be hard. The class P consists of problems solvable in polynomial time; it is known that $\mathrm{P} \subseteq \mathrm{NP}$, though whether $\mathrm{P} = \mathrm{NP}$ remains the central open question in theoretical computer science.</p>
-<p><strong>Worked Example: 3-SAT.</strong> Consider a Boolean formula $\varphi$ in conjunctive normal form with clauses of size at most 3, for instance:</p>
-$$\varphi = (x_1 \vee \neg x_2 \vee x_3) \wedge (\neg x_1 \vee x_2 \vee x_4) \wedge (\neg x_3 \vee \neg x_4 \vee x_1).$$
-<p>The problem 3-SAT asks: does there exist a truth assignment satisfying $\varphi$? The assignment $x_1 = \top,\, x_2 = \top,\, x_3 = \bot,\, x_4 = \bot$ serves as a certificate. Verifying it requires inspecting each clause exactly once — an $O(n)$ procedure in the number of literals $n$. Hence 3-SAT $\in$ NP.</p>
-<p><strong>Key Theorem (Cook–Levin, 1971).</strong> <em>Every problem in NP can be encoded as a 3-SAT instance in polynomial time.</em> Consequently, a polynomial-time algorithm for 3-SAT would yield polynomial-time algorithms for every problem in NP — collapsing the distinction between P and NP entirely. This positions 3-SAT as a canonical benchmark problem for the class, a role made precise by the notion of NP-completeness introduced in the following section.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>from sympy.logic.boolalg import And, Or, Symbol
-from sympy.logic.inference import satisfiable
-
-x1, x2, x3, x4 = map(Symbol, ["x1", "x2", "x3", "x4"])
-
-phi = And(
-    Or(x1, ~x2, x3),
-    Or(~x1, x2, x4),
-    Or(~x3, ~x4, x1),
-)
-
-model = satisfiable(phi)
-print(model)  # prints a satisfying assignment, or False if UNSAT</code></pre>
-<p>Running this cell returns a satisfying assignment, confirming the certificate found above. SymPy's <code>satisfiable</code> implements a DPLL-based solver; its worst-case complexity is exponential, consistent with the absence of any known polynomial algorithm for 3-SAT.</p>
+    <h2 id="np-class">Np Class</h2>
+<p><strong>Definition.</strong> A <em>decision problem</em> asks a Yes/No question. It can be viewed as a language $L \subseteq \{0,1\}^<em>$, the set of all Yes-instances. $L$ is in <strong>NP</strong> if there are a polynomial $p$ and a polynomial-time algorithm $V$ (the </em>verifier*) such that</p>
+$$x \in L \iff \exists\, c \in \{0,1\}^* \text{ with } |c| \le p(|x|) \text{ and } V(x,c) = 1.$$
+<p>The string $c$ is a <strong>certificate</strong>, or proof. Every Yes-instance has at least one certificate that $V$ accepts, while no certificate can make $V$ accept a No-instance. NP stands for <em>nondeterministic polynomial time</em>, <strong>not</strong> "non-polynomial."</p>
+<p><strong>Theorem.</strong> $\mathrm{P} \subseteq \mathrm{NP}$. <em>Proof.</em> If $L \in \mathrm{P}$, let $V(x,c)$ ignore $c$ and solve $x$ directly in polynomial time. $\qquad\blacksquare$</p>
+<p>Whether $\mathrm{P} = \mathrm{NP}$ remains a major open problem.</p>
+<p><strong>Worked example: Subset Sum.</strong> Given integers $S = \{3, 34, 4, 12, 5, 2\}$ and target $t = 9$, does some subset sum to $t$?</p>
+<li><strong>Certificate:</strong> the subset $\{4, 5\}$.</li>
+<li><strong>Verification:</strong> check that each element belongs to $S$ and is used only once, then compute $4 + 5 = 9$. Accept.</li>
+<p>For $n$ numbers of at most $b$ bits each, this check takes $O(n^2 + nb)$ time, even with a simple membership scan. This is polynomial in the input size, so Subset Sum is in NP. In contrast, brute-force search may examine all $2^n$ subsets ($2^6 = 64$ here). Verifying a solution and <em>finding</em> one are different tasks.</p>
+<p><strong>Problem-solving application.</strong> To prove a problem is in NP:</p>
+<li>State the certificate.</li>
+<li>Show its length is polynomial in the input size.</li>
+<li>Give a verification algorithm.</li>
+<li>Bound its running time.</li>
+<p>Apply this to <strong>Composite</strong>: "Is the integer $N > 1$ composite?"</p>
+<li>The certificate is a divisor $d$.</li>
+<li>Since $d < N$, it needs at most about $\log_2 N$ bits.</li>
+<li>Check that $1 < d < N$ and $N \bmod d = 0$.</li>
+<li>Long division takes $O((\log N)^2)$ time.</li>
+<p>So Composite is in NP. For $N = 91$, the certificate $d = 7$ works because $91 = 7 \times 13$.</p>
+<p>Note that input size is $\log_2 N$, not $N$. Trying every divisor up to $\sqrt{N}$ takes about $2^{(\log_2 N)/2}$ divisions, which is exponential in the input size.</p>
+<p><strong>Caution.</strong> NP only requires short proofs for <em>Yes</em> answers. For "Does <em>no</em> subset sum to $t$?", listing one failing subset proves nothing. Such complements belong to the class <strong>co-NP</strong>, and whether $\mathrm{NP} = \text{co-NP}$ is also unknown.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

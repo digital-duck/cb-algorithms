@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3Sat | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="3sat">3Sat</h2>
+<p><strong>定义</strong></p>
+<p><strong>文字</strong>（literal）是一个布尔变量 $x$ 或其否定 $\neg x$。若干文字的析取（$\lor$）称为<strong>子句</strong>。若干子句的合取（$\land$）称为<strong>合取范式</strong>（CNF）。如果每个子句<strong>恰好</strong>含三个文字，该公式就是 <strong>3CNF</strong> 公式。</p>
+$$\text{3SAT}=\{\varphi \mid \varphi \text{ 是可满足的 3CNF 公式}\}$$
+<p>也就是问：是否存在一种真值赋值，使每个子句都至少有一个文字为真？</p>
+<p><strong>定理</strong>：3SAT 是 NP 完全的。它属于 NP，因为给定一组赋值，可在线性时间内验证；它是 NP 难的，因为 SAT 可在多项式时间内归约到它。</p>
+<p><strong>例题</strong></p>
+<p>判断下式是否可满足：</p>
+$$\varphi=(x_1\lor x_2\lor\neg x_3)\land(\neg x_1\lor x_3\lor x_4)\land(\neg x_2\lor\neg x_3\lor\neg x_4)$$
+<li>令 $x_1=1$，第一个子句成立。</li>
+<li>第二个子句中 $\neg x_1=0$，故令 $x_3=1$。</li>
+<li>第三个子句中 $\neg x_3=0$，故令 $x_2=0$。</li>
+<li>$x_4$ 可任取。</li>
+<p>因此 $(x_1,x_2,x_3,x_4)=(1,0,1,0)$ 是一个满足赋值。一般情况下，穷举需检查 $2^n$ 种赋值；目前尚未发现多项式时间算法。</p>
+<p><strong>解题应用：把长子句化为三文字子句</strong></p>
+<p>将 $C=(a\lor b\lor c\lor d\lor e)$ 转换为 3CNF。引入新变量 $y_1,y_2$：</p>
+$$C'=(a\lor b\lor y_1)\land(\neg y_1\lor c\lor y_2)\land(\neg y_2\lor d\lor e)$$
+<p><strong>证明 $C$ 与 $C'$ 可满足性等价：</strong></p>
+<li>（$\Rightarrow$）若 $a$ 或 $b$ 为真，取 $y_1=y_2=0$；若 $c$ 为真，取 $y_1=1,\ y_2=0$；若 $d$ 或 $e$ 为真，取 $y_1=y_2=1$。</li>
+<li>（$\Leftarrow$）假设 $a$ 到 $e$ 全为假，则第一个子句迫使 $y_1=1$，第二个迫使 $y_2=1$，第三个随即为假。矛盾。</li>
+<p>一般地，含 $k>3$ 个文字的子句可拆成 $k-2$ 个子句，需 $k-3$ 个新变量。</p>
+<p>短子句则用新变量补齐。例如：</p>
+$$(a\lor b)\;\to\;(a\lor b\lor p)\land(a\lor b\lor\neg p)$$
+<p>单文字子句重复此方法，可得四个子句。整个转换的规模是线性增长的。</p>
+<p>注意，转换后的公式与原公式<strong>可满足性等价</strong>，但未必逻辑等价，因为其中增加了新变量。</p>
+<p><strong>思考</strong>：若每个子句含三个不同变量，且子句数 $m<8$，公式是否一定可满足？是的。随机赋值下，每个子句为假的概率是 $1/8$，所以假子句数的期望为 $m/8<1$。因此必有某个赋值使假子句数为 $0$。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

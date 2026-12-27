@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Augmenting Path | Algorithms Ch11</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="augmenting-path">Augmenting Path</h2>
+<p><strong>定义</strong>　设流网络 $G=(V,E)$ 的容量为 $c$，当前流为 $f$。对原边 $(u,v)$，<strong>残量图</strong> $G_f$ 包含两类边：</p>
+<li>正向边 $u\to v$，残量 $c_f(u,v)=c(u,v)-f(u,v)$，表示还能增加多少流；</li>
+<li>反向边 $v\to u$，残量 $c_f(v,u)=f(u,v)$，表示能撤回多少流。</li>
+<p><strong>增广路径</strong>是 $G_f$ 中一条从源点 $s$ 到汇点 $t$、每条边残量均为正的有向简单路径 $P$。其<strong>瓶颈值</strong> $\delta=\min_{(u,v)\in P}c_f(u,v)$。沿 $P$ 增广时，正向边的流量加 $\delta$，反向边对应原边的流量减 $\delta$，总流值恰好增加 $\delta$。</p>
+<p><strong>例题</strong>　容量为：$s\to a:3$，$s\to b:2$，$a\to b:3$，$a\to t:2$，$b\to t:3$。初始流为零。</p>
+<li>选路径 $s\to a\to b\to t$，$\delta=\min(3,3,3)=3$，流值为 $3$。</li>
+<li>此时 $s\to a$ 与 $b\to t$ 已饱和，但仍有路径 $s\to b\to a\to t$。其中 $b\to a$ 是反向边，残量为 $3$。故 $\delta=\min(2,3,2)=2$，流值为 $5$。</li>
+<p>第 2 步把原先 $a\to b$ 上的 $2$ 个单位改送往 $t$，空出的下游容量由来自 $s\to b$ 的流补上。可见反向边让算法能够<strong>纠正早先的选择</strong>。</p>
+<p><strong>定理（增广路径定理）</strong>　$f$ 是最大流，当且仅当 $G_f$ 中不存在增广路径。</p>
+<p><em>证明</em>：必要性：若存在增广路径，流值还能增加 $\delta>0$，故 $f$ 不是最大流。充分性：若不存在，令 $S$ 为 $G_f$ 中从 $s$ 可达的顶点集，$T=V\setminus S$，则 $t\in T$。从 $S$ 到 $T$ 的原边必已饱和，从 $T$ 到 $S$ 的原边流量必为零，所以 $|f|=c(S,T)$。任何流都不超过任一割的容量，故 $f$ 最大。$\blacksquare$</p>
+<p><strong>解题应用</strong>　求最大流时重复以下步骤：建残量图，搜索 $s$ 到 $t$ 的路径，计算 $\delta$，更新流量；找不到路径时停止。上例最终从 $s$ 出发无正残量边，故 $S=\{s\}$，最小割容量为 $3+2=5$，与流值相等，答案得到验证。</p>
+<p>效率取决于选路方式。容量为整数时，任意选路（Ford–Fulkerson 方法）的时间为 $O(E\,|f^<em>|)$，其中 $|f^</em>|$ 是最大流值。若用广度优先搜索选边数最少的路径（Edmonds–Karp 算法），增广次数为 $O(VE)$，总时间为 $O(VE^2)$，与容量大小无关。</p>
+<p><strong>自测</strong>：若第 1 步改选 $s\to a\to t$，请继续增广，并检验最终流值是否仍为 $5$。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

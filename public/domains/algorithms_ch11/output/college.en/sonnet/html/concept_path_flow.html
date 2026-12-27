@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Path Flow | Algorithms Ch11</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="path-flow">Path Flow</h2>
+<p><strong>Definition.</strong> Let $G=(V,E)$ be a directed graph with source $s$, sink $t \neq s$, and a simple directed path $P$ from $s$ to $t$. The <strong>path flow</strong> of $P$ is the function $f_P : E \to \{0,1\}$ given by</p>
+$$f_P(e) = \begin{cases} 1 & \text{if } e \in P,\\ 0 & \text{otherwise.}\end{cases}$$
+<p><strong>Claim.</strong> $f_P$ is an $(s,t)$-flow of value 1.</p>
+<p><strong>Proof.</strong> Define the net outflow of a vertex $v$ as $\partial f(v) = \sum_{e \text{ out of } v} f(e) - \sum_{e \text{ into } v} f(e)$. An internal vertex of $P$ has one incoming and one outgoing path edge, so $\partial f_P(v) = 1-1 = 0$. A vertex off $P$ touches no path edges, so again $\partial f_P(v)=0$. Finally, $s$ has only an outgoing path edge and $t$ only an incoming one, giving $\partial f_P(s)=1$ and $\partial f_P(t)=-1$. $\qquad\blacksquare$</p>
+<p><strong>Worked example.</strong> Take edges $sa, sb, ab, at, bt$ and $P = s\to a\to b\to t$. Then $f_P$ equals 1 on $sa, ab, bt$ and 0 on $sb, at$. At vertex $a$, one unit enters and one unit leaves.</p>
+<pre class="mermaid">flowchart LR
+    s((s)) ==>|1| a((a))
+    s -->|0| b((b))
+    a ==>|1| b
+    a -->|0| t((t))
+    b ==>|1| t</pre>
+<p><em>The path flow of $s\to a\to b\to t$: thick edges carry one unit, all others carry zero.</em></p>
+<p><strong>Problem-solving application.</strong> Path flows are building blocks: a nonnegative combination $f=\sum_i \lambda_i f_{P_i}$ is a flow of value $\sum_i \lambda_i$.</p>
+<p>Suppose the capacities are $u_{sa}=4$, $u_{sb}=2$, $u_{ab}=3$, $u_{at}=2$, $u_{bt}=5$. Find a maximum flow.</p>
+<li>Send 3 units along $s\to a\to b\to t$. The bottleneck is $ab$.</li>
+<li>Send 2 units along $s\to b\to t$. This saturates $sb$ and $bt$.</li>
+<li>Send 1 unit along $s\to a\to t$. This saturates $sa$.</li>
+<p>The result is $f = 3f_{P_1} + 2f_{P_2} + f_{P_3}$, with value $6$. It is maximum because the edges leaving $s$ have total capacity $4+2=6$, which no flow can exceed.</p>
+<p><strong>Try it.</strong> If each edge $e$ has cost $c_e$, show that $\sum_{e} c_e f_P(e)$ equals the length of $P$. This identity lets you view a shortest-path problem as sending one unit of flow from $s$ to $t$ as cheaply as possible.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,32 +43,23 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="conjunctive-normal-form">Conjunctive Normal Form</h2>
-<p><strong>Definition.</strong> A propositional formula is in <em>conjunctive normal form</em> (CNF) if it is written as a conjunction of one or more <em>clauses</em>, where each clause is a disjunction of one or more <em>literals</em>. A literal is either a propositional variable $p$ or its negation $\neg p$. Formally, a CNF formula has the shape</p>
-$$\bigwedge_{i=1}^{m} \bigvee_{j=1}^{n_i} \ell_{i,j}$$
-<p>where each $\ell_{i,j}$ is a literal. Every propositional formula is logically equivalent to some CNF formula; this normal form is the standard input language for SAT solvers.</p>
-<p><strong>Worked Example.</strong> Convert $\varphi = (p \Rightarrow q) \land (\neg q \lor r)$ to CNF.</p>
-<p><em>Step 1 — Eliminate implications.</em> Replace $p \Rightarrow q$ with $\neg p \lor q$:</p>
-$$\varphi \equiv (\neg p \lor q) \land (\neg q \lor r).$$
-<p><em>Step 2 — Push negations inward (De Morgan).</em> No double negations or complex negations remain, so the formula is already in CNF. The two clauses are $C_1 = \{\neg p, q\}$ and $C_2 = \{\neg q, r\}$.</p>
-<p>A more instructive conversion arises with $\psi = \neg(p \land \neg q)$. Applying De Morgan: $\neg p \lor q$, a single-clause CNF.</p>
-<p><strong>Key Theorem (Tseitin, 1968).</strong> Every propositional formula $\varphi$ with $n$ subformulas can be converted to an equisatisfiable CNF formula of size $O(n)$ by introducing at most $n$ fresh auxiliary variables — one per connective. The resulting CNF is not logically equivalent to $\varphi$ (it lives in an extended variable space), but it is satisfiable if and only if $\varphi$ is satisfiable. This linear-size guarantee makes Tseitin encoding the standard pre-processing step for industrial SAT solvers, avoiding the exponential blowup that naive distribution of $\lor$ over $\land$ can cause.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>from sympy import symbols, Implies, to_cnf
-
-p, q, r = symbols('p q r')
-
-phi = Implies(p, q) &amp; (~q | r)
-print("CNF:", to_cnf(phi))          # already CNF
-
-psi = ~(p &amp; ~q)
-print("CNF:", to_cnf(psi))          # De Morgan → ¬p ∨ q
-
-# Tseitin-style: introduce auxiliary variable
-a = symbols('a')
-tseitin_clause = (a | ~p) &amp; (~a | p) &amp; (a | ~q)
-print("Tseitin clauses:", to_cnf(tseitin_clause))</code></pre>
+<p><strong>Definition.</strong> A <em>literal</em> is a variable $x$ or its negation $\lnot x$. A <em>clause</em> is a disjunction (OR) of literals. A formula is in <strong>conjunctive normal form (CNF)</strong> if it is a conjunction (AND) of clauses:</p>
+$$F=\bigwedge_{i=1}^{m} C_i, \qquad C_i=\bigvee_{j=1}^{k_i} \ell_{ij}$$
+<p>To satisfy $F$, an assignment must make at least one literal true in <em>every</em> clause.</p>
+<p><strong>Theorem.</strong> Every Boolean formula has a logically equivalent CNF.</p>
+<p><em>Proof.</em> Build the truth table of $F$. For each row where $F$ is false, write the clause that is false on exactly that row: include $x$ if the row sets $x=0$, and $\lnot x$ if it sets $x=1$. The AND of these clauses is false precisely where $F$ is false. If there are no false rows, the empty conjunction (true) works. $\blacksquare$</p>
+<p><strong>Worked example.</strong> Convert $F = (p \to q) \to r$ using equivalences.</p>
+<li>Eliminate implications with $a\to b \equiv \lnot a\lor b$: $\lnot(\lnot p\lor q)\lor r$</li>
+<li>Push negations inward (De Morgan): $(p\land\lnot q)\lor r$</li>
+<li>Distribute OR over AND: $(p\lor r)\land(\lnot q\lor r)$</li>
+<p>The result has two clauses. Check: if $r$ is true, both clauses hold. If $r$ is false, we need $p$ true and $q$ false, which is exactly when $p\to q$ is false.</p>
+<p><strong>Problem-solving application.</strong> Three servers $A, B, C$ are subject to these rules: at least one of $A$ or $B$ runs; if $A$ runs, $C$ runs; $B$ and $C$ cannot both run. In CNF:</p>
+$$(A\lor B)\land(\lnot A\lor C)\land(\lnot B\lor\lnot C)$$
+<p>Solve by branching. If $A=1$, clause 2 forces $C=1$, and then clause 3 forces $B=0$. If $A=0$, clause 1 forces $B=1$, and clause 3 forces $C=0$. So there are exactly two valid configurations: $\{A,C\}$ or $\{B\}$.</p>
+<p>This forcing step is called <strong>unit propagation</strong>, a core technique in SAT solvers. Deciding whether a CNF formula is satisfiable is NP-complete, even with three literals per clause (3-SAT).</p>
+<p><strong>Caution.</strong> Distribution can cause exponential blow-up: $\bigvee_{i=1}^{n}(x_i\land y_i)$ expands to $2^n$ clauses. The <em>Tseitin transformation</em> avoids this by introducing new variables for subformulas. It produces a CNF of linear size that is <em>equisatisfiable</em> with the original, though not logically equivalent to it.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tie Breaking Rule | Algorithms Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="tie-breaking-rule">Tie Breaking Rule</h2>
+<p><strong>Definition.</strong> A <em>tie-breaking rule</em> is a fixed, consistent way to order edges of equal weight. It lets algorithms such as Kruskal's, Prim's, or Borůvka's assume that all weights are distinct without loss of generality. Give the vertices distinct labels $1, \dots, n$. The procedure <strong>ShorterEdge</strong> compares edges by the key</p>
+$$\kappa(\{u,v\}) = \big(w(u,v),\ \min(u,v),\ \max(u,v)\big),$$
+<p>ordered lexicographically: compare weights first, then the smaller endpoint, then the larger endpoint.</p>
+<p><strong>Why it is valid.</strong> Different edges of a simple graph have different endpoint pairs, so $\kappa$ is a strict total order. Now imagine perturbing each weight to $w'(e) = w(e) + \varepsilon \cdot r(e)$, where $r(e) \in \{1,\dots,m\}$ is the rank of $e$'s endpoint pair. If $\varepsilon \cdot m$ is smaller than the smallest nonzero difference between the total weights of two spanning trees, the perturbation never reverses a strict comparison. Therefore the unique minimum spanning tree (MST) under $w'$ is also an MST under $w$. We never compute $\varepsilon$; comparing keys has the same effect in $O(1)$ time.</p>
+<p><strong>Worked example.</strong> Take a triangle on vertices $1,2,3$ with every weight equal to $5$. The keys are</p>
+$$(5,1,2) < (5,1,3) < (5,2,3).$$
+<p>Kruskal's algorithm adds $\{1,2\}$, then $\{1,3\}$, and rejects $\{2,3\}$ because it closes a cycle. The total weight is $10$.</p>
+<p><strong>Problem-solving application.</strong> In Borůvka's algorithm, every component simultaneously picks its cheapest outgoing edge. In the triangle, suppose ties are broken arbitrarily: vertex 1 picks $\{1,2\}$, vertex 2 picks $\{2,3\}$, and vertex 3 picks $\{3,1\}$. All three edges are added, creating a <strong>cycle</strong>.</p>
+<p>With ShorterEdge, vertex 1 picks $\{1,2\}$, vertex 2 picks $\{1,2\}$, and vertex 3 picks $\{1,3\}$. The result is a valid tree.</p>
+<pre><code>def shorter_edge(a, b):          # each edge is (weight, u, v)
+    key = lambda e: (e[0], min(e[1:]), max(e[1:]))
+    return a if key(a) &lt;= key(b) else b</code></pre>
+<p>The general argument: if the chosen edges contained a cycle, take its largest edge $e$ under $\kappa$. The component that chose $e$ also touches another cycle edge, which is smaller and also outgoing. That contradicts the choice of $e$.</p>
+<p><strong>Try it.</strong> A 4-cycle $1\text{–}2\text{–}3\text{–}4\text{–}1$ has all weights equal. Which edge is excluded from the MST? (The largest key belongs to $\{3,4\}$.)</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch8: Minimum Spanning Trees (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

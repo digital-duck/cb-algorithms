@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edge Contraction | Algorithms Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="edge-contraction">Edge Contraction</h2>
+<p><strong>定义</strong> 设 $G=(V,E,w)$ 为带权无向图，$e=(u,v)\in E$。<strong>边收缩</strong>记作 $G/e$：把 $u$ 和 $v$ 合并成一个新节点 $x$；原来与 $u$ 或 $v$ 相连的边改为连到 $x$；删去产生的自环（$e$ 本身）；若 $x$ 与某节点 $z$ 之间出现平行边，只保留权重最小的一条：</p>
+$$w'(x,z)=\min\{w(u,z),\,w(v,z)\}$$
+<p>每收缩一条非自环边，节点数恰好减 1。</p>
+<p><strong>为什么能用于最小生成树（MST）</strong> </p>
+<p><strong>定理</strong>：设 $G$ 连通，$e$ 是跨越某个割的最小权边，则存在含 $e$ 的 MST，且</p>
+$$\mathrm{MST}(G)=\{e\}\cup \mathrm{MST}(G/e).$$
+<p><strong>证明要点</strong>：由割性质，某棵 MST $T$ 含 $e$。$T/e$ 是 $G/e$ 的生成树。反之，$G/e$ 的任一生成树加上 $e$ 都是 $G$ 的生成树。两者总权相差常数 $w(e)$，故最优解一一对应。平行边中较重者与较轻者构成环，可安全删除。$\square$</p>
+<p><strong>例题</strong> 节点 $A,B,C,D$，边权为 $AB=1,\ AC=4,\ BC=2,\ BD=6,\ CD=3$。</p>
+<li>收缩 $AB$（权 1），得节点 $X$。$w'(X,C)=\min(4,2)=2$，$w'(X,D)=6$。</li>
+<li>收缩 $XC$（权 2），得节点 $Y$。$w'(Y,D)=\min(6,3)=3$。</li>
+<li>收缩 $YD$（权 3），只剩一个节点。</li>
+<p>MST 为 $\{AB,BC,CD\}$，总权 $1+2+3=6$。注意每条新边都要记住它对应的<strong>原始边</strong>（如 $XC$ 实为 $BC$）。</p>
+<pre class="mermaid">graph LR
+    subgraph 收缩前
+    A((甲)) ---|1| B((乙))
+    A ---|4| C((丙))
+    B ---|2| C
+    B ---|6| D((丁))
+    C ---|3| D
+    end
+    subgraph 收缩甲乙后
+    X((甲乙)) ---|2| C2((丙))
+    X ---|6| D2((丁))
+    C2 ---|3| D2
+    end</pre>
+<p><em>图：甲、乙、丙、丁依次对应 A、B、C、D；收缩边 AB 后，平行边只保留较轻者。</em></p>
+<p><strong>解题应用：统一三大算法</strong></p>
+<li><strong>Kruskal</strong>：按权从小到大取边，非自环就收缩。并查集隐式记录了合并结果。</li>
+<li><strong>Prim</strong>：反复收缩起点所在超节点的最轻关联边。</li>
+<li><strong>Borůvka</strong>：每轮让每个节点选最轻关联边（权值互异或用固定规则打破平局），同时全部收缩。每个新节点至少含两个旧节点，故轮数 $\le\lceil\log_2 V\rceil$，每轮 $O(E)$，总计 $O(E\log V)$。</li>
+<p><strong>练习思路</strong>：若题目要求"某些边必须入选"，先收缩这些边（前提是它们不成环），再对剩余图求 MST 即可。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch8: Minimum Spanning Trees (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

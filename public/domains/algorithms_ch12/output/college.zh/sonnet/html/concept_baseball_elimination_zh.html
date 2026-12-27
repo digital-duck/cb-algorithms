@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Baseball Elimination | Algorithms Ch12</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="baseball-elimination">Baseball Elimination</h2>
+<p><strong>定义。</strong> 在棒球消除问题（baseball elimination）中，给定各队当前胜场 $w_i$ 与两队间剩余场次 $g_{ij}$，判断球队 $x$ 是否仍<strong>可能</strong>以第一名（含并列）结束赛季。比赛没有平局。记 $r_x$ 为 $x$ 的剩余场次，最有利的情形是 $x$ 全胜，总胜场为 $W = w_x + r_x$。若某队已有 $w_i > W$，则 $x$ 直接出局。否则，问题变为：能否分配其余比赛的胜负，使每队胜场都不超过 $W$？</p>
+<p><strong>网络构造。</strong></p>
+<li>源点 $s$ 到每个比赛节点 $\{i,j\}$（$i,j \ne x$），容量为 $g_{ij}$。</li>
+<li>比赛节点到球队 $i$ 和 $j$，容量为 $\infty$。</li>
+<li>球队 $i$ 到汇点 $t$，容量为 $W - w_i$。</li>
+<p><strong>定理。</strong> $x$ 未被淘汰，当且仅当最大流等于 $\sum g_{ij}$，即源点的所有出边饱和。</p>
+<p><strong>证明。</strong> 容量均为整数，故存在整数最大流。若出边全部饱和，流经 $\{i,j\}\to i$ 的量就是 $i$ 在这组对决中的胜场数，汇点边保证其总胜场不超过 $W$。反之，任何可行的赛果都给出一个饱和流。$\qquad\blacksquare$</p>
+<p><strong>例题。</strong> 费城队还能拿第一吗？</p>
+<p>| 球队 | 胜场 | 剩余 | 剩余对阵 | |---|---|---|---| | 亚特兰大 | 83 | 8 | 纽约 6，费城 1，蒙特利尔 1 | | 费城 | 80 | 3 | 亚特兰大 1，蒙特利尔 2 | | 纽约 | 78 | 6 | 亚特兰大 6 | | 蒙特利尔 | 77 | 3 | 亚特兰大 1，费城 2 |</p>
+<p>费城最多 $W=83$ 胜。其他球队到汇点的容量为：亚特兰大 $0$，纽约 $5$，蒙特利尔 $6$。需要分配的比赛共 $6+1=7$ 场。亚特兰大不能再赢，所以纽约须赢下对它的全部 $6$ 场，但纽约容量只有 $5$。最大流为 $5+1=6<7$，因此费城<strong>已被淘汰</strong>，尽管它的最高胜场并不低于任何球队的当前胜场。</p>
+<p><strong>解题应用：给出淘汰证书。</strong> 求出最小割后，取位于源点一侧的球队集合 $R$。若 $x$ 被网络判定淘汰，则</p>
+$$\frac{\sum_{i\in R} w_i + \sum_{\{i,j\}\subseteq R} g_{ij}}{|R|} > W$$
+<p>本例中 $R=\{\text{亚特兰大},\text{纽约}\}$，平均胜场至少为 $(83+78+6)/2=83.5>83$，所以两队中必有一队达到 $84$ 胜。这个不等式无需了解网络流也能验证。</p>
+<p><strong>复杂度。</strong> 设有 $n$ 支球队，网络含 $O(n^2)$ 个节点和 $O(n^2)$ 条边。用 Dinic 或 Edmonds–Karp 算法可在多项式时间内求解，而枚举全部赛果需要 $2^{m}$ 种情况（$m$ 为剩余场次）。</p>
+<p><strong>练习。</strong> 若亚特兰大与纽约的剩余对决改为 $5$ 场（其余不变），费城能否并列第一？请写出各场胜负分配。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch12: Applications of Flows and Cuts (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

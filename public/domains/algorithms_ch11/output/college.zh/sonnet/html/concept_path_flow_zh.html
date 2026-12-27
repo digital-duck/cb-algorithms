@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Path Flow | Algorithms Ch11</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="path-flow">Path Flow</h2>
+<p><strong>定义.</strong> 设 $G=(V,A)$ 为有向图，$s,t\in V$，$s\neq t$。给定一条有向 $(s,t)$-路径 $P$（顶点不重复），其<strong>路径流</strong> $f^P\in\mathbb{R}^{A}$ 定义为</p>
+$$
+f^P(a)=\begin{cases}1, & a\in A(P)\\ 0, & a\notin A(P)\end{cases}
+$$
+<p>记顶点 $v$ 的净流出量为 $\mathrm{ex}(v)=\sum_{a\in\delta^+(v)}f(a)-\sum_{a\in\delta^-(v)}f(a)$。$f^P$ 是值为 1 的单位 $(s,t)$-流：$\mathrm{ex}(s)=1$，$\mathrm{ex}(t)=-1$，其余顶点 $\mathrm{ex}(v)=0$。</p>
+<p><strong>证明要点：</strong> $P$ 上每个内部顶点恰有一条入弧和一条出弧，两者抵消；$s$ 只有出弧，$t$ 只有入弧；不在 $P$ 上的顶点没有流量。</p>
+<p><strong>例题.</strong> 弧集为 $sa, sb, ab, at, bt$，取 $P=s\to a\to b\to t$。则 $f^P(sa)=f^P(ab)=f^P(bt)=1$，$f^P(sb)=f^P(at)=0$。检验顶点 $a$：流出 $1$，流入 $1$，守恒成立。</p>
+<pre class="mermaid">graph LR
+    s((s)) ==>|1| a((a))
+    a ==>|1| b((b))
+    b ==>|1| t((t))
+    s -->|0| b
+    a -->|0| t</pre>
+<p><em>粗箭头表示路径 P，其上流量为 1，其余弧流量为 0。</em></p>
+<p><strong>解题应用：用路径流拼出大流.</strong> 若各弧容量为 $c(a)$，沿 $P$ 最多可推送 $\theta=\min_{a\in A(P)}c(a)$ 单位，即流 $\theta f^P$。流守恒是线性条件，所以路径流的非负组合 $\sum_i\theta_i f^{P_i}$ 仍是 $(s,t)$-流，流值为 $\sum_i\theta_i$；但还须检查每条弧满足 $\sum_i\theta_i f^{P_i}(a)\le c(a)$。</p>
+<p>设上图容量为 $c(sa)=3,\ c(sb)=2,\ c(ab)=1,\ c(at)=2,\ c(bt)=3$。依次选取：</p>
+<p>| 路径 | 推送量 $\theta$ | |---|---| | $s\to a\to t$ | 2 | | $s\to b\to t$ | 2 | | $s\to a\to b\to t$ | 1 |</p>
+<p>总流值为 $5$。割 $\{s\}$ 的容量为 $3+2=5$，故该流是最大流。</p>
+<p><strong>反向结论（流分解定理）：</strong> 任何非负 $(s,t)$-流（流值 $\ge 0$）都可写成至多 $|A|$ 个路径流与有向圈流的非负组合。证明思路：沿正流量弧追踪出一条路径或一个圈，减去其上的最小流量；每次至少有一条弧的流量归零，因此至多进行 $|A|$ 次。</p>
+<p><strong>注意：</strong> 贪心地选路径未必得到最大流。若先沿 $s\to a\to b\to t$ 推送后无法继续增广，可能需要在残量网络中使用反向弧撤销部分流量，这正是 Ford–Fulkerson 算法的核心。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

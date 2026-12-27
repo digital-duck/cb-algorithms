@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edge Contraction | Algorithms Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="edge-contraction">Edge Contraction</h2>
+<p><strong>Definition.</strong> Let $G=(V,E)$ be a connected, undirected graph with edge weights $w$. <strong>Contracting</strong> an edge $e=uv$ produces a graph $G/e$ as follows:</p>
+<li>Merge $u$ and $v$ into one supernode $x$.</li>
+<li>Redirect every edge that touched $u$ or $v$ to $x$.</li>
+<li>Delete self-loops.</li>
+<li>Among parallel edges, keep only the lightest, remembering which original edge it came from.</li>
+<p>Each contraction removes exactly one vertex.</p>
+<p><strong>Why it works.</strong> An edge is <strong>light</strong> if it is a minimum-weight edge crossing some cut $(S, V\setminus S)$.</p>
+<p><strong>Theorem.</strong> If $e$ is light, then</p>
+$$w(\text{MST}(G)) = w(e) + w(\text{MST}(G/e)).$$
+<p><em>Proof.</em> ($\le$) Take an MST of $G/e$, restore its original edges, and add $e$. The result is a spanning tree of $G$. ($\ge$) By the cut property, some MST $T$ of $G$ contains $e$. Contracting $e$ in $T$ gives a spanning tree of $G/e$. Replacing any edge by its lightest parallel copy cannot increase the weight, so $w(\text{MST}(G/e)) \le w(T)-w(e)$. $\qquad\blacksquare$</p>
+<p>Thus one safe choice reduces the problem to a smaller MST problem.</p>
+<p><strong>Worked example.</strong> Let the edges be $AB{=}1$, $AC{=}4$, $BC{=}2$, $BD{=}6$, $CD{=}3$.</p>
+<p>| Step | Contract | Remaining edges | |---|---|---| | 1 | $AB$ (weight 1) | $[AB]C{=}2$, $[AB]D{=}6$, $CD{=}3$ | | 2 | $BC$ (weight 2) | $[ABC]D{=}3$ | | 3 | $CD$ (weight 3) | none |</p>
+<p>In step 1, $AC{=}4$ and $BC{=}2$ become parallel, so only $BC$ survives. The MST is $\{AB, BC, CD\}$, with weight $6$.</p>
+<p><strong>Problem-solving application.</strong> The three classical algorithms differ mainly in <em>which</em> light edges they contract:</p>
+<li><strong>Prim:</strong> repeatedly contract the lightest edge at one growing supernode.</li>
+<li><strong>Kruskal:</strong> repeatedly contract the globally lightest remaining edge.</li>
+<li><strong>Borůvka:</strong> every supernode selects its lightest incident edge, and all selected edges are contracted together (break ties consistently).</li>
+<p><strong>Try this:</strong> how many Borůvka rounds can a connected graph with $n$ vertices require? In each round, every supernode merges with at least one other, so the vertex count at least halves:</p>
+$$n_{k+1} \le \lfloor n_k/2 \rfloor.$$
+<p>Hence there are at most $\lfloor \log_2 n \rfloor$ rounds. With $O(E)$ work per round, the total time is $O(E\log V)$.</p>
+<p>In code, you rarely rebuild the graph. A <strong>union-find</strong> structure records which vertices share a supernode: <code>union(u, v)</code> performs the contraction, and <code>find(u) == find(v)</code> identifies an edge that has become a self-loop.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch8: Minimum Spanning Trees (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

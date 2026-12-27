@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bfs Phase Analysis | Algorithms Ch09</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="bfs-phase-analysis">Bfs Phase Analysis</h2>
+<p><strong>定义。</strong> BFS 阶段分析是一种证明技巧：在队列中放入一个虚拟令牌 $\star$，用它把执行过程切分成若干阶段。初始队列为 $[s,\star]$。每当 $\star$ 出队，当前阶段结束；若队列非空，就把 $\star$ 重新入队，否则算法终止。令牌只用于划分阶段，不改变顶点的处理顺序。</p>
+<p>记 $\delta(v)$ 为无权图中 $s$ 到 $v$ 的最短路径边数，$d[v]$ 为 BFS 赋予的距离标签。</p>
+<p><strong>定理。</strong> 第 $k$ 阶段开始时，队列恰为全部满足 $\delta(v)=k$ 的顶点后接 $\star$；所有 $\delta(v)\le k$ 的顶点都已正确标记，其余顶点尚未标记。</p>
+<p><strong>证明</strong>（对 $k$ 归纳）。$k=0$ 时队列为 $[s,\star]$，且 $d[s]=0$，结论成立。假设第 $k$ 阶段成立。本阶段新发现的顶点 $v$ 是某个第 $k$ 层顶点的邻居，故 $\delta(v)\le k+1$；又因 $v$ 此前未被标记，故 $\delta(v)>k$。所以 $d[v]=k+1=\delta(v)$。反之，任何满足 $\delta(v)=k+1$ 的顶点，在最短路径上都有一个第 $k$ 层的前驱，因此必在本阶段被发现。$\qquad\blacksquare$</p>
+<p><strong>推论：</strong> 距离标签按非递减顺序分配，且任一时刻队列中顶点的标签至多相差 $1$。</p>
+<p><strong>例题。</strong> 无向图的边为 $sa, sb, ac, bc, cd$。</p>
+<p>| 阶段 $k$ | 开始时的队列 | 本阶段新标记 | |---|---|---| | 0 | $[s,\star]$ | $d[a]=d[b]=1$ | | 1 | $[a,b,\star]$ | $d[c]=2$ | | 2 | $[c,\star]$ | $d[d]=3$ | | 3 | $[d,\star]$ | 无，算法终止 |</p>
+<p>注意 $c$ 同时与 $a$、$b$ 相邻，但只在首次发现时入队一次。</p>
+<p><strong>解题应用：多源扩散。</strong> 一排 5 台服务器，两端的 1、5 号同时获得更新，每分钟向相邻服务器传播。问多久全部更新完成？</p>
+<p>把所有源点作为第 0 层，即初始队列为 $[1,5,\star]$，上述归纳依然成立（距离改为到最近源点的距离）。各层依次为 $\{1,5\}$、$\{2,4\}$、$\{3\}$，故答案是 $2$ 分钟。</p>
+<p>实现时可用 <code>None</code> 充当令牌：</p>
+<pre><code>from collections import deque
+
+def spread_time(adj, sources):
+    seen = set(sources)
+    q = deque([*seen, None])
+    k = 0
+    while True:
+        u = q.popleft()
+        if u is None:
+            if not q:
+                return k
+            k += 1
+            q.append(None)
+            continue
+        for v in adj[u]:
+            if v not in seen:
+                seen.add(v)
+                q.append(v)</code></pre>
+<p>每个顶点至多入队一次，令牌至多入队 $|V|$ 次（源点集非空时），因此总时间仍为 $O(|V|+|E|)$。返回值是可达顶点中的最大距离；若要求“全部”更新，还须检查 <code>len(seen)</code> 是否等于顶点总数。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch9: Shortest Paths (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

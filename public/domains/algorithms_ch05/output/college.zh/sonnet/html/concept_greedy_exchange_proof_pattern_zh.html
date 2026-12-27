@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Greedy Exchange Proof Pattern | Algorithms Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="greedy-exchange-proof-pattern">Greedy Exchange Proof Pattern</h2>
+<p><strong>定义。</strong> 贪心算法每一步都做当前看来最好的选择，且从不反悔。<strong>交换论证</strong>（exchange argument）用来证明这种做法确实能得到全局最优，步骤如下：</p>
+<li>设贪心解为 $G$，任取一个最优解 $O$。</li>
+<li>找出两者<strong>第一处不同</strong>。</li>
+<li>把 $O$ 在该处的选择换成贪心的选择，证明结果仍然可行，且不比原来差。</li>
+<li>归纳重复，直到 $O$ 与 $G$ 一致，从而 $G$ 也是最优解。</li>
+<p><strong>例题：活动选择。</strong> 要在一间教室里安排尽可能多的互不重叠的活动。贪心规则是每次选<strong>结束时间最早</strong>且与已选活动兼容的活动。</p>
+<p><strong>定理。</strong> 该规则给出最优解。</p>
+<p><strong>证明。</strong> 设 $G=(g_1,\dots,g_k)$，最优解 $O=(o_1,\dots,o_m)$，均按时间排序，故 $m\ge k$。设 $r\le k$ 是第一个使 $g_r\ne o_r$ 的下标，$f(x)$ 表示活动 $x$ 的结束时间。由贪心规则知 $f(g_r)\le f(o_r)$。用 $g_r$ 替换 $o_r$：它与前面的活动兼容，又不晚于 $o_r$ 结束，所以也不与后续活动冲突。新解仍有 $m$ 个活动，因而仍是最优解，并且与 $G$ 的相同前缀至少增加一项。归纳可得某个最优解以 $g_1,\dots,g_k$ 开头。若 $m>k$，则 $o_{k+1}$ 在 $g_k$ 之后仍可选，贪心算法不会停止，矛盾。故 $m=k$。$\blacksquare$</p>
+<p><strong>解题应用。</strong> 一台机器依次处理耗时为 $5,2,3$ 的任务，如何使完成时刻之和最小？猜测应当<strong>短任务优先</strong>。</p>
+<p>用相邻交换来验证：若某个顺序中，耗时 $a$ 的任务紧排在耗时 $b$ 的任务之前，且 $a>b$，交换两者不影响其他任务的完成时刻，而总和的变化为</p>
+$$\Delta=b-a<0$$
+<p>因此含有这种“逆序”的顺序一定不是最优的。最优顺序为 $2,3,5$，总和是 $2+5+10=17$，而原顺序的总和是 $5+7+10=22$。</p>
+<p><strong>解题提醒。</strong> 如果交换步骤无法完成，贪心规则可能就是错的，应当尝试寻找反例。例如用面值 $\{1,3,4\}$ 凑出 $6$：“先取最大面值”得到 $4+1+1$（3枚），但 $3+3$ 只需2枚。此时应改用动态规划。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch5: Greedy Algorithms (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

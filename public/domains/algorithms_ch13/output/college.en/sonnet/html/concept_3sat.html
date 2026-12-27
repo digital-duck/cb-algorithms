@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,34 +43,27 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="3sat">3Sat</h2>
-<p><strong>Definition.</strong> Let $x_1, x_2, \ldots, x_n$ be Boolean variables, each taking a value in $\{0, 1\}$ (false or true). A <em>literal</em> is either a variable $x_i$ or its negation $\lnot x_i$. A <em>clause</em> is a disjunction of exactly three literals, written $(\ell_1 \lor \ell_2 \lor \ell_3)$. A <em>3-CNF formula</em> is a conjunction of such clauses:</p>
-$$\varphi = \bigwedge_{j=1}^{m} (\ell_{j,1} \lor \ell_{j,2} \lor \ell_{j,3}).$$
-<p>The <strong>3-Satisfiability problem (3SAT)</strong> asks: given a 3-CNF formula $\varphi$, does there exist an assignment $\sigma : \{x_1,\ldots,x_n\} \to \{0,1\}$ such that every clause evaluates to true under $\sigma$? A formula admitting such an assignment is called <em>satisfiable</em>.</p>
-<p><strong>Worked Example.</strong> Consider the formula</p>
-$$\varphi = (x_1 \lor \lnot x_2 \lor x_3) \land (\lnot x_1 \lor x_2 \lor x_3) \land (x_1 \lor x_2 \lor \lnot x_3).$$
-<p>Set $x_1 = 1,\; x_2 = 1,\; x_3 = 0$. Evaluating clause by clause:</p>
-<li>Clause 1: $1 \lor 0 \lor 0 = 1$. ✓</li>
-<li>Clause 2: $0 \lor 1 \lor 0 = 1$. ✓</li>
-<li>Clause 3: $1 \lor 1 \lor 1 = 1$. ✓</li>
-<p>All clauses are satisfied, so $\varphi$ is satisfiable. Contrast this with $(x_1 \lor x_1 \lor x_1) \land (\lnot x_1 \lor \lnot x_1 \lor \lnot x_1)$, which forces $x_1 = 1$ and $x_1 = 0$ simultaneously — an unsatisfiable instance.</p>
-<p><strong>Key Theorem (Cook–Levin, 1971).</strong> <em>3SAT is NP-complete.</em> That is, 3SAT belongs to NP (a proposed assignment can be verified in polynomial time by evaluating each clause), and every problem in NP reduces to 3SAT in polynomial time. A corollary is that any NP-complete problem — graph coloring, Hamiltonian cycle, integer programming — can be encoded as a 3-CNF formula; solving 3SAT efficiently would solve all of them. No polynomial-time algorithm for 3SAT is known, and its existence would imply $\mathrm{P} = \mathrm{NP}$, widely considered the central open question in computer science.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>from sympy.logic.boolalg import And, Or, Not, symbols
-from sympy.logic.inference import satisfiable
-
-x1, x2, x3 = symbols('x1 x2 x3')
-
-phi = And(
-    Or(x1, Not(x2), x3),
-    Or(Not(x1), x2, x3),
-    Or(x1, x2, Not(x3))
-)
-
-model = satisfiable(phi)
-print(model)   # {x1: True, x2: True, x3: False} or similar</code></pre>
-<p>Running this cell returns a satisfying assignment when one exists and <code>False</code> otherwise, illustrating the decision boundary between satisfiable and unsatisfiable instances.</p>
+<p><strong>Definition.</strong> A <em>literal</em> is a Boolean variable $x$ or its negation $\neg x$. A formula is in <strong>3CNF</strong> if it is an AND of clauses, each an OR of exactly three literals. The decision problem is</p>
+$$\text{3SAT} = \{\varphi \mid \varphi \text{ is a satisfiable 3CNF formula}\}.$$
+<p>A formula is <em>satisfiable</em> if some true/false assignment makes every clause true.</p>
+<p><strong>Worked example.</strong> Consider</p>
+$$\varphi = (x_1 \lor x_2 \lor \neg x_3) \land (\neg x_1 \lor x_2 \lor x_3) \land (\neg x_1 \lor \neg x_2 \lor \neg x_3).$$
+<p>Try $x_1 = T$. The second clause now needs $x_2$ or $x_3$, so choose $x_2 = T$. The third clause then forces $x_3 = F$. The first clause is already true, so $(T, T, F)$ satisfies $\varphi$.</p>
+<p>Checking an assignment against $m$ clauses takes $O(m)$ time, so 3SAT is in NP. Finding one by brute force may require trying all $2^n$ assignments of $n$ variables.</p>
+<p><strong>Theorem.</strong> 3SAT is NP-complete.</p>
+<p>The key step is reducing SAT in CNF, which is NP-complete by the Cook–Levin theorem, to 3SAT in polynomial time.</p>
+<p><strong>Problem-solving application: splitting a long clause.</strong> Convert $C = (a \lor b \lor c \lor d \lor e)$ to 3CNF. Introduce fresh variables $y_1, y_2$ and chain the pieces:</p>
+$$C' = (a \lor b \lor y_1) \land (\neg y_1 \lor c \lor y_2) \land (\neg y_2 \lor d \lor e).$$
+<p><em>Why it works:</em></p>
+<li>If $C$ is true, some original literal is true. Set the $y_i$ to $T$ before the clause containing that literal and to $F$ from that clause onward. Every clause in $C'$ is then satisfied.</li>
+<li>If all of $a, \dots, e$ are false, $C'$ requires $y_1$, then $y_1 \rightarrow y_2$, then $\neg y_2$. This is a contradiction.</li>
+<p>Thus $C'$ is satisfiable exactly when $C$ can be satisfied. The two formulas are <em>equisatisfiable</em>, not logically equivalent, because $C'$ has new variables.</p>
+<p>In general, a clause with $k > 3$ literals becomes $k-2$ clauses using $k-3$ new variables, so the formula grows only linearly. Short clauses can be padded. For example, $(a \lor b)$ becomes</p>
+$$(a \lor b \lor z) \land (a \lor b \lor \neg z).$$
+<p>A one-literal clause can be padded the same way with two fresh variables, giving four clauses.</p>
+<p><strong>Using the result.</strong> To show that a new problem $B$ is NP-hard, reduce 3SAT <em>to</em> $B$, typically by building one "gadget" per variable and per clause. The fixed clause size keeps these gadgets simple. Note that the threshold matters: 2SAT is solvable in linear time, while 3SAT has no known polynomial-time algorithm.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

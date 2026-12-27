@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interval Scheduling | Algorithms Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="interval-scheduling-区间调度">Interval Scheduling（区间调度）</h2>
+<p><strong>定义。</strong> 给定 $n$ 个区间 $[s_i, f_i)$，其中 $s_i$ 为开始时间，$f_i$ 为结束时间。要求选出<strong>数量最多</strong>的两两不重叠区间。区间 $i$ 与 $j$ 不重叠（相容），是指 $f_i \le s_j$ 或 $f_j \le s_i$。</p>
+<p><strong>贪心算法：</strong> 选择结束最早的区间，删去与它冲突的区间，再对剩余区间重复此过程。</p>
+<pre><code>def schedule(intervals):          # [(s, f), ...]
+    chosen, last_f = [], float('-inf')
+    for s, f in sorted(intervals, key=lambda x: x[1]):
+        if s &gt;= last_f:
+            chosen.append((s, f))
+            last_f = f
+    return chosen</code></pre>
+<p>排序耗时 $O(n\log n)$，扫描耗时 $O(n)$，总计 $O(n\log n)$。</p>
+<p><strong>定理。</strong> 上述算法给出最优解。</p>
+<p><strong>证明（交换论证）。</strong> 设 $a$ 是结束最早的区间，$O$ 是任一最优解，$o_1$ 是 $O$ 中结束最早者。由于 $f_a \le f_{o_1}$，用 $a$ 替换 $o_1$ 不会产生冲突，解的大小也不变，所以存在包含 $a$ 的最优解。选定 $a$ 后，问题化为子问题 $S'=\{i : s_i \ge f_a\}$。最优解的其余部分必须是 $S'$ 的最优解，否则可换成更大的解。对区间个数作归纳即得结论。$\blacksquare$</p>
+<p><strong>例题。</strong> 区间已按结束时间排序：A[1,4)、B[3,5)、C[0,6)、D[5,7)、E[3,9)、F[6,10)、G[8,11)。</p>
+<li>选 A，当前结束时间为 4。</li>
+<li>B、C 的开始时间小于 4，跳过。</li>
+<li>选 D（$5\ge4$），当前结束时间为 7。</li>
+<li>E、F 冲突，跳过。</li>
+<li>选 G（$8\ge7$）。</li>
+<p>答案为 $\{A, D, G\}$，最多 3 个。</p>
+<p>注意，其他贪心准则可能失败。例如“最短优先”面对 [0,5)、[4,7)、[6,11) 时，只能选出 1 个，而最优解是 2 个。</p>
+<p><strong>解题应用：最少检查次数。</strong> 四台设备只能分别在闭区间时段 [1,4]、[2,5]、[6,8]、[7,9] 内接受检查，一次检查可覆盖当时所有可检设备。最少需要检查几次？</p>
+<p>按右端点排序。若当前区间尚未被覆盖，就在它的<strong>右端点</strong>安排检查。于是在时刻 4 检查（覆盖前两台），在时刻 8 检查（覆盖后两台），共 2 次。</p>
+<p>这是最优的：[1,4] 与 [6,8] 互不相交，任何一次检查都无法同时覆盖二者，因此至少需要 2 次。</p>
+<p><strong>适用边界：</strong> 若每个区间带有不同权重（如收益），目标变为总权重最大，上述贪心不再保证最优，应改用动态规划。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch5: Greedy Algorithms (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ford Fulkerson Algorithm | Algorithms Ch11</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="ford-fulkerson-algorithm">Ford Fulkerson Algorithm</h2>
+<p><strong>定义</strong> 给定流网络 $G=(V,E)$，容量 $c(u,v)\ge 0$，源点 $s$，汇点 $t$。对于流 $f$，<strong>残量网络</strong> $G_f$ 包含两类边（设原图无反向平行边）：</p>
+$$c_f(u,v)=c(u,v)-f(u,v)\ \text{（正向，还能增加）},\qquad c_f(v,u)=f(u,v)\ \text{（反向，可以撤销）}$$
+<p>仅保留残量为正的边。Ford–Fulkerson 算法从零流 $f=0$ 开始；只要 $G_f$ 中存在 $s\to t$ 的<strong>增广路径</strong> $P$，就沿 $P$ 推送<strong>瓶颈值</strong> $\delta=\min_{e\in P}c_f(e)$；不存在时停止。</p>
+<p><strong>正确性（最大流最小割定理）</strong> 任意流的值 $|f|$ 不超过任意 $s$–$t$ 割的容量。算法终止时，令 $S$ 为 $G_f$ 中从 $s$ 可达的顶点集，$T=V\setminus S$。此时 $t\in T$，从 $S$ 到 $T$ 的原边必已满载，从 $T$ 到 $S$ 的原边流量必为零，故 $|f|=c(S,T)$。因此 $f$ 是最大流，$(S,T)$ 是最小割。</p>
+<p><strong>例题</strong> 边容量：$s\to a:3$，$s\to b:2$，$a\to b:2$，$a\to t:2$，$b\to t:3$。</p>
+<p>| 步骤 | 增广路径 | $\delta$ | 流值 | |---|---|---|---| | 1 | $s\to a\to b\to t$ | 2 | 2 | | 2 | $s\to a\to t$ | 1 | 3 | | 3 | $s\to b\to t$ | 1 | 4 | | 4 | $s\to b\to a\to t$ | 1 | 5 |</p>
+<p>第 4 步中的 $b\to a$ 是反向边：它撤销了 $a\to b$ 上的 1 单位流量，让这部分流改走 $a\to t$。最终流值为 $5=c(\{s\},V\setminus\{s\})=3+2$，故已最优。</p>
+<p><strong>复杂度</strong> 若容量均为整数，每次增广至少使流值加 1，总时间为 $O(E\,|f^<em>|)$，其中 $f^</em>$ 为最大流。该界依赖容量数值，并非多项式时间；容量为无理数时甚至可能不终止。用 BFS 选最短增广路径（Edmonds–Karp 算法）可保证 $O(VE^2)$。</p>
+<p><strong>解题应用：二分图匹配</strong> 3 名学生申请若干项目，每人、每个项目至多配对一次。建模方法：$s$ 连向每名学生，学生连向其志愿项目，项目连向 $t$，所有容量设为 1。最大流值即最大匹配数。反向边对应“让已配对者改选别的项目，从而腾出名额”。</p>
+<p><strong>练习</strong> 若甲可选 $\{X,Y\}$，乙只选 $\{X\}$，丙只选 $\{Y\}$，最多能配几对？（答案：2，因为项目只有两个。）</p>
+<pre class="mermaid">flowchart TD
+    A["初始化零流"] --> B["构造残量网络"]
+    B --> C{"存在从源点到汇点的路径？"}
+    C -->|是| D["计算瓶颈值"]
+    D --> E["沿路径更新流量"]
+    E --> B
+    C -->|否| F["输出最大流与最小割"]</pre>
+<p><em>Ford–Fulkerson 算法的迭代流程：不断寻找增广路径，直到残量网络中不再连通。</em></p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>
