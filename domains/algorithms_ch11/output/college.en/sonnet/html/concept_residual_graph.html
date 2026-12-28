@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Residual Graph | Algorithms Ch11</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="residual-graph">Residual Graph</h2>
+<p><strong>Definition.</strong> Let $G=(V,E)$ be a flow network with capacities $c$, source $s$, sink $t$, and current flow $f$. Assume no pair of edges points in opposite directions. The <strong>residual capacity</strong> of an ordered pair $(u,v)$ is</p>
+$$
+c_f(u,v)=\begin{cases}
+c(u,v)-f(u,v) & \text{if } (u,v)\in E \quad \text{(room to add flow)}\\
+f(v,u) & \text{if } (v,u)\in E \quad \text{(flow that can be undone)}\\
+0 & \text{otherwise}
+\end{cases}
+$$
+<p>The <strong>residual graph</strong> $G_f=(V,E_f)$ contains exactly the edges with positive residual capacity: $E_f=\{(u,v): c_f(u,v)>0\}$. It describes every legal way to change the current flow.</p>
+<p><strong>Worked example.</strong> Take edges $s\to a$, $s\to b$, $a\to b$, $a\to t$, and $b\to t$, each with capacity 5. Suppose we first send 4 units along $s\to a\to b\to t$. Then $G_f$ is:</p>
+<p>| Original edge | Flow | Forward residual | Backward residual | |---|---|---|---| | $s\to a$ | 4 | 1 | $a\to s$: 4 | | $a\to b$ | 4 | 1 | $b\to a$: 4 | | $b\to t$ | 4 | 1 | $t\to b$: 4 | | $s\to b$ | 0 | 5 | none | | $a\to t$ | 0 | 5 | none |</p>
+<p><strong>Problem-solving application.</strong> An <strong>augmenting path</strong> is a path from $s$ to $t$ in $G_f$. We can push flow along it equal to its <strong>bottleneck</strong>, the smallest residual capacity on the path.</p>
+<p>The path $s\to b\to a\to t$ has bottleneck $\min(5,4,5)=4$. Its middle step, $b\to a$, is a backward edge. Using it <em>cancels</em> 4 units on $a\to b$, redirecting them to $a\to t$. The flow value rises from 4 to 8.</p>
+<p>Now rebuild $G_f$. The paths $s\to a\to t$ and $s\to b\to t$ each have bottleneck 1, giving value 10. Both edges leaving $s$ are now full, so no augmenting path remains.</p>
+<p><strong>Theorem.</strong> A flow $f$ is maximum if and only if $G_f$ has no path from $s$ to $t$.</p>
+<p><em>Proof.</em> If such a path exists, augmenting along it increases the flow, so $f$ is not maximum. Conversely, if none exists, let $S$ be the set of vertices reachable from $s$ in $G_f$. Every original edge leaving $S$ is saturated, and every edge entering $S$ carries zero flow. Therefore the value of $f$ equals the capacity of the cut $(S,V\setminus S)$. No flow can exceed a cut's capacity, so $f$ is maximum. $\blacksquare$</p>
+<p><strong>Practice tip.</strong> Update $G_f$ after every augmentation. Building it takes $O(V+E)$ time, and omitting backward edges can leave you stuck with a suboptimal flow.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

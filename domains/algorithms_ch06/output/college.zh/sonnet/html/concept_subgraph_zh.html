@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subgraph | Algorithms Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="subgraph">Subgraph</h2>
+<p><strong>定义.</strong> 设 $G=(V,E)$ 是一个图。若图 $G'=(V',E')$ 满足 $V'\subseteq V$ 且 $E'\subseteq E$，则称 $G'$ 是 $G$ 的<strong>子图</strong>，记作 $G'\subseteq G$。注意 $G'$ 本身必须是图：$E'$ 中每条边的两个端点都要属于 $V'$。</p>
+<p>两类重要的子图：</p>
+<li><strong>生成子图</strong>：$V'=V$，即保留全部顶点，只删去一些边（也可以不删）。</li>
+<li><strong>导出子图</strong> $G[V']$：选定 $V'$ 后，保留 $E$ 中两端都在 $V'$ 内的<strong>所有</strong>边。</li>
+<p><strong>例题.</strong> 设 $V=\{1,2,3,4\}$，$E=\{12,23,13,34\}$，其中 $12$ 表示边 $\{1,2\}$。判断下列各项：</p>
+<li>$V'=\{1,2,3\}$，$E'=\{12,23\}$：是子图，但不是导出子图，因为漏掉了边 $13$。</li>
+<li>$V'=\{1,2\}$，$E'=\{23\}$：不是子图，因为顶点 $3\notin V'$。</li>
+<li>$G[\{1,2,3\}]$：边集为 $\{12,23,13\}$，是一个三角形 $K_3$。</li>
+<p><strong>计数.</strong> 构造生成子图时，每条边都有“保留”或“删去”两种选择，故生成子图共有 $2^{|E|}$ 个，本例为 $2^4=16$ 个。非空导出子图由顶点集唯一确定，故共有 $2^{|V|}-1$ 个，本例为 $15$ 个。</p>
+<p><strong>解题应用：用子图求色数下界.</strong> 色数 $\chi(G)$ 是使相邻顶点颜色不同所需的最少颜色数。</p>
+<p><strong>定理.</strong> 若 $H\subseteq G$，则 $\chi(H)\le\chi(G)$。</p>
+<p><strong>证明.</strong> 取 $G$ 的一个使用 $\chi(G)$ 种颜色的正常着色，只看 $H$ 中的顶点。$H$ 的每条边也是 $G$ 的边，所以两端颜色不同。因此这也是 $H$ 的正常着色，从而 $\chi(H)\le\chi(G)$。$\blacksquare$</p>
+<p><strong>问题.</strong> 四门考试用顶点 $1$–$4$ 表示，边表示两门考试有共同考生，不能安排在同一时段。对上面的图 $G$，最少需要几个时段？</p>
+<p><strong>解.</strong> 先找下界：$G$ 含子图 $K_3$，而 $\chi(K_3)=3$，故 $\chi(G)\ge 3$。再找上界：给顶点 $1,2,3$ 分别安排时段 A、B、C；顶点 $4$ 只与 $3$ 相邻，可安排在 A。因此 $\chi(G)\le 3$。综合得 $\chi(G)=3$，即最少需要三个时段。</p>
+<p><strong>解题策略：</strong> 找一个结构简单的子图得到下界，再构造一个具体方案得到上界；两者相等时，即证明了方案最优。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch6: Basic Graph Algorithms (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

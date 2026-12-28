@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Maxflow Algorithms | Algorithms Ch11</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="advanced-maxflow-algorithms">Advanced Maxflow Algorithms</h2>
+<p><strong>定义。</strong> 高级最大流算法是指比 Edmonds-Karp（$O(VE^2)$）渐近界更优的方法，主要思路如下：</p>
+<p>| 算法 | 核心思想 | 最坏时间复杂度 | |---|---|---| | Dinic | 在分层图中批量增广（阻塞流） | $O(V^2E)$ | | 推送-重标号（最高标号） | 维护预流，局部推送超额流量 | $O(V^2\sqrt{E})$ | | Orlin（2013） | 压缩残量网络，并与 King–Rao–Tarjan 算法结合 | $O(VE)$ |</p>
+<p><strong>分层图</strong>只保留满足 $d(v)=d(u)+1$ 的残量边 $(u,v)$，其中 $d$ 是从源点出发的 BFS 距离。<strong>阻塞流</strong>是使分层图中每条 $s$–$t$ 路径都至少有一条边饱和的流。</p>
+<p><strong>定理。</strong> Dinic 算法至多执行 $V-1$ 个阶段。</p>
+<p><strong>证明要点：</strong> 增广只会新增层次图中的反向边，这些边从第 $i+1$ 层指向第 $i$ 层，无法缩短路径。阻塞流又切断了所有原长度的路径，因此 $s$ 到 $t$ 的距离每阶段严格增大，而它至多为 $V-1$。∎</p>
+<p>每个阶段耗时 $O(VE)$，故总时间为 $O(V^2E)$。</p>
+<p><strong>例题。</strong> 边容量为：$sa{=}10,\ sb{=}10,\ ab{=}2,\ ac{=}4,\ ad{=}8,\ bd{=}9,\ dc{=}6,\ ct{=}10,\ dt{=}10$。</p>
+<li><strong>阶段 1</strong>（$d(t)=3$）：沿 $s$-$a$-$c$-$t$ 推送 4，沿 $s$-$a$-$d$-$t$ 推送 6，沿 $s$-$b$-$d$-$t$ 推送 4，共 14。</li>
+<li><strong>阶段 2</strong>（$d(t)=4$）：沿 $s$-$b$-$d$-$c$-$t$ 推送 5。</li>
+<li><strong>终止：</strong> $t$ 已不可达。最大流为 $19$。</li>
+<p><strong>验证：</strong> 残量网络中从 $s$ 可达的点集为 $S=\{s,b\}$，割容量为 $c(s,a)+c(b,d)=10+9=19$。由最大流最小割定理知结果最优。</p>
+<p><strong>解题应用：如何选择算法？</strong></p>
+<li><strong>二分图匹配</strong>（$V=2000,\ E=10^5$）：单位容量匹配网络上，Dinic 的界为 $O(E\sqrt{V})\approx 4.5\times10^6$，远优于逐条增广的 $O(VE)=2\times10^8$。</li>
+<li><strong>稠密网络</strong>（$V=1000,\ E=5\times10^5$）：Edmonds-Karp 的界 $VE^2=2.5\times10^{14}$；最高标号推送-重标号为 $V^2\sqrt{E}\approx7\times10^8$；Orlin 为 $VE=5\times10^8$。</li>
+<p>注意，这些是忽略常数的最坏情况界，并非实际运行时间。工程中常用 Dinic 或带启发式优化的推送-重标号；Orlin 算法实现复杂，主要价值在于理论上达到了 $O(VE)$。它也不是理论终点：2022 年 Chen 等人针对整数容量（多项式有界）给出了 $E^{1+o(1)}$ 的近线性时间算法。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

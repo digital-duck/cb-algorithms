@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Karatsuba Multiplication | Algorithms Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="karatsuba-multiplication">Karatsuba Multiplication</h2>
+<p><strong>定义</strong> Karatsuba 乘法是一种分治算法。设 $x,y$ 为 $n$ 位整数，取 $m=\lfloor n/2\rfloor$，拆分为</p>
+$$x=a\cdot 10^m+b,\qquad y=c\cdot 10^m+d$$
+<p>则 $xy=ac\cdot 10^{2m}+(ad+bc)\cdot 10^m+bd$。直接计算需要 $ac, ad, bc, bd$ 四次乘法。Karatsuba 的关键在于恒等式</p>
+$$ad+bc=(a+b)(c+d)-ac-bd$$
+<p>因此只需递归计算三个乘积：$z_2=ac$、$z_0=bd$、$p=(a+b)(c+d)$，再令 $z_1=p-z_2-z_0$。乘以 $10^m$ 只是移位，与加减法一样，仅需 $O(n)$ 时间。</p>
+<p><strong>定理</strong> Karatsuba 乘法的时间复杂度为 $\Theta(n^{\log_2 3})\approx\Theta(n^{1.585})$。</p>
+<p><strong>证明</strong> 运行时间满足 $T(n)=3T(n/2)+\Theta(n)$（$a+b$ 可能多出一位，但不影响渐近阶）。递归树第 $k$ 层有 $3^k$ 个子问题，每个规模为 $n/2^k$，该层总代价为 $\Theta\big((3/2)^k n\big)$。各层代价按几何级数递增，故总和由叶层主导。树深为 $\log_2 n$，叶子数为 $3^{\log_2 n}=n^{\log_2 3}$。$\qquad\blacksquare$</p>
+<p>相比之下，四次递归给出 $T(n)=4T(n/2)+\Theta(n)=\Theta(n^2)$。</p>
+<p><strong>例题</strong> 计算 $1234\times 5678$。</p>
+<li>拆分：$a=12,\ b=34,\ c=56,\ d=78$。</li>
+<li>$z_2=12\times 56=672$</li>
+<li>$z_0=34\times 78=2652$</li>
+<li>$p=46\times 134=6164$</li>
+<li>$z_1=6164-672-2652=2840$</li>
+<li>合并：$672\times 10^4+2840\times 10^2+2652=7006652$</li>
+<p><strong>解题应用</strong> 两个 $1024$ 位数相乘，递归到单位数时，各需多少次基本乘法？</p>
+<p>由于 $1024=2^{10}$，并忽略 $a+b$ 的进位：</p>
+<li>四分法：$4^{10}=1{,}048{,}576$ 次</li>
+<li>Karatsuba：$3^{10}=59{,}049$ 次</li>
+<p>乘法次数减少到约 $1/17.8$。但 Karatsuba 的加减法更多、递归开销更大，因此实际实现通常设定一个阈值：规模低于阈值时改用竖式乘法。阈值应通过实测确定。</p>
+<p><strong>练习</strong> 用上述方法计算 $2145\times 3012$，并验证你只做了三次两位数级别的乘法。（答案：$6{,}460{,}740$）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch2: Recursion (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

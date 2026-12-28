@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bounded Edge Dp Recurrence | Algorithms Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-algorithms/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="bounded-edge-dp-recurrence">Bounded Edge Dp Recurrence</h2>
+<p><strong>Definition.</strong> Let $G=(V,E)$ be a directed graph with edge weights $w(x,v)$. Define $\text{dist}(u,v,\ell)$ as the minimum weight of a walk from $u$ to $v$ using <strong>at most</strong> $\ell$ edges, or $\infty$ if none exists. The base case is</p>
+$$\text{dist}(u,v,0)=\begin{cases}0 & u=v\\ \infty & u\ne v\end{cases}$$
+<p>and for $\ell\ge 1$,</p>
+$$\text{dist}(u,v,\ell)=\min\Big\{\text{dist}(u,v,\ell-1),\ \min_{(x,v)\in E}\big[\text{dist}(u,x,\ell-1)+w(x,v)\big]\Big\}.$$
+<p><strong>Why it is correct.</strong> An optimal walk with at most $\ell$ edges either uses at most $\ell-1$ edges (first term), or uses exactly $\ell$ edges and ends with some edge $(x,v)$. In the second case, its first $\ell-1$ edges must be an optimal bounded walk to $x$; otherwise we could swap in a cheaper one. Induction on $\ell$ completes the proof.</p>
+<p><strong>Why cycles cause no infinite loop.</strong> A naive recursion $d(v)=\min_x[d(x)+w(x,v)]$ can require $d(v)$ to compute itself. Here every recursive call lowers $\ell$, so the subproblem dependencies form a DAG. If there are no negative cycles, some shortest path is simple, so $\ell=|V|-1$ suffices.</p>
+<pre class="mermaid">flowchart LR
+    s0["s, l=0: 0"] -->|4| a1["a, l=1: 4"]
+    s0 -->|1| b1["b, l=1: 1"]
+    b1 -->|2| a2["a, l=2: 3"]
+    a1 -->|1| t2["t, l=2: 5"]
+    a2 -->|1| t3["t, l=3: 4"]</pre>
+<p><em>Each edge of the graph moves to a higher layer $\ell$, so a cycle can never close.</em></p>
+<p><strong>Worked example.</strong> Take edges $s\to a\,(4)$, $s\to b\,(1)$, $b\to a\,(2)$, $a\to t\,(1)$, $a\to b\,(1)$. Note the cycle $a\leftrightarrow b$.</p>
+<p>| $\ell$ | $s$ | $a$ | $b$ | $t$ | |---|---|---|---|---| | 0 | 0 | ∞ | ∞ | ∞ | | 1 | 0 | 4 | 1 | ∞ | | 2 | 0 | 3 | 1 | 5 | | 3 | 0 | 3 | 1 | 4 |</p>
+<p>For instance, $\text{dist}(s,a,2)=\min\{4,\ 1+2\}=3$.</p>
+<p><strong>Problem-solving application.</strong> <em>Find the cheapest route from $s$ to $t$ with at most 2 flights.</em> Read row $\ell=2$: the cost is $5$ $(s\to a\to t)$, although a 3-flight route costs $4$. Ordinary Dijkstra does not track this limit.</p>
+<pre><code>def bounded(n, edges, s, L):
+    d = [float('inf')] * n
+    d[s] = 0
+    for _ in range(L):
+        new = d[:]                    # keep layers separate
+        for x, v, w in edges:
+            new[v] = min(new[v], d[x] + w)
+        d = new
+    return d</code></pre>
+<p>The running time is $O(L\,|E| + L\,|V|)$ with $O(|V|)$ space. Updating <code>d</code> in place would let one round chain several edges and break the bound.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch10: All-Pairs Shortest Paths (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

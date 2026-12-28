@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brute Force Enumeration | Algorithms Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="brute-force-enumeration">Brute Force Enumeration</h2>
+<p><strong>定义</strong>：暴力枚举（brute force enumeration）是指在每个决策点尝试<strong>所有</strong>合法选择，逐一检验由此产生的完整方案，不凭直觉排除任何“看起来很差”的选项。原则是先保证正确，再考虑优化。</p>
+<p>若有 $n$ 个决策点，每处有 $k$ 种选择，则候选方案共 $k^n$ 个。</p>
+<p><strong>正确性</strong>：设合法解集合 $S$ 有限且非空。若算法检查了 $S$ 中的每个元素，并保留目前最优者，则结束时得到的必是全局最优解。因为任一最优解 $x^*\in S$ 一定被检查过，最终保留的解不会比它差。</p>
+<p><strong>例题</strong>：用面值 $\{1,3,4\}$ 的硬币凑出 $6$，最少需要几枚？</p>
+<p>直觉的贪心策略是“先拿最大面值”，得到 $4+1+1$，共 3 枚。枚举则尝试每一种首枚硬币：</p>
+<p>| 首枚 | 剩余金额 | 剩余部分最少枚数 | 总枚数 | |---|---|---|---| | 1 | 5 | 2（$4+1$） | 3 | | 3 | 3 | 1（$3$） | <strong>2</strong> | | 4 | 2 | 2（$1+1$） | 3 |</p>
+<p>最优解是 $3+3$。被贪心忽略的选项恰恰是正确答案。</p>
+<p>写成递推式，令 $f(a)$ 为凑出金额 $a$ 的最少枚数：</p>
+$$f(0)=0,\qquad f(a)=1+\min_{c\in\{1,3,4\},\;c\le a} f(a-c)$$
+<pre><code>def f(a, coins=(1, 3, 4)):
+    if a == 0:
+        return 0
+    return min((1 + f(a - c, coins) for c in coins if c &lt;= a),
+               default=float('inf'))   # 无法凑出</code></pre>
+<p><strong>解题应用</strong>：面对新问题时，可按三步进行。</p>
+<li><strong>明确决策</strong>：每一步能选什么？（此处是下一枚硬币）</li>
+<li><strong>明确终止与检验</strong>：何时得到完整方案，如何判断合法？（余额为 $0$）</li>
+<li><strong>估计代价</strong>：本例中 $T(a)=T(a-1)+T(a-3)+T(a-4)+O(1)$，运行时间随 $a$ 指数增长。</li>
+<p>当规模很小时，暴力解往往已经够用。规模变大时，可再引入记忆化：每个 $f(a)$ 只计算一次，时间降为 $O(a\cdot m)$，其中 $m$ 是面值种类数。剪枝也可以使用，但必须能<strong>证明</strong>被剪掉的分支不含更优解。原始暴力版本还可作为“标准答案”，用大量小规模随机输入检验优化后的程序。</p>
+<p><strong>练习</strong>：集合 $\{3,5,7,9\}$ 中有哪些子集之和为 $12$？对每个元素分别尝试“选”与“不选”，检查全部 $2^4=16$ 个子集。（答案：$\{3,9\}$ 和 $\{5,7\}$）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch3: Backtracking (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

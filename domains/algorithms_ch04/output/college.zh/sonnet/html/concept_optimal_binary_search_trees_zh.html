@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Optimal Binary Search Trees | Algorithms Ch04</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="optimal-binary-search-trees">Optimal Binary Search Trees</h2>
+<p><strong>定义</strong>　给定有序键 $k_1<k_2<\cdots<k_n$ 及其查找频率 $p_1,\dots,p_n$（本节只考虑成功查找），<strong>最优二叉搜索树</strong>是使下列总代价最小的二叉搜索树：</p>
+$$C(T)=\sum_{i=1}^{n}p_i\,(\text{depth}_T(k_i)+1)$$
+<p>其中根的深度为 0。若 $p_i$ 是概率且总和为 1，$C(T)$ 就是一次查找的期望比较次数。</p>
+<p><strong>最优子结构</strong>　若 $k_r$ 是包含 $k_i,\dots,k_j$ 的最优树的根，则其左、右子树对各自的键集也必须最优。否则换上代价更低的子树，整棵树的代价会随之降低，产生矛盾。</p>
+<p>设 $e[i,j]$ 为最小代价，$w(i,j)=\sum_{t=i}^{j}p_t$。子树挂到根下后，每个节点深度加 1，再计入根的一次比较，总增量恰为 $w(i,j)$：</p>
+$$e[i,j]=\min_{i\le r\le j}\big\{e[i,r-1]+e[r+1,j]\big\}+w(i,j),\qquad e[i,i-1]=0$$
+<p><strong>例题</strong>　键 10、20、30 的频率为 34、8、50。</p>
+<li>长度 1：$e[1,1]=34,\ e[2,2]=8,\ e[3,3]=50$</li>
+<li>长度 2：$e[1,2]=\min(8,34)+42=50$；$e[2,3]=\min(50,8)+58=66$</li>
+<li>长度 3：三种根的代价为</li>
+$$e[1,3]=\min(0+66,\ 34+50,\ 50+0)+92=142$$
+<p>最优根是 30，其左孩子为 10，10 的右孩子为 20。验算：$50\cdot1+34\cdot2+8\cdot3=142$。以 20 为根的平衡树代价为 176，可见“最平衡”不等于“最优”。</p>
+<p><strong>解题应用</strong>　能否贪心地总选频率最高的键作根？取频率 10、9、8：贪心法得到一条右链，代价为 $10+18+24=52$；以中间键为根，代价仅为 $9+20+16=45$。因此必须比较所有候选根。</p>
+<p>实现时按区间长度从小到大填表，并记录 $root[i,j]$，最后递归重建树。预先计算前缀和，可在 $O(1)$ 时间内得到 $w(i,j)$。算法共有 $\Theta(n^2)$ 个子问题，每个枚举 $O(n)$ 个根，故时间为 $\Theta(n^3)$，空间为 $\Theta(n^2)$。</p>
+<p><strong>Knuth 优化</strong>　本问题满足单调性（存在满足下式的最优根选择）：</p>
+$$root[i,j-1]\le root[i,j]\le root[i+1,j]$$
+<p>只在此范围内枚举根，同一长度上的枚举量可相互抵消，总时间降为 $\Theta(n^2)$。</p>
+<p><strong>练习</strong>　将例题频率改为 10、60、30，先手算 $e$ 表，再判断最优根。（答案：根为 20，代价 140。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch4: Dynamic Programming (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

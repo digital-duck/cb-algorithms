@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Huffman Coding | Algorithms Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-algorithms/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="huffman-coding">Huffman Coding</h2>
+<p><strong>定义</strong></p>
+<p>给定符号集 $C$，其中符号 $c$ 的出现频率为 $f(c)$。<strong>前缀码</strong>是指任何码字都不是另一码字前缀的二进制编码，因此解码无歧义。它可表示为二叉树：左分支记 0，右分支记 1，符号位于叶节点。设 $d_T(c)$ 为 $c$ 在树 $T$ 中的深度，目标是最小化编码总长</p>
+$$B(T)=\sum_{c\in C} f(c)\,d_T(c)$$
+<p><strong>霍夫曼算法</strong>是一种贪心算法：反复取出频率最小的两个节点，合并为频率等于二者之和的新节点，直到只剩一棵树。用最小堆实现，时间复杂度为 $O(n\log n)$。</p>
+<p><strong>为什么贪心是最优的</strong></p>
+<li><strong>贪心选择性质</strong>：设 $x,y$ 频率最小。在某棵最优树中取最深层的一对兄弟叶节点，将它们与 $x,y$ 交换，$B(T)$ 不会增加。因此存在以 $x,y$ 为兄弟的最优树。</li>
+<li><strong>最优子结构</strong>：把 $x,y$ 合并为 $z$，则 $B(T)=B(T')+f(x)+f(y)$。后两项是常数，所以 $T'$ 最优时 $T$ 也最优。</li>
+<p>对 $n$ 归纳即得算法的最优性。</p>
+<p><strong>例题</strong></p>
+<p>频率：A 45、B 13、C 12、D 16、E 9、F 5。</p>
+<p>合并顺序：F+E=14，C+B=25，14+D=30，25+30=55，A+55=100。</p>
+<pre class="mermaid">graph TD
+    R((100)) -->|0| A["A:45"]
+    R -->|1| N55((55))
+    N55 -->|0| N25((25))
+    N55 -->|1| N30((30))
+    N25 -->|0| C["C:12"]
+    N25 -->|1| B["B:13"]
+    N30 -->|0| N14((14))
+    N30 -->|1| D["D:16"]
+    N14 -->|0| F["F:5"]
+    N14 -->|1| E["E:9"]</pre>
+<p><em>图：例题的霍夫曼树，从根到叶的路径即为码字。</em></p>
+<p>码字为 A=0，C=100，B=101，F=1100，E=1101，D=111。</p>
+<p>总长等于所有内部节点频率之和：$14+25+30+55+100=224$ 位。定长编码每个符号需 3 位，共 300 位，因此节省约 25%。</p>
+<p><strong>解题应用</strong></p>
+<p>问题：有 4 段已排序文件，长度为 20、30、10、5。两两归并的代价为两段长度之和，怎样使总代价最小？</p>
+<p>思路：每个元素参与归并的次数就是它在归并树中的深度，目标函数与 $B(T)$ 完全相同。依次合并 $5+10=15$，$15+20=35$，$30+35=65$，总代价为 $15+35+65=115$。若按给定顺序依次归并，代价为 $50+60+65=175$。</p>
+<p><strong>练习</strong>：频率为 1、1、2、3、5、8 时，画出霍夫曼树并求 $B(T)$。再思考：频率呈斐波那契数列时，树为何会退化成链状？</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch5: Greedy Algorithms (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

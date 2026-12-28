@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boolean Formula | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-algorithms/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="boolean-formula">Boolean Formula</h2>
+<p><strong>Definition.</strong> A <em>Boolean formula</em> is an expression built from variables that take values in $\{\text{T}, \text{F}\}$, combined with the operators $\land$ (And), $\lor$ (Or) and $\lnot$ (Not). It is defined recursively:</p>
+<li>Every variable $x$ is a formula.</li>
+<li>If $\varphi$ and $\psi$ are formulas, then so are $\lnot\varphi$, $(\varphi \land \psi)$ and $(\varphi \lor \psi)$.</li>
+<p>An <em>assignment</em> $\alpha$ gives each variable a truth value. The value of a formula under $\alpha$ follows the same recursion: $\lnot\varphi$ is true exactly when $\varphi$ is false, $\varphi\land\psi$ when both are true, and $\varphi\lor\psi$ when at least one is true. A formula is <strong>satisfiable</strong> if some assignment makes it true, and a <strong>tautology</strong> if every assignment does.</p>
+<p><strong>Worked example.</strong> Evaluate $\varphi = (x \lor y) \land \lnot(x \land z)$ under $x=\text{T}, y=\text{F}, z=\text{T}$.</p>
+<p>Work from the innermost subformulas outward:</p>
+<li>$x \lor y = \text{T}$</li>
+<li>$x \land z = \text{T}$, so $\lnot(x \land z) = \text{F}$</li>
+<li>$\varphi = \text{T} \land \text{F} = \text{F}$</li>
+<p>Changing only $z$ to $\text{F}$ makes $\varphi$ true, so $\varphi$ is satisfiable but not a tautology.</p>
+<pre class="mermaid">graph TD
+    A["And: F"] --> B["Or: T"]
+    A --> C["Not: F"]
+    B --> D["x = T"]
+    B --> E["y = F"]
+    C --> F["And: T"]
+    F --> G["x = T"]
+    F --> H["z = T"]</pre>
+<p><em>Parse tree of the formula; values are computed from the leaves up to the root.</em></p>
+<p><strong>Problem-solving application.</strong> A server team has three rules: at least one of servers $A$ or $B$ runs; $A$ and $C$ never run together; $C$ must run. Encode them as</p>
+$$(a \lor b) \land \lnot(a \land c) \land c.$$
+<p>To solve it, look for forced values first. The clause $c$ forces $c=\text{T}$. Then $\lnot(a \land c)$ forces $a=\text{F}$, and $a \lor b$ forces $b=\text{T}$. The only valid configuration is therefore $B$ and $C$ running, with $A$ off.</p>
+<p>Forced choices are not always available. A formula with $n$ variables has $2^n$ assignments, so exhaustive checking of a formula of length $m$ takes $O(2^n \cdot m)$ time. <em>Evaluating</em> one assignment takes only $O(m)$, but deciding whether <em>any</em> satisfying assignment exists (the SAT problem) is NP-complete (Cook–Levin theorem). No polynomial-time algorithm for it is known.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

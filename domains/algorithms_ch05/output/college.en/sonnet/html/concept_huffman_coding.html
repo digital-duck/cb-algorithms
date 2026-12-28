@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Huffman Coding | Algorithms Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="huffman-coding">Huffman Coding</h2>
+<p><strong>Definition.</strong> Given symbols with frequencies $f_i$, <strong>Huffman coding</strong> builds a binary prefix-free code (no codeword is a prefix of another) that minimizes the total encoded length</p>
+$$B = \sum_i f_i \, d_i,$$
+<p>where $d_i$ is the codeword length of symbol $i$, equal to its depth in a binary tree. The greedy rule is to remove the two lowest-frequency nodes, merge them into a parent whose frequency is their sum, and repeat until one tree remains. With a min-heap, $n$ symbols take $O(n \log n)$ time.</p>
+<p><strong>Worked example.</strong> A 100-character message has frequencies A:45, B:13, C:12, D:16, E:9, F:5.</p>
+<p>| Step | Merge | New frequency | |---|---|---| | 1 | F (5) + E (9) | 14 | | 2 | C (12) + B (13) | 25 | | 3 | {FE} (14) + D (16) | 30 | | 4 | {CB} (25) + {FED} (30) | 55 | | 5 | A (45) + {CBFED} (55) | 100 |</p>
+<p>Label each left branch 0 and each right branch 1, placing the first-listed node on the left:</p>
+<p>A = <code>0</code>, C = <code>100</code>, B = <code>101</code>, F = <code>1100</code>, E = <code>1101</code>, D = <code>111</code></p>
+<p>The total is $B = 224$ bits. As a check, the merged frequencies sum to the same value: $14+25+30+55+100 = 224$.</p>
+<p><strong>Why greedy works.</strong></p>
+<p><em>Theorem:</em> Huffman's algorithm produces an optimal prefix-free code.</p>
+<p><em>Proof sketch:</em> Let $x, y$ be the two rarest symbols. In an optimal tree, exchange them with two sibling leaves at maximum depth. Moving rarer symbols deeper cannot increase $B$, so some optimal tree has $x, y$ as siblings. Replacing them with one symbol $z$, where $f_z = f_x + f_y$, gives</p>
+$$B(T) = B(T') + f_x + f_y.$$
+<p>The added term is fixed, so an optimal $T'$ yields an optimal $T$. Induction on $n$ completes the proof. $\blacksquare$</p>
+<p><strong>Problem-solving application.</strong></p>
+<p><em>Problem:</em> How much space does this code save over a fixed-length code, and what does <code>11000101</code> decode to?</p>
+<p><em>Compression:</em> Six symbols require $\lceil \log_2 6 \rceil = 3$ bits each, or 300 bits in total. Huffman coding saves $76/300 \approx 25.3\%$, excluding the cost of storing the code table.</p>
+<p><em>Decoding:</em> Read bits from the root until reaching a leaf, then restart. The string splits as <code>1100 | 0 | 101</code>, giving <strong>FAB</strong>. The prefix-free property makes this split unambiguous without separators.</p>
+<p><strong>Try it:</strong> If all six frequencies were equal, would every codeword have length 3? Run the merges to see why two symbols can receive 2-bit codes.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch5: Greedy Algorithms (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

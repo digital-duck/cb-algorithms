@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tarjan Low Function | Algorithms Ch07</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="tarjan-low-function">Tarjan Low Function</h2>
+<h3 id="定义">定义</h3>
+<p>对有向图做深度优先搜索（DFS），记 $\mathrm{pre}(v)$ 为顶点 $v$ 的开始时间。<strong>low 值</strong> $\mathrm{low}(v)$ 是从 $v$ 出发，先走零条或多条树边，再走至多一条非树边，所能到达的最小开始时间。它满足递推式：</p>
+$$\mathrm{low}(v)=\min\Big\{\mathrm{pre}(v),\ \min_{v\to w\ \text{非树边}}\mathrm{pre}(w),\ \min_{v\to w\ \text{树边}}\mathrm{low}(w)\Big\}$$
+<p><strong>汇分量</strong>是没有出边通向其他分量的强连通分量。</p>
+<p><strong>定理</strong>：$v$ 是某个汇分量的根（该分量中最先被访问的顶点），当且仅当 $\mathrm{low}(v)=\mathrm{pre}(v)$，且 $v$ 的每个真后代 $w$ 都满足 $\mathrm{low}(w)<\mathrm{pre}(w)$。</p>
+<p><strong>证明</strong>：（必要性）从 $v$ 可达的顶点都是它的后代，故 $\mathrm{low}(v)=\mathrm{pre}(v)$。真后代 $w$ 能回到 $v$，因此必有一条边 $u\to x$ 离开 $w$ 的子树。由 DFS 性质，$\mathrm{pre}(x)<\mathrm{pre}(w)$。</p>
+<p>（充分性）若有边从 $v$ 的子树通向子树外，目标的开始时间必小于 $\mathrm{pre}(v)$，与 $\mathrm{low}(v)=\mathrm{pre}(v)$ 矛盾。所以 $v$ 只能到达自己的后代。每个真后代又能到达开始时间更早的后代，反复进行终将回到 $v$。$\blacksquare$</p>
+<h3 id="例题">例题</h3>
+<p>图的边为 $A\to B,\ B\to A,\ B\to C,\ C\to D,\ D\to E,\ E\to C$。从 $A$ 开始 DFS，非树边是 $B\to A$ 和 $E\to C$。</p>
+<p>| 顶点 | $A$ | $B$ | $C$ | $D$ | $E$ | |---|---|---|---|---|---| | $\mathrm{pre}$ | 1 | 2 | 3 | 4 | 5 | | $\mathrm{low}$ | 1 | 1 | 3 | 3 | 3 |</p>
+<p>$C$ 满足定理的两个条件，所以 $\{C,D,E\}$ 是汇分量。$A$ 虽然也有 $\mathrm{low}=\mathrm{pre}$，但其后代 $C$ 同样如此，因此 $A$ <strong>目前</strong>不是汇分量的根。删去 $\{C,D,E\}$ 后，$\{A,B\}$ 才成为汇分量。</p>
+<h3 id="解题应用-求全部强连通分量">解题应用：求全部强连通分量</h3>
+<p>用一个栈保存尚未归类的顶点。一旦发现分量的根，就弹出整个分量，相当于把它从图中删除。</p>
+<pre><code>def scc(G):                      # G: 邻接表字典
+    pre, low, stack, result = {}, {}, [], []
+    done = set()                 # 已删除的顶点
+
+    def dfs(v):
+        pre[v] = low[v] = len(pre) + 1
+        stack.append(v)
+        for w in G[v]:
+            if w not in pre:     # 树边
+                dfs(w)
+                if w not in done:
+                    low[v] = min(low[v], low[w])
+            elif w not in done:  # 非树边
+                low[v] = min(low[v], pre[w])
+        if low[v] == pre[v]:
+            comp = []
+            while not comp or comp[-1] != v:
+                comp.append(stack.pop())
+            done.update(comp)
+            result.append(comp)
+
+    for v in G:
+        if v not in pre:
+            dfs(v)
+    return result</code></pre>
+<p>每个顶点进出栈各一次，每条边检查一次，故时间复杂度为 $O(V+E)$。输出顺序恰好是分量图的<strong>逆拓扑序</strong>，可直接用于依赖分析，例如先处理被依赖的模块组。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch7: Depth-First Search (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

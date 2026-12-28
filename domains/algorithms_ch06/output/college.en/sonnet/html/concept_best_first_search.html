@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Best First Search | Algorithms Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="best-first-search">Best First Search</h2>
+<p><strong>Best-first search</strong> is whatever-first search in which the "bag" of candidate edges is a priority queue. Start by marking $s$ and inserting every edge leaving it. Then repeatedly remove the best-priority edge $(u,v)$. If $v$ is unvisited, mark it, set $\text{parent}(v)=u$, and insert every edge $(v,x)$ leaving $v$. Otherwise, discard the edge.</p>
+<p>On a connected graph, this builds a spanning tree using $O(E)$ queue operations, for $O(E\log E)$ time with a binary heap.</p>
+<p>The priority rule determines which tree you get. To find shortest paths with weights $w\ge 0$, set $\text{dist}(s)=0$ and give edge $(v,x)$ priority $\text{dist}(v)+w(v,x)$. Always remove the <strong>minimum</strong>. When edge $(u,v)$ first reaches $v$, set $\text{dist}(v)$ to that edge's priority.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>Take undirected edges $sa=4,\ sb=1,\ ab=2,\ ac=5,\ bc=8$, starting at $s$. Each queue entry below is written as edge:priority, with edges oriented away from the visited vertex.</p>
+<p>| Step | Edge removed | Vertex visited | Queue afterward | |---|---|---|---| | Start | none | $s$ (distance 0) | $sb{:}1,\ sa{:}4$ | | 1 | $sb$ | $b$ (distance 1) | $ba{:}3,\ sa{:}4,\ bc{:}9,\ bs{:}2$ | | 2 | $bs$, discarded | none | $ba{:}3,\ sa{:}4,\ bc{:}9$ | | 3 | $ba$ | $a$ (distance 3) | $sa{:}4,\ ab{:}5,\ as{:}7,\ ac{:}8,\ bc{:}9$ |</p>
+<p>The next removals discard $sa$, $ab$, and $as$. Then $ac$ visits $c$ at distance $8$. The shortest-path tree is $sb, ba, ac$.</p>
+<h3 id="why-shortest-paths-are-correct">Why shortest paths are correct</h3>
+<p><strong>Claim:</strong> If all weights are nonnegative, each vertex receives its true shortest distance when first visited.</p>
+<p><strong>Proof:</strong> Suppose all previously visited vertices are correct, and $v$ is visited next with value $d$. Any other $s$-to-$v$ path must leave the visited set through some first edge $(x,y)$. That edge is in the queue, so $\text{dist}(x)+w(x,y)\ge d$. The rest of the path has nonnegative length, so the whole path has length at least $d$. $\blacksquare$</p>
+<p>A negative edge breaks the last step.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem:</strong> Each network link $e$ works independently with probability $p_e\in(0,1]$. Find the most reliable route from $s$ to every reachable node.</p>
+<p><strong>Solution:</strong> A path's reliability is $\prod p_e$. Maximizing this product is the same as minimizing $\sum(-\log p_e)$. So give each link the weight $w(e)=-\log p_e\ge 0$ and run the shortest-path search above.</p>
+<p><strong>Try it:</strong> Suppose $p_{sa}=0.9$, $p_{ab}=0.8$, and $p_{sb}=0.7$. The best route to $b$ is $s\to a\to b$, since $0.9\times 0.8=0.72>0.7$.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch6: Basic Graph Algorithms (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

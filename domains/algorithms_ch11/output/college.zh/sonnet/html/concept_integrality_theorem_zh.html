@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Integrality Theorem | Algorithms Ch11</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="integrality-theorem">Integrality Theorem</h2>
+<p><strong>定义（整数性定理）</strong>：若流网络中每条边的容量 $c(e)$ 都是非负整数，则<strong>存在</strong>一个最大流 $f^<em>$，使每条边上的流量 $f^</em>(e)$ 都是整数，因而最大流值 $|f^*|$ 也是整数。</p>
+<p><strong>证明</strong>（对 Ford–Fulkerson 算法的增广次数作归纳）：</p>
+<li>初始时令 $f=0$，所有残余容量都是整数。</li>
+<li>假设当前流为整数流。任取一条增广路 $P$，其瓶颈值 $\delta=\min_{e\in P}c_f(e)$ 是正整数。沿 $P$ 将正向边流量加 $\delta$、反向边对应的流量减 $\delta$，所得仍是整数流。</li>
+<li>每次增广使 $|f|$ 至少增加 $1$，而 $|f|$ 不超过源点出边容量之和，故算法必然终止。</li>
+<li>终止时不存在增广路，由最大流最小割定理知 $f$ 是最大流。$\qquad\blacksquare$</li>
+<p>算法的运行时间为 $O(E\cdot|f^*|)$。</p>
+<p><strong>注意</strong>：定理只保证整数最大流存在，并不意味着每个最大流都是整数流。例如，设 $s\to v$ 容量为 $1$，$v$ 到 $t$ 有两条路径（分别经 $a$、$b$），各边容量均为 $1$。两条路径各送 $0.5$ 也是最大流。</p>
+<h3 id="例题">例题</h3>
+<p>边容量为：$s\to a:2$，$s\to b:1$，$a\to b:1$，$a\to t:1$，$b\to t:2$。</p>
+<p>| 增广路 | 瓶颈值 $\delta$ | 流值 | |---|---|---| | $s\to a\to b\to t$ | $1$ | $1$ | | $s\to a\to t$ | $1$ | $2$ | | $s\to b\to t$ | $1$ | $3$ |</p>
+<p>割 $(\{s\},V\setminus\{s\})$ 的容量为 $2+1=3$，故流值 $3$ 已是最大，且每条边的流量都是整数。</p>
+<h3 id="解题应用-二分图匹配">解题应用：二分图匹配</h3>
+<p><strong>问题</strong>：甲可做项目 1 或 2，乙只能做项目 1，丙可做项目 2 或 3。每人至多做一个项目，每个项目至多一人。最多能安排几人？</p>
+<p><strong>建模</strong>：连边 $s\to$ 每个学生、学生 $\to$ 可做的项目、每个项目 $\to t$，容量全部设为 $1$。</p>
+<p><strong>关键步骤</strong>：整数性定理保证存在最大流，使每条边的流量只取 $0$ 或 $1$。流量为 $1$ 的“学生→项目”边恰好构成一个匹配；反之，任一匹配也对应一个整数流。因此<strong>最大匹配数等于最大流值</strong>。若没有整数性，“半个学生做某项目”将无法解释。</p>
+<p><strong>求解</strong>：取匹配甲→2、乙→1、丙→3，流值为 $3$，等于源点出边总容量，故为最优。</p>
+<p><strong>练习</strong>：若丙只能做项目 2，答案是多少？（提示：此时项目 3 无人可做，答案为 $2$。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

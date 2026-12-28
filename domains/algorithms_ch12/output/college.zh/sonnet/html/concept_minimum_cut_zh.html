@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minimum Cut | Algorithms Ch12</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="minimum-cut-最小割">Minimum Cut（最小割）</h2>
+<p><strong>定义。</strong> 给定有向网络 $G=(V,E)$，每条边有容量 $c(u,v)\ge 0$，并指定源点 $s$ 与汇点 $t$。一个 <strong>s–t 割</strong> $(S,T)$ 是顶点集的一个划分，满足 $s\in S$、$t\in T$。割的容量为</p>
+$$c(S,T)=\sum_{u\in S,\;v\in T} c(u,v)$$
+<p>注意只计算从 $S$ 指向 $T$ 的边。容量最小的割称为<strong>最小割</strong>。</p>
+<p><strong>最大流最小割定理：</strong> 最大流的值 $|f|$ 等于最小割的容量。</p>
+<p><strong>证明要点：</strong> 任意流都要从 $S$ 跨到 $T$，故 $|f|\le c(S,T)$。当 $f$ 为最大流时，残量网络中不存在增广路。令 $S$ 为从 $s$ 可达的顶点集，则 $t\notin S$；从 $S$ 到 $T$ 的边全部满载，反向边流量为零。因此 $|f|=c(S,T)$。∎</p>
+<p><strong>例题。</strong> 边容量为：$s\to a:10$，$s\to b:8$，$a\to b:5$，$a\to t:4$，$b\to t:9$。</p>
+<p>| $S$ | 割容量 | |---|---| | $\{s\}$ | $10+8=18$ | | $\{s,a\}$ | $8+5+4=17$ | | $\{s,b\}$ | $10+9=19$ | | $\{s,a,b\}$ | $4+9=13$ |</p>
+<p>最小割为 $S=\{s,a,b\}$，容量 13。验证：沿 $s\to a\to t$、$s\to a\to b\to t$、$s\to b\to t$ 分别送流 4、5、4，总流量恰为 13，两者互相证明最优。</p>
+<p><strong>解题应用：任务分配。</strong> 任务 $x,y$ 要分配到处理器 A 或 B。$x$ 在 A、B 上的成本为 6、3；$y$ 为 2、7。若两任务分开，另付通信成本 2。</p>
+<p>建模：令 $s$ 代表 A，$t$ 代表 B，$S$ 侧的任务在 A 上运行。</p>
+<li>$s\to v$ 的容量设为 $v$ 在 <strong>B</strong> 上的成本（$v$ 落在 $T$ 侧时该边被割）。</li>
+<li>$v\to t$ 的容量设为 $v$ 在 <strong>A</strong> 上的成本。</li>
+<li>$x$ 与 $y$ 之间双向各连容量 2 的边。</li>
+<p>这样，割容量恰好等于分配总成本。最小割为 $S=\{s,y\}$，容量 $3+2+2=7$，即 $x$ 放在 B、$y$ 放在 A。</p>
+<p>任务很多时，枚举需检查 $2^n$ 种分配；求最大流则可在多项式时间内解决（Edmonds–Karp 算法为 $O(VE^2)$）。求出最大流后，在残量网络中从 $s$ 做一次搜索，即可得到最小割。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch12: Applications of Flows and Cuts (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

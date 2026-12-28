@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bounded Edge Dp Recurrence | Algorithms Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="bounded-edge-dp-recurrence">Bounded Edge Dp Recurrence</h2>
+<p><strong>定义。</strong> 设有向图 $G=(V,E)$，边权为 $w$，$n=|V|$。记 $\text{dist}(u,v,l)$ 为从 $u$ 到 $v$、<strong>至多使用 $l$ 条边</strong>的最短路径长度。</p>
+<p>若直接写 $\text{dist}(u,v)=\min_{(x,v)\in E}\{\text{dist}(u,x)+w(x,v)\}$，图中有环时子问题会相互依赖，递归可能永不终止。加入边数上限 $l$ 即可打破循环：</p>
+$$
+\text{dist}(u,v,0)=\begin{cases}0, & u=v\\ \infty, & u\ne v\end{cases}
+$$
+$$
+\text{dist}(u,v,l)=\min\Big\{\text{dist}(u,v,l-1),\ \min_{(x,v)\in E}\big[\text{dist}(u,x,l-1)+w(x,v)\big]\Big\}
+$$
+<p><strong>正确性。</strong> 对 $l$ 作归纳：最优路径要么至多用 $l-1$ 条边，要么恰好用 $l$ 条边。后一种情况下，设最后一条边为 $(x,v)$，则其前段必是至多 $l-1$ 条边的最短路径。每次递归 $l$ 都严格减小，所以必然终止。</p>
+<p><strong>定理。</strong> 若从 $u$ 出发无法到达任何负环，则最短距离等于 $\text{dist}(u,v,n-1)$。 <strong>证明：</strong> 至少含 $n$ 条边的路径必重复经过某个顶点，即含有环；该环权值非负，删去后路径不会变长。$\blacksquare$</p>
+<p><strong>例题。</strong> 边为 $s\to a\,(4)$、$s\to b\,(5)$、$b\to a\,(-3)$、$a\to t\,(2)$、$t\to b\,(2)$。求从 $s$ 出发的距离：</p>
+<p>| $l$ | $s$ | $a$ | $b$ | $t$ | |---|---|---|---|---| | 0 | 0 | ∞ | ∞ | ∞ | | 1 | 0 | 4 | 5 | ∞ | | 2 | 0 | 2 | 5 | 6 | | 3 | 0 | 2 | 5 | 4 |</p>
+<p>图中虽有环 $a\to t\to b\to a$，但其权值为 $1>0$，故第 3 行就是最终答案。</p>
+<p><strong>解题应用。</strong> “最多中转 $k$ 次的最便宜航班”即求 $\text{dist}(s,t,k+1)$。上例中，中转 1 次的最低价为 6，中转 2 次则为 4。</p>
+<pre><code>def bounded_dist(V, edges, s, L):
+    d = {v: float('inf') for v in V}
+    d[s] = 0
+    for _ in range(L):
+        new = d.copy()          # 只能读取上一层
+        for x, v, w in edges:
+            new[v] = min(new[v], d[x] + w)
+        d = new
+    return d</code></pre>
+<p>注意：若原地更新数组，一轮内可能连续走多条边，从而破坏边数限制。</p>
+<p>时间复杂度为 $O(L(n+m))$（$m=|E|$），空间为 $O(n)$。取 $L=n-1$ 即得 <strong>Bellman–Ford 算法</strong>的分层形式。若第 $n$ 轮仍有距离下降，则说明存在从 $s$ 可达的负环。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch10: All-Pairs Shortest Paths (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

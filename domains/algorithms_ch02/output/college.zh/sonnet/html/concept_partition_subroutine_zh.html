@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Partition Subroutine | Algorithms Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="partition-subroutine">Partition Subroutine</h2>
+<p><strong>定义</strong>　划分子程序（partition）在子数组 $A[p..r]$ 中选定一个主元（pivot）$x$，原地重排元素，并返回下标 $q$，使得 $A[q]=x$，且</p>
+$$A[p..q-1]\le x< A[q+1..r].$$
+<p>划分后主元已处于最终排序位置，但左右两部分内部不一定有序。</p>
+<p>常用的 Lomuto 方案取 $x=A[r]$：</p>
+<pre><code>def partition(A, p, r):
+    x, i = A[r], p - 1
+    for j in range(p, r):
+        if A[j] &lt;= x:
+            i += 1
+            A[i], A[j] = A[j], A[i]
+    A[i+1], A[r] = A[r], A[i+1]
+    return i + 1</code></pre>
+<p><strong>正确性</strong>　循环不变式：每次迭代开始时，$A[p..i]$ 中元素均 $\le x$，$A[i+1..j-1]$ 中元素均 $>x$。初始时两段皆空，不变式成立。若 $A[j]>x$，右段扩展一格；若 $A[j]\le x$，交换使左段扩展一格，右段整体后移。循环结束时 $j=r$，再把主元换到 $i+1$，即得所需划分。∎</p>
+<p>每个元素只比较一次，故时间为 $\Theta(n)$（$n=r-p+1$），额外空间为 $O(1)$。</p>
+<p><strong>例题</strong>　对 $A=[7,2,8,1,5,3,6,4]$（下标 $0$–$7$）划分，主元为 $4$。</p>
+<p>| 处理的元素 | 交换后的数组 | $i$ | |---|---|---| | $2$ | $[2,7,8,1,5,3,6,4]$ | $0$ | | $1$ | $[2,1,8,7,5,3,6,4]$ | $1$ | | $3$ | $[2,1,3,7,5,8,6,4]$ | $2$ | | 放置主元 | $[2,1,3,4,5,8,6,7]$ | 返回 $3$ |</p>
+<p><strong>解题应用：快速选择</strong>　求上述数组的第 $6$ 小元素（排序后下标为 $5$），无需完整排序：</p>
+<li>首次划分得 $q=3<5$，只需处理下标 $4$–$7$ 的 $[5,8,6,7]$。</li>
+<li>以 $7$ 为主元，得 $[5,6,7,8]$，$q=6>5$，转向下标 $4$–$5$ 的 $[5,6]$。</li>
+<li>以 $6$ 为主元，得 $q=5$，答案为 $6$。</li>
+<p><strong>复杂度分析</strong>　若每次划分大致均衡，快速选择满足 $T(n)=T(n/2)+\Theta(n)=\Theta(n)$。若主元总是最大或最小值，则 $T(n)=T(n-1)+\Theta(n)=\Theta(n^2)$。随机选取主元并将其换到末尾，在元素互异时可使期望时间为 $\Theta(n)$。</p>
+<p><strong>练习提示</strong>　若所有元素都相等，上述代码返回 $q=r$，会导致最坏情况。可改用三路划分，将数组分为 $<x$、$=x$、$>x$ 三段。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch2: Recursion (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

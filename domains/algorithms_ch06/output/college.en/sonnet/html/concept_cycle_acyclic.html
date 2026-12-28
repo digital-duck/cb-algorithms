@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cycle Acyclic | Algorithms Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-algorithms/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="cycle-acyclic">Cycle Acyclic</h2>
+<p><strong>Definition.</strong> In a simple undirected graph, a <strong>cycle</strong> is a closed walk</p>
+$$v_0, v_1, \dots, v_{k-1}, v_0, \qquad k \ge 3,$$
+<p>whose vertices $v_0, \dots, v_{k-1}$ are all distinct and whose consecutive vertices are joined by edges. A graph containing no cycle is <strong>acyclic</strong>, also called a <strong>forest</strong>. A connected forest is a <strong>tree</strong>.</p>
+<p><strong>Theorem.</strong> A graph with $n$ vertices, $m$ edges, and $c$ connected components is acyclic if and only if $m = n - c$.</p>
+<p><em>Proof.</em> Start with $n$ isolated vertices and add the edges one at a time. Each edge either merges two components or joins two vertices already in the same component. In the second case, a path already connects its endpoints, so the new edge closes a cycle. Conversely, if the graph has a cycle, the last edge of that cycle to be added is of this second kind. Each merge lowers the component count by 1, so exactly $n - c$ edges are merges. The graph is acyclic precisely when every edge is a merge, that is, when $m = n - c$. $\blacksquare$</p>
+<p><strong>Worked example.</strong> Let the vertices be $A$ through $F$, with edges $AB, BC, CA, CD, DE$.</p>
+<pre class="mermaid">graph LR
+    A((A)) --- B((B))
+    B --- C((C))
+    C --- A
+    C --- D((D))
+    D --- E((E))
+    F((F))</pre>
+<p><em>A graph with two components: triangle ABC makes it cyclic, while F is isolated.</em></p>
+<p>Here $n = 6$, $m = 5$, and $c = 2$. Since $n - c = 4 < 5$, the graph is not acyclic. There is one surplus edge, caused by the cycle $A, B, C, A$. Deleting any one edge of that triangle leaves a forest. Deleting $CD$ would not, because the triangle would remain.</p>
+<p><strong>Problem-solving application.</strong> A network has links added in the order $12, 34, 23, 14, 45$. Which link first creates a redundant loop?</p>
+<p>Track the groups of connected vertices:</p>
+<p>| Link | Endpoints already connected? | Groups afterward | |---|---|---| | $12$ | No | $\{1,2\}, \{3\}, \{4\}, \{5\}$ | | $34$ | No | $\{1,2\}, \{3,4\}, \{5\}$ | | $23$ | No | $\{1,2,3,4\}, \{5\}$ | | $14$ | <strong>Yes</strong> | unchanged |</p>
+<p>Link $14$ creates the cycle $1,2,3,4,1$. This method is <strong>union-find</strong> cycle detection. With path compression and union by rank, processing $m$ edges on $n$ vertices takes $O(n + m\,\alpha(n))$ time, where the inverse Ackermann function $\alpha(n)$ is at most 4 for any practical input. Kruskal's minimum spanning tree algorithm uses this test to reject edges that would form cycles.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch6: Basic Graph Algorithms (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

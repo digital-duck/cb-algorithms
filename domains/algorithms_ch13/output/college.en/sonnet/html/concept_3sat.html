@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3Sat | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="3sat">3Sat</h2>
+<p><strong>Definition.</strong> A <em>literal</em> is a Boolean variable $x$ or its negation $\neg x$. A formula is in <strong>3CNF</strong> if it is an AND of clauses, each an OR of exactly three literals. The decision problem is</p>
+$$\text{3SAT} = \{\varphi \mid \varphi \text{ is a satisfiable 3CNF formula}\}.$$
+<p>A formula is <em>satisfiable</em> if some true/false assignment makes every clause true.</p>
+<p><strong>Worked example.</strong> Consider</p>
+$$\varphi = (x_1 \lor x_2 \lor \neg x_3) \land (\neg x_1 \lor x_2 \lor x_3) \land (\neg x_1 \lor \neg x_2 \lor \neg x_3).$$
+<p>Try $x_1 = T$. The second clause now needs $x_2$ or $x_3$, so choose $x_2 = T$. The third clause then forces $x_3 = F$. The first clause is already true, so $(T, T, F)$ satisfies $\varphi$.</p>
+<p>Checking an assignment against $m$ clauses takes $O(m)$ time, so 3SAT is in NP. Finding one by brute force may require trying all $2^n$ assignments of $n$ variables.</p>
+<p><strong>Theorem.</strong> 3SAT is NP-complete.</p>
+<p>The key step is reducing SAT in CNF, which is NP-complete by the Cook–Levin theorem, to 3SAT in polynomial time.</p>
+<p><strong>Problem-solving application: splitting a long clause.</strong> Convert $C = (a \lor b \lor c \lor d \lor e)$ to 3CNF. Introduce fresh variables $y_1, y_2$ and chain the pieces:</p>
+$$C' = (a \lor b \lor y_1) \land (\neg y_1 \lor c \lor y_2) \land (\neg y_2 \lor d \lor e).$$
+<p><em>Why it works:</em></p>
+<li>If $C$ is true, some original literal is true. Set the $y_i$ to $T$ before the clause containing that literal and to $F$ from that clause onward. Every clause in $C'$ is then satisfied.</li>
+<li>If all of $a, \dots, e$ are false, $C'$ requires $y_1$, then $y_1 \rightarrow y_2$, then $\neg y_2$. This is a contradiction.</li>
+<p>Thus $C'$ is satisfiable exactly when $C$ can be satisfied. The two formulas are <em>equisatisfiable</em>, not logically equivalent, because $C'$ has new variables.</p>
+<p>In general, a clause with $k > 3$ literals becomes $k-2$ clauses using $k-3$ new variables, so the formula grows only linearly. Short clauses can be padded. For example, $(a \lor b)$ becomes</p>
+$$(a \lor b \lor z) \land (a \lor b \lor \neg z).$$
+<p>A one-literal clause can be padded the same way with two fresh variables, giving four clauses.</p>
+<p><strong>Using the result.</strong> To show that a new problem $B$ is NP-hard, reduce 3SAT <em>to</em> $B$, typically by building one "gadget" per variable and per clause. The fixed clause size keeps these gadgets simple. Note that the threshold matters: 2SAT is solvable in linear time, while 3SAT has no known polynomial-time algorithm.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

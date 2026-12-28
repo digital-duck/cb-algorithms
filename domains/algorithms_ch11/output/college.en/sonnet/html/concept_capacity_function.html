@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Capacity Function | Algorithms Ch11</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-algorithms/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="capacity-function">Capacity Function</h2>
+<p><strong>Definition.</strong> Consider a directed graph $G=(V,E)$ with a designated start vertex $s$ (the source) and end vertex $t$ (the sink). A <strong>capacity function</strong> $c: V\times V \to \mathbb{R}_{\ge 0}$ assigns each edge $(u,v)\in E$ a non-negative limit $c(u,v)$, with $c(u,v)=0$ when $(u,v)\notin E$.</p>
+<p>Read $c(u,v)$ as the most that edge can carry from $u$ to $v$, such as litres per second through a pipe or gigabits per second over a link. Direction matters, so $c(u,v)$ and $c(v,u)$ may differ. Capacity is fixed input data describing the network, not something you choose.</p>
+<pre class="mermaid">flowchart LR
+    s((s)) -->|10| a((a))
+    s -->|5| b((b))
+    a -->|4| b
+    a -->|6| t((t))
+    b -->|8| t</pre>
+<p><em>A directed network with each edge labelled by its capacity.</em></p>
+<p><strong>Worked example.</strong> In the network above, $c(s,a)=10$ and $c(a,b)=4$, while $c(b,a)=0$ because there is no edge from $b$ to $a$.</p>
+<p>A route from $s$ to $t$ can carry no more than its smallest edge capacity, since every unit sent along it must pass through every edge. Therefore:</p>
+<li>$s\to a\to t$ is limited to $\min(10,6)=6$.</li>
+<li>$s\to b\to t$ is limited to $\min(5,8)=5$.</li>
+<li>$s\to a\to b\to t$ is limited to $\min(10,4,8)=4$.</li>
+<p>These limits apply to each route on its own. Routes that share an edge also share its capacity, so you cannot simply add the three numbers. If 6 units use $s\to a\to t$, edge $(s,a)$ has $10-6=4$ units left for $s\to a\to b\to t$. After 5 units use $s\to b\to t$, edge $(b,t)$ has $8-5=3$ left, so the third route can now carry only $\min(4,4,3)=3$. Together the routes deliver $6+5+3=14$ units.</p>
+<p><strong>Problem-solving application.</strong> Can this network deliver 16 units from $s$ to $t$? You can answer without testing any routes. Everything leaving $s$ uses $(s,a)$ or $(s,b)$, so at most $10+5=15$ units can depart. Everything arriving at $t$ uses $(a,t)$ or $(b,t)$, so at most $6+8=14$ units can arrive. A target of 16 is impossible, and the 14 units found above are the best possible.</p>
+<p>This also guides upgrades. Raising $c(s,a)$ does not increase delivery, because the edges into $t$ still total 14. Raising $c(a,t)$ from 6 to 7 allows 15 units: 7 along $s\to a\to t$, 5 along $s\to b\to t$, and 3 along $s\to a\to b\to t$. Raising it further gains nothing, since only 15 units can leave $s$.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

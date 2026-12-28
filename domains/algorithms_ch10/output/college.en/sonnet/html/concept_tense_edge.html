@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tense Edge | Algorithms Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-algorithms/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="tense-edge">Tense Edge</h2>
+<p><strong>Definition.</strong> Let $G=(V,E)$ be a directed graph with weight function $w$, and let $s$ be a source vertex. A shortest-path algorithm keeps a tentative distance $\text{dist}(v)$ for each vertex. This value is either $\infty$ or the length of some actual path from $s$ to $v$. An edge $u \to v$ is <strong>tense</strong> if</p>
+$$\text{dist}(u) + w(u \to v) < \text{dist}(v).$$
+<p>A tense edge is proof that $\text{dist}(v)$ is too large: going to $u$ and then crossing the edge is shorter. <strong>Relaxing</strong> the edge repairs this by setting $\text{dist}(v) \leftarrow \text{dist}(u) + w(u \to v)$ and $\text{pred}(v) \leftarrow u$.</p>
+<p><strong>Theorem.</strong> Suppose every vertex is reachable from $s$ and there are no negative cycles. Then $\text{dist}(v)$ equals the true distance $\delta(v)$ for all $v$ if and only if $\text{dist}(s)=0$ and no edge is tense.</p>
+<p><em>Proof.</em> If the distances are correct, a tense edge would give a path shorter than the shortest one, which is impossible. Conversely, take a shortest path $s=v_0, v_1, \dots, v_k=v$. No edge is tense, so $\text{dist}(v_i) \le \text{dist}(v_{i-1}) + w(v_{i-1} \to v_i)$. Summing these inequalities gives $\text{dist}(v) \le \delta(v)$. Since $\text{dist}(v)$ is the length of a real path, $\text{dist}(v) \ge \delta(v)$. $\blacksquare$</p>
+<p><strong>Worked example.</strong> Take edges $s\to a$ (4), $s\to b$ (1), $b\to a$ (2), and $a\to c$ (5). Start with $\text{dist}(s)=0$ and all other distances $\infty$.</p>
+<p>| Relax | Tension test | Update | |---|---|---| | $s\to a$ | $0+4<\infty$ | $\text{dist}(a)=4$ | | $s\to b$ | $0+1<\infty$ | $\text{dist}(b)=1$ | | $a\to c$ | $4+5<\infty$ | $\text{dist}(c)=9$ | | $b\to a$ | $1+2<4$ | $\text{dist}(a)=3$ |</p>
+<p>Now $a\to c$ is tense <strong>again</strong>, since $3+5<9$. Relaxing it gives $\text{dist}(c)=8$. No tense edges remain, so all distances are optimal.</p>
+<pre class="mermaid">graph LR
+    s((s: 0)) -->|4| a((a: 3))
+    s -->|1| b((b: 1))
+    b -->|2| a
+    a -->|5| c((c: 8))</pre>
+<p><em>Final distances: the shortest path to c is s → b → a → c.</em></p>
+<p><strong>Problem-solving application.</strong> Tension gives you a certificate checker. To verify claimed distances, test every edge once, in $O(E)$ time, instead of recomputing shortest paths. You must also confirm $\text{dist}(s)=0$ and that each finite value is achieved by a real path, for example through the $\text{pred}$ pointers.</p>
+<p>It also unifies algorithms, which differ mainly in the order they relax edges:</p>
+<li><strong>Dijkstra</strong> processes the closest unfinished vertex first (nonnegative weights).</li>
+<li><strong>Bellman–Ford</strong> sweeps all edges $V-1$ times. If an edge is still tense afterward, a negative cycle is reachable from $s$.</li>
+<li><strong>DAG shortest paths</strong> follow topological order, relaxing each edge once.</li>
+<p><strong>Try it:</strong> Someone claims $\text{dist}(s,a,b,c)=(0,3,1,9)$ for the graph above. Which edge exposes the error? (Check $a\to c$: $3+5<9$.)</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch10: All-Pairs Shortest Paths (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

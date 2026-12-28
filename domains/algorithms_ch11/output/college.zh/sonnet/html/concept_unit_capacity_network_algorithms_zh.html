@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit Capacity Network Algorithms | Algorithms Ch11</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="unit-capacity-network-algorithms">Unit Capacity Network Algorithms</h2>
+<p><strong>定义。</strong> 若流网络中每条边的容量都是 $1$，则称其为<strong>单位容量网络</strong>。记顶点数为 $n$，边数为 $m$。在这类网络上，Dinic 算法有远优于一般情形的复杂度。算法分阶段进行：每个阶段用 BFS 构造分层图，再用 DFS 求出一个<strong>阻塞流</strong>。</p>
+<p><strong>定理。</strong> 单位容量网络上，Dinic 算法的运行时间为 $O(m^{3/2})$。</p>
+<p><strong>证明。</strong></p>
+<li><strong>每阶段 $O(m)$：</strong> 一条增广路上的边会全部饱和，可立即从分层图中删除；走入死胡同的边也同样删除。因此每条边在一个阶段内只被处理常数次。</li>
+<li><strong>阶段数 $O(\sqrt m)$：</strong> 每个阶段都使残量网络中的 $s$–$t$ 距离严格增大，所以 $d$ 个阶段后距离大于 $d$。此时残量网络的总容量仍为 $m$，剩余流可分解为若干条路径，每条长度超过 $d$，且不重复占用容量，故剩余流量至多为 $m/d$。之后每阶段至少增广 $1$，总阶段数不超过 $d+m/d$。取 $d=\sqrt m$，即得 $2\sqrt m$。$\qquad\blacksquare$</li>
+<p>若除 $s,t$ 外每个顶点的入度或出度为 $1$（如二分图匹配网络），则剩余增广路的内部顶点互不相交，剩余流量至多为 $n/d$，总时间改进为 $O(m\sqrt n)$。这就是 <strong>Hopcroft–Karp 算法</strong>的复杂度。</p>
+<p><strong>例题。</strong> 左部为 $\{a,b\}$，右部为 $\{x,y\}$，可匹配边为 $ax, ay, bx$。添加源点 $s$ 和汇点 $t$，所有边容量为 $1$。</p>
+<li><strong>阶段 1：</strong> 最短路长度为 $3$。DFS 先找到 $s\to a\to x\to t$。此时 $x\to t$ 已饱和，$b$ 无路可走，阻塞流值为 $1$。</li>
+<li><strong>阶段 2：</strong> 残量网络中有反向边 $x\to a$，得到长度为 $5$ 的增广路 $s\to b\to x\to a\to y\to t$。</li>
+<p>最大流为 $2$，对应匹配 $\{bx, ay\}$。第二条路径通过反向边“撤销”了原先的选择 $ax$。</p>
+<p><strong>解题应用。</strong> 某平台有 $10^4$ 名求职者和 $10^4$ 个岗位，共 $10^5$ 条“胜任”关系，求最多能安排多少人（每人一岗，每岗一人）。</p>
+<li><strong>建模：</strong> $s$ 连向每位求职者，胜任关系由人指向岗位，每个岗位连向 $t$。</li>
+<li><strong>估算：</strong> 普通 Ford–Fulkerson 的上界为 $O(m\cdot|f^*|)\approx 10^5\times10^4=10^9$。Hopcroft–Karp 的量级约为 $2\sqrt{2\times10^4}\times10^5\approx 3\times10^7$，上界缩小约 $30$ 倍。</li>
+<p><strong>练习：</strong> 如何求有向图中从 $s$ 到 $t$ 的最多边不相交路径数？提示：令每条边容量为 $1$，最大流值即为答案。若还要求路径的内部顶点不相交，可将每个顶点 $v$ 拆成 $v_{\text{in}}\to v_{\text{out}}$，该边容量设为 $1$。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

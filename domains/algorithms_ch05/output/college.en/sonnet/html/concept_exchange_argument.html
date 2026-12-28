@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exchange Argument | Algorithms Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-algorithms/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="exchange-argument">Exchange Argument</h2>
+<p><strong>Definition.</strong> An <strong>exchange argument</strong> proves that a greedy algorithm is optimal. Take any optimal solution $O$ and compare it with the greedy solution $G$. If they differ, swap part of $O$ for part of $G$ so that the result (1) is still feasible, (2) is no worse than $O$, and (3) agrees with $G$ in more places. Since only finitely many disagreements exist, repeating the swap turns $O$ into $G$ without loss of quality, so $G$ is optimal.</p>
+<p><strong>Worked example: minimizing lateness.</strong> Jobs run one at a time on a single machine starting at time $0$. Job $i$ takes $t_i$ time and has deadline $d_i$. If it finishes at $f_i$, its lateness is $\ell_i = \max(0, f_i - d_i)$. We want to minimize $L = \max_i \ell_i$. The greedy rule is <strong>Earliest Deadline First</strong> (EDF): schedule jobs in increasing order of $d_i$.</p>
+<p><strong>Theorem.</strong> EDF minimizes $L$.</p>
+<p><strong>Proof.</strong> Some optimal schedule $O$ has no idle time, because removing gaps never increases lateness. An <em>inversion</em> is a pair where job $i$ runs before job $j$ although $d_i > d_j$. If $O$ has any inversion, it has an <em>adjacent</em> one.</p>
+<p>Swap that adjacent pair. Other jobs keep their finish times. Job $j$ now finishes earlier, so its lateness cannot increase. Job $i$ now finishes at $f_j$, the old finish time of $j$. Its new lateness is</p>
+$$\max(0, f_j - d_i) \le \max(0, f_j - d_j) = \ell_j,$$
+<p>since $d_i > d_j$. So $L$ does not increase, and the swap removes exactly one inversion. At most $\binom{n}{2}$ swaps give an optimal schedule with no inversions. Such schedules differ from EDF only in the order of equal-deadline jobs, which does not change $L$. $\blacksquare$</p>
+<pre class="mermaid">flowchart LR
+    A["Optimal schedule O"] --> B{"Adjacent inversion?"}
+    B -- Yes --> C["Swap the pair: L does not increase"]
+    C --> D["One fewer inversion"]
+    D --> E{"Any inversions left?"}
+    E -- Yes --> C
+    E -- No --> F["Matches greedy: greedy is optimal"]
+    B -- No --> F</pre>
+<p><em>The exchange process repeatedly removes inversions until the optimal schedule matches the greedy one.</em></p>
+<p><strong>Problem-solving application.</strong> Now minimize the <em>sum</em> of completion times $\sum_i f_i$. Guess the greedy rule: shortest job first. To test it, suppose adjacent jobs $a, b$ run in that order with $t_a > t_b$, starting at time $s$. Only their two completion times can change:</p>
+<li>Before: $(s + t_a) + (s + t_a + t_b)$</li>
+<li>After: $(s + t_b) + (s + t_b + t_a)$</li>
+<p>The difference, before minus after, is $t_a - t_b > 0$. Every such swap strictly improves the schedule, so an optimal schedule must be sorted by $t_i$.</p>
+<p><strong>Strategy.</strong> Define the greedy order, pick an adjacent violation, and compute only what the swap changes. If you find a swap that makes things worse, you may have found a counterexample to the greedy rule.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch5: Greedy Algorithms (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

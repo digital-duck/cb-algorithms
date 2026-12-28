@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sat | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="sat">Sat</h2>
+<p><strong>Definition.</strong> The Boolean satisfiability problem (<strong>SAT</strong>) asks: given a Boolean formula $\varphi$ over variables $x_1,\dots,x_n$, is there an assignment of True/False values that makes $\varphi$ True? If so, $\varphi$ is <em>satisfiable</em>. Otherwise it is <em>unsatisfiable</em>.</p>
+<p>SAT solvers usually expect <strong>conjunctive normal form (CNF)</strong>: an AND ($\land$) of <em>clauses</em>, each an OR ($\lor$) of <em>literals</em> (a variable or its negation $\neg x$). Every clause needs at least one true literal.</p>
+<p><strong>Worked example.</strong> Decide whether this formula is satisfiable:</p>
+$$\varphi=(x_1\lor x_2)\land(\neg x_1\lor x_3)\land(\neg x_2\lor\neg x_3)\land(x_1\lor\neg x_3)$$
+<p>Guess a value, then follow its forced consequences.</p>
+<li>Try $x_1=\text{T}$. The second clause now forces $x_3=\text{T}$.</li>
+<li>With $x_3=\text{T}$, the third clause forces $x_2=\text{F}$.</li>
+<li>The first and fourth clauses contain $x_1$, so they are already true.</li>
+<p>Thus $(x_1,x_2,x_3)=(\text{T},\text{F},\text{T})$ satisfies $\varphi$. Step-by-step forcing of this kind is called <strong>unit propagation</strong>. Combined with backtracking after contradictions, it forms the core of the DPLL algorithm.</p>
+<p><strong>Complexity.</strong> Checking a proposed assignment takes time linear in the formula's length, so SAT is in <strong>NP</strong>. Trying all assignments takes up to $2^n$ checks.</p>
+<p><strong>Theorem (Cook–Levin).</strong> SAT is NP-complete.</p>
+<p><em>Proof idea:</em> membership in NP follows from the fast check above. For hardness, take any NP problem and its polynomial-time verifier. One can build a polynomial-size formula whose variables describe each step of the verifier's computation. The formula is satisfiable exactly when some certificate makes the verifier accept.</p>
+<p>Consequently, a polynomial-time algorithm for SAT would prove $\mathsf{P}=\mathsf{NP}$. No such algorithm is known.</p>
+<p><strong>Problem-solving application.</strong> Can exams $A$, $B$, and $C$ fit into two time slots if every pair shares a student?</p>
+<p>Let $a$ mean "exam $A$ is in the morning," and define $b$ and $c$ similarly. Each conflicting pair must differ, so for $A$ and $B$:</p>
+$$(a\lor b)\land(\neg a\lor\neg b)$$
+<p>Add the matching clauses for pairs $(b,c)$ and $(a,c)$. The first two constraints give $a\neq b$ and $b\neq c$, which force $a=c$. This contradicts $a\neq c$, so the formula is <strong>unsatisfiable</strong>: a third slot is required.</p>
+<p>The general strategy is to choose variables for decisions, write clauses for constraints, and let a solver search. Although SAT is hard in the worst case, modern solvers often handle very large, structured instances in hardware verification and planning.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

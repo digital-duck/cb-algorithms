@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Negative Cycle | Algorithms Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-algorithms/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="negative-cycle">Negative Cycle</h2>
+<p><strong>Definition.</strong> In a weighted directed graph with weight function $w$, a <strong>negative cycle</strong> is a cycle $C = (v_0, v_1, \dots, v_k = v_0)$ whose total weight is negative:</p>
+$$w(C) = \sum_{i=1}^{k} w(v_{i-1}, v_i) < 0$$
+<p>Individual negative edges are not the problem; only the cycle's sum matters.</p>
+<p><strong>Why shortest paths break.</strong> Suppose a walk from $s$ to $t$ can visit a vertex on $C$, and let $P$ be its weight. Going around the cycle $n$ extra times gives weight $P + n\cdot w(C)$, which tends to $-\infty$ as $n \to \infty$. No minimum exists, so we write $\delta(s,t) = -\infty$.</p>
+<p><strong>Detection theorem (Bellman–Ford).</strong> Initialize $d[s]=0$ and all other $d[v]=\infty$. Relax every edge $|V|-1$ times using $d[v] \leftarrow \min(d[v],\, d[u]+w(u,v))$. A negative cycle is reachable from $s$ if and only if some edge can still be relaxed.</p>
+<p><em>Proof.</em> If no such cycle is reachable, every shortest path is simple, with at most $|V|-1$ edges, so all distances have converged. Conversely, suppose a reachable cycle admits no further relaxation. Then $d[v_i] \le d[v_{i-1}] + w(v_{i-1},v_i)$ for every edge on it. Summing around the cycle cancels the $d$ terms, leaving $0 \le w(C)$. So a negative cycle must always have a relaxable edge. $\blacksquare$</p>
+<p><strong>Worked example.</strong> Take edges $s\to a$ (4), $a\to b$ (2), $b\to c$ (−5), $c\to a$ (1).</p>
+<pre class="mermaid">graph LR
+    s((s)) -->|4| a((a))
+    a -->|2| b((b))
+    b -->|-5| c((c))
+    c -->|1| a</pre>
+<p><em>The cycle a → b → c → a has total weight −2.</em></p>
+<p>With $|V|=4$, run three passes in the listed edge order. The value of $d[a]$ after each pass is $2, 0, -2$. A fourth check finds that $a \to b$ still relaxes, since $d[a]+2 = 0 < d[b] = 2$. This confirms a negative cycle.</p>
+<p><strong>Problem-solving application: currency arbitrage.</strong> Let $r_{uv}$ be the exchange rate from currency $u$ to $v$. A trading loop profits when $\prod r_{uv} > 1$. Set $w(u,v) = -\ln r_{uv}$. Then</p>
+$$\prod r_{uv} > 1 \iff \sum -\ln r_{uv} < 0,$$
+<p>so arbitrage is exactly a negative cycle. For rates USD→EUR 0.9, EUR→GBP 0.9, GBP→USD 1.25, the product is $1.0125$, a 1.25% gain per loop before fees.</p>
+<p>Bellman–Ford finds such loops in $O(VE)$ time. To recover the cycle itself, store predecessors, start at the vertex updated by the extra relaxation, follow predecessors $|V|$ times to land inside the cycle, then trace until a vertex repeats.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch10: All-Pairs Shortest Paths (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

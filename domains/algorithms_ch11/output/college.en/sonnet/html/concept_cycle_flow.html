@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cycle Flow | Algorithms Ch11</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="cycle-flow">Cycle Flow</h2>
+<p><strong>Definition.</strong> Let $G=(V,E)$ be a directed graph with source $s$ and sink $t$, and let $C$ be a simple directed cycle in $G$. The <strong>cycle flow</strong> of $C$ is the function</p>
+$$
+f_C(e)=\begin{cases}1 & \text{if } e\in C,\\ 0 & \text{otherwise.}\end{cases}
+$$
+<p>More generally, $\gamma f_C$ sends $\gamma \ge 0$ units around $C$. It respects edge capacities $c(e)$ exactly when $\gamma \le \min_{e\in C} c(e)$.</p>
+<p>The <strong>value</strong> of a flow $f$ is the net flow out of the source:</p>
+$$
+|f| = \sum_{w:(s,w)\in E} f(s,w)\;-\sum_{u:(u,s)\in E} f(u,s).
+$$
+<p><strong>Theorem.</strong> $\gamma f_C$ is an $(s,t)$-flow of value $0$.</p>
+<p><strong>Proof.</strong> A vertex on $C$ has exactly one incoming and one outgoing cycle edge, each carrying $\gamma$. A vertex off $C$ has neither. So every vertex has net outflow $0$. This gives conservation at all vertices other than $s$ and $t$, and also shows $|\gamma f_C|=0$, even if $C$ passes through $s$. $\qquad\blacksquare$</p>
+<p>Intuitively, a cycle flow only circulates material; it delivers nothing from $s$ to $t$.</p>
+<p><strong>Worked example.</strong> A flow $f$ has these edge values:</p>
+<p>| Edge | $(s,a)$ | $(a,b)$ | $(b,t)$ | $(b,d)$ | $(d,a)$ | |---|---|---|---|---|---| | $f(e)$ | 3 | 5 | 3 | 2 | 2 |</p>
+<p>Conservation holds: $a$ receives $3+2=5$ and sends $5$, $b$ receives $5$ and sends $3+2$, and $d$ receives and sends $2$. The value is $|f|=3$.</p>
+<p>The edges $a\to b\to d\to a$ form a cycle $C$ carrying positive flow.</p>
+<p><strong>Problem-solving application: cycle cancelling.</strong> <em>Problem:</em> remove the wasted circulation from $f$ without changing its value.</p>
+<li>Find the bottleneck: $\gamma=\min\{f(a,b),f(b,d),f(d,a)\}=\min\{5,2,2\}=2$.</li>
+<li>Define $f' = f-\gamma f_C$.</li>
+<li>The new values are $f'(a,b)=3$, $f'(b,d)=0$, and $f'(d,a)=0$. Other edges are unchanged.</li>
+<p>Since flow conservation and value are linear,</p>
+$$
+|f'| = |f| - \gamma\,|f_C| = 3-0 = 3.
+$$
+<p>Choosing $\gamma$ as the minimum keeps every edge nonnegative and makes at least one edge of $C$ zero.</p>
+<p>Repeating this step therefore terminates after at most $|E|$ cancellations, leaving an acyclic flow of the same value. This is a key step in <strong>flow decomposition</strong>, which writes any $(s,t)$-flow as a sum of at most $|E|$ path flows and cycle flows. It also shows that some maximum flow is always acyclic.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

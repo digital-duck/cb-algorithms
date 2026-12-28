@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edge Relaxation | Algorithms Ch09</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="edge-relaxation">Edge Relaxation</h2>
+<p><strong>Definition.</strong> Shortest-path algorithms keep, for each vertex $v$, a tentative distance $\mathrm{dist}(v)$ (the length of the best path from the source $s$ found so far) and a predecessor $\mathrm{pred}(v)$ (the vertex before $v$ on that path). Initially $\mathrm{dist}(s)=0$, every other $\mathrm{dist}(v)=\infty$, and every $\mathrm{pred}(v)$ is null.</p>
+<p>A directed edge $u\to v$ with weight $w(u\to v)$ is <strong>tense</strong> if</p>
+$$\mathrm{dist}(u) + w(u\to v) < \mathrm{dist}(v).$$
+<p><strong>Relaxing</strong> a tense edge means setting $\mathrm{dist}(v) \leftarrow \mathrm{dist}(u)+w(u\to v)$ and $\mathrm{pred}(v)\leftarrow u$.</p>
+<p><strong>Why it is safe.</strong> <em>Claim:</em> every finite $\mathrm{dist}(v)$ is the length of some walk from $s$ to $v$. <em>Proof</em> by induction on the number of relaxations: it holds initially for $s$. A relaxation extends a walk of length $\mathrm{dist}(u)$ by the edge $u\to v$, giving a walk to $v$ of the new length. $\blacksquare$</p>
+<p>So with no negative cycles, $\mathrm{dist}(v)$ never drops below the true shortest distance. When no edge is tense, every $\mathrm{dist}(v)$ is exactly shortest.</p>
+<p><strong>Worked example.</strong> Take edges $s\to a$ (4), $s\to b$ (1), $b\to a$ (2), and $a\to t$ (5).</p>
+<p>| Relax | $\mathrm{dist}(a)$ | $\mathrm{dist}(b)$ | $\mathrm{dist}(t)$ | |---|---|---|---| | start | $\infty$ | $\infty$ | $\infty$ | | $s\to a$ | 4 | $\infty$ | $\infty$ | | $s\to b$ | 4 | 1 | $\infty$ | | $b\to a$ | 3 | 1 | $\infty$ | | $a\to t$ | 3 | 1 | 8 |</p>
+<p>Following predecessors back from $t$ gives the path $s\to b\to a\to t$, of length 8.</p>
+<p><strong>Problem-solving application.</strong> Order matters for efficiency. Had we relaxed $a\to t$ <em>before</em> $b\to a$, we would have set $\mathrm{dist}(t)=9$. Improving $\mathrm{dist}(a)$ would then make $a\to t$ tense again, forcing a second relaxation.</p>
+<p>Major algorithms differ mainly in the order they choose:</p>
+<li><strong>Topological order (DAGs):</strong> each edge is relaxed once, in $O(V+E)$ time.</li>
+<li><strong>Dijkstra (nonnegative weights):</strong> process the closest unfinished vertex next, in $O(E\log V)$ time with a binary heap.</li>
+<li><strong>Bellman–Ford:</strong> relax all edges $V-1$ times, in $O(VE)$ time. A tense edge remaining afterward reveals a reachable negative cycle.</li>
+<p><strong>Try it:</strong> add edge $t\to b$ with weight $-9$. Which edge becomes tense, and what happens if you keep relaxing? (Check the total weight of the cycle $b\to a\to t\to b$.)</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch9: Shortest Paths (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

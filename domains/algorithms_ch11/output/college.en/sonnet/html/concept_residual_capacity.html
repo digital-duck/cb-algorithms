@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Residual Capacity | Algorithms Ch11</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="residual-capacity">Residual Capacity</h2>
+<p><strong>Definition.</strong> Let $G=(V,E)$ be a flow network with source $s$, sink $t$, capacities $c(u,v)\ge 0$, and a feasible flow $f$. Assume no pair of edges points in opposite directions. The <strong>residual capacity</strong> of an ordered vertex pair $(u,v)$ is</p>
+$$c_f(u,v)=\begin{cases} c(u,v)-f(u,v) & \text{if } (u,v)\in E \quad\text{(room to push more)}\\ f(v,u) & \text{if } (v,u)\in E \quad\text{(flow that can be canceled)}\\ 0 & \text{otherwise.}\end{cases}$$
+<p>The pairs with $c_f>0$ form the <strong>residual graph</strong> $G_f$. An $s$–$t$ path in $G_f$ is an <strong>augmenting path</strong>. Its <strong>bottleneck</strong> $\Delta$ is the smallest residual capacity along it.</p>
+<p><strong>Why augmentation is legal.</strong> Since $\Delta \le c_f(u,v)$ on every step, a forward step raises $f(u,v)$ to at most $c(u,v)$, and a backward step lowers $f(v,u)$ to at least $0$. Each intermediate vertex keeps inflow equal to outflow, so the new flow is feasible and its value grows by $\Delta$.</p>
+<p><strong>Worked example.</strong> Each edge below is labeled flow/capacity:</p>
+<p>| Edge | $s\to a$ | $s\to b$ | $a\to b$ | $a\to t$ | $b\to t$ | |---|---|---|---|---|---| | $f/c$ | 3/4 | 0/3 | 3/3 | 0/2 | 3/4 |</p>
+<p>The flow value is $3$. For edge $a\to b$, the forward residual is $c_f(a,b)=3-3=0$ and the backward residual is $c_f(b,a)=3$.</p>
+<p><strong>Problem-solving application.</strong> Is this flow maximum? Search $G_f$ for an augmenting path.</p>
+<li>The path $s\to b\to a\to t$ has residual capacities $3, 3, 2$, so $\Delta=2$.</li>
+<li>The step $b\to a$ is backward: it <em>reduces</em> $f(a,b)$ from $3$ to $1$. This reroutes $2$ units from $a$ directly to $t$, while flow from $s\to b$ replaces them at $b$. The value is now $5$.</li>
+<li>Next, $s\to b\to t$ has residual capacities $1, 1$, so augment by $1$. The value is now $6$.</li>
+<p>Now only $a$ and $b$ are reachable from $s$ in $G_f$. No augmenting path remains, so by the max-flow min-cut theorem the flow is maximum. As a check, the cut $(\{s,a,b\},\{t\})$ has capacity $2+4=6$.</p>
+<p><strong>Takeaway.</strong> Backward residual capacity lets an algorithm undo earlier routing choices. Without it, a greedy search would have stopped at value $4$, using only forward edges. Ford–Fulkerson repeats this search and augment step. Choosing shortest augmenting paths with BFS (Edmonds–Karp) guarantees $O(VE^2)$ running time.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

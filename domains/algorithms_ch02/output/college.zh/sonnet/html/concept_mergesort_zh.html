@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mergesort | Algorithms Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="mergesort">Mergesort</h2>
+<p><strong>定义</strong>　归并排序（mergesort）是一种分治排序算法，分三步：</p>
+<li><strong>分</strong>：将长度为 $n$ 的数组从中间分成两半；</li>
+<li><strong>治</strong>：递归地排序两半（长度不超过 1 时已经有序）；</li>
+<li><strong>合</strong>：<strong>归并</strong>两个有序子数组，即反复比较两者的队首元素，取出较小者。若相等则先取左边的，因此排序是<strong>稳定</strong>的。</li>
+<p>归并总长为 $n$ 的两段至多需要 $n-1$ 次比较，另需 $\Theta(n)$ 辅助空间。</p>
+<p><strong>定理</strong>　归并排序能正确排序，且运行时间为 $\Theta(n\log n)$。</p>
+<p><strong>证明</strong>　正确性用对 $n$ 的强归纳法：$n\le 1$ 时显然成立；$n>1$ 时，由归纳假设，两半均被正确排序，而归并每次取出的都是剩余元素中的最小值，故结果有序。运行时间满足</p>
+$$T(n)=2\,T(n/2)+\Theta(n)$$
+<p>设 $n=2^k$，递归树第 $i$ 层有 $2^i$ 个规模为 $n/2^i$ 的子问题，每层总代价为 $\Theta(n)$。划分层共 $\log_2 n$ 层，叶层代价也是 $\Theta(n)$，故 $T(n)=\Theta(n\log n)$。$\blacksquare$</p>
+<p><strong>例题</strong>　排序 $[38,27,43,3]$：</p>
+<li>分解：$[38,27]$ 与 $[43,3]$，再分为单个元素；</li>
+<li>归并：得到 $[27,38]$ 与 $[3,43]$；</li>
+<li>最后归并：依次取出 $3, 27, 38$，再接上 $43$，得 $[3,27,38,43]$。</li>
+<p><strong>解题应用：统计逆序对</strong>　逆序对是满足 $i<j$ 且 $a_i>a_j$ 的下标对，可衡量两份排名的分歧程度。暴力枚举需要 $\Theta(n^2)$ 时间，而在归并时顺便计数只需 $\Theta(n\log n)$。关键在于：若右半的元素 $y$ 小于左半当前元素 $x$，则 $y$ 与左半<strong>所有剩余元素</strong>都构成逆序对。</p>
+<pre><code>def sort_count(a):
+    if len(a) &lt;= 1:
+        return a, 0
+    m = len(a) // 2
+    L, x = sort_count(a[:m])
+    R, y = sort_count(a[m:])
+    out, i, j, c = [], 0, 0, x + y
+    while i &lt; len(L) and j &lt; len(R):
+        if L[i] &lt;= R[j]:
+            out.append(L[i]); i += 1
+        else:
+            out.append(R[j]); j += 1
+            c += len(L) - i   # 左半剩余元素个数
+    return out + L[i:] + R[j:], c</code></pre>
+<p>以 $[2,4,1,3,5]$ 为例：左半 $[2,4]$ 与右半 $[1,3,5]$ 内部都没有逆序对。归并时，取出 $1$ 时左半剩 2 个元素，计 2；取出 $3$ 时左半只剩 $4$，计 1。因此共有 $3$ 个逆序对：$(2,1)$、$(4,1)$、$(4,3)$。</p>
+<p><strong>练习</strong>　若数组严格递减，逆序对有多少个？请先推出公式，再用 $[4,3,2,1]$ 手工执行上述算法加以验证。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch2: Recursion (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

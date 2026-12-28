@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pspace | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-algorithms/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="pspace">Pspace</h2>
+<p><strong>Definition.</strong> $\mathsf{PSPACE}$ is the class of decision problems solvable by a deterministic Turing machine using $O(n^k)$ tape cells for some constant $k$, where $n$ is the input length:</p>
+$$\mathsf{PSPACE} = \bigcup_{k \ge 1} \mathsf{SPACE}(n^k)$$
+<p>Time is unrestricted. The key difference between the two resources is that space can be <strong>reused</strong>, while time cannot. A machine using $s(n) \ge n$ space has at most $2^{O(s(n))}$ distinct configurations (tape contents, head position, and state), and a halting computation never repeats one. Polynomial space therefore implies at most exponential time. We also have</p>
+$$\mathsf{P} \subseteq \mathsf{NP} \subseteq \mathsf{PSPACE},$$
+<p>although it is unknown whether $\mathsf{P} = \mathsf{PSPACE}$.</p>
+<p><strong>Worked example.</strong> Show that SAT is in $\mathsf{PSPACE}$.</p>
+<p>Given a formula $\varphi$ with $m$ variables, try all $2^m$ assignments one at a time. Store only the current assignment ($m$ bits), evaluate $\varphi$, then overwrite it with the next one. Accept if any assignment satisfies $\varphi$. Time is exponential, but space is polynomial.</p>
+<p><strong>Problem-solving application.</strong> Now decide whether a fully quantified Boolean formula such as $\forall x\, \exists y\, (x \oplus y)$ is true. SAT asks only "does there exist an assignment?", but here "for all" and "there exists" can alternate. Recursion handles this:</p>
+<pre><code>def solve(quants, phi, env={}):
+    if not quants:
+        return phi(env)
+    (q, v), rest = quants[0], quants[1:]
+    results = (solve(rest, phi, {**env, v: b}) for b in (False, True))
+    return all(results) if q == "A" else any(results)
+
+solve([("A","x"), ("E","y")], lambda e: e["x"] != e["y"])  # True</code></pre>
+<p>With $m$ variables, running time satisfies $T(m) = 2T(m-1) + \text{poly}(n)$, which can be exponential. Space satisfies $S(m) = S(m-1) + \text{poly}(n)$, which is polynomial, because the second branch reuses the first branch's memory.</p>
+<p><strong>Strategy.</strong> To show a problem is in $\mathsf{PSPACE}$, find a search whose recursion depth and per-level storage are both polynomial. Two-player games with polynomially many moves fit this pattern if positions can be stored and updated in polynomial space: "I have a winning move if there <em>exists</em> a move such that <em>for all</em> replies..."</p>
+<pre class="mermaid">graph TD
+    A["∀x"] --> B["x=0: ∃y"]
+    A --> C["x=1: ∃y"]
+    B --> D["y=0: false"]
+    B --> E["y=1: true"]
+    C --> F["y=0: true"]
+    C --> G["y=1: false"]</pre>
+<p><em>Evaluation tree for $\forall x\, \exists y\, (x \oplus y)$: depth-first search keeps only one root-to-leaf path in memory.</em></p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conjunctive Normal Form | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="conjunctive-normal-form-合取范式">Conjunctive Normal Form（合取范式）</h2>
+<h3 id="定义">定义</h3>
+<p><strong>文字</strong>（literal）是一个变量 $x$ 或其否定 $\lnot x$。<strong>子句</strong>（clause）是若干文字的析取（OR）。<strong>合取范式</strong>（CNF）是若干子句的合取（AND）：</p>
+$$\varphi=\bigwedge_{i=1}^{m}\Big(\bigvee_{j=1}^{k_i}\ell_{ij}\Big)$$
+<p>因此，一个赋值满足 $\varphi$，当且仅当<strong>每个子句中至少有一个文字为真</strong>。</p>
+<p><strong>定理</strong>：任何布尔公式都有一个逻辑等价的 CNF。 <strong>证明</strong>：列出真值表。对每个使公式为假的赋值，构造一个恰好只在该赋值下为假的子句。例如，赋值 $p=1,q=0$ 对应子句 $(\lnot p\lor q)$。将所有这些子句取合取，所得公式与原公式的真值处处相同。若原公式恒真，则结果是空合取，约定其值为真。$\blacksquare$</p>
+<h3 id="例题">例题</h3>
+<p>把 $(p\to q)\to r$ 化为 CNF。</p>
+<li><strong>消去蕴含</strong>：$\lnot(\lnot p\lor q)\lor r$</li>
+<li><strong>否定内移</strong>（德摩根律）：$(p\land\lnot q)\lor r$</li>
+<li><strong>分配律</strong>：$(p\lor r)\land(\lnot q\lor r)$</li>
+<p>检验：当 $r=1$ 时，两个子句都为真；当 $r=0$ 时，必须有 $p=1$ 且 $q=0$，与原公式一致。</p>
+<h3 id="解题应用-避免指数爆炸">解题应用：避免指数爆炸</h3>
+<p><strong>问题</strong>：将 $(x_1\land y_1)\lor\cdots\lor(x_n\land y_n)$ 交给 SAT 求解器，而求解器只接受 CNF。</p>
+<p>直接使用分配律，需要从每一组中任选一个文字组成子句，共得到 $2^n$ 个子句。当 $n=30$ 时，子句数超过十亿。</p>
+<p><strong>解法</strong>（Tseitin 变换）：为每一组引入新变量 $z_i$，令 $z_i\leftrightarrow(x_i\land y_i)$。每个等价式可写成三个子句：</p>
+$$(\lnot z_i\lor x_i)\land(\lnot z_i\lor y_i)\land(z_i\lor\lnot x_i\lor\lnot y_i)$$
+<p>最后添加子句 $(z_1\lor\cdots\lor z_n)$。子句总数仅为 $3n+1$；当 $n=30$ 时只有 91 个。</p>
+<p>注意，新公式含有额外变量，因此与原公式并非逻辑等价，而是<strong>可满足性等价</strong>（equisatisfiable）：一个可满足，当且仅当另一个可满足。这对 SAT 求解已经足够，而且从新公式的解中删去 $z_i$，就得到原公式的解。</p>
+<p><strong>练习</strong>：用同样的思路为 $z\leftrightarrow(a\lor b)$ 写出子句。（答案：$(\lnot z\lor a\lor b)\land(z\lor\lnot a)\land(z\lor\lnot b)$。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

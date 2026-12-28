@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edge Disjoint Paths | Algorithms Ch12</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="edge-disjoint-paths">Edge Disjoint Paths</h2>
+<p><strong>定义</strong> 给定有向图 $G=(V,E)$、源点 $s$ 和汇点 $t$，若一组 $s\to t$ 路径中任意两条都不共享边，则称它们<strong>边不相交</strong>（顶点可以共享）。目标是求这类路径的最大条数。</p>
+<p><strong>方法</strong>：给每条边赋容量 $c(e)=1$，再求从 $s$ 到 $t$ 的最大流。</p>
+<p><strong>定理</strong> 边不相交路径的最大条数等于最大流值 $|f^*|$。</p>
+<p><strong>证明</strong> （$\le$）给定 $k$ 条边不相交路径，沿每条路径送 $1$ 单位流，即得流值为 $k$ 的可行流。（$\ge$）由整性定理，存在整数最大流，故每条边 $f(e)\in\{0,1\}$。从 $s$ 沿 $f(e)=1$ 的边前进，由流量守恒必能到达 $t$（途中遇到的环可直接删去）。取出这条路径后，流值减 $1$。重复 $|f^<em>|$ 次，即得 $|f^</em>|$ 条边不相交路径。$\qquad\blacksquare$</p>
+<p><strong>例题</strong> 边集为 $s\to a,\ s\to b,\ a\to b,\ a\to t,\ b\to t$。</p>
+<li>第一次增广选 $s\to a\to b\to t$，流值为 $1$。</li>
+<li>此时原图中已找不到另一条与它边不相交的路径。但残量网络含反向边 $b\to a$，可沿 $s\to b\to a\to t$ 增广，流值变为 $2$。</li>
+<li>边 $a\to b$ 上的流被抵消。分解得两条路径：$s\to a\to t$ 与 $s\to b\to t$。</li>
+<p>$s$ 只有两条出边，因此 $2$ 就是最大值。这说明简单的贪心选路可能卡住，而反向边允许我们“撤销”先前的选择。</p>
+<p><strong>复杂度</strong> 在简单图中 $|f^*|\le |V|-1$，每次用 BFS 或 DFS 寻找增广路需 $O(|E|)$ 时间（设 $|E|\ge|V|$），故 Ford–Fulkerson 算法总时间为 $O(|V||E|)$。</p>
+<p><strong>解题应用：网络可靠性</strong> 问：最少切断几条链路，才能使服务器 $s$ 无法到达服务器 $t$？</p>
+<p>由最大流最小割定理，单位容量下最小割的容量就是被割边的条数。因此答案等于边不相交路径的最大条数，这就是 <strong>Menger 定理</strong>（边版本）。</p>
+<p>具体步骤：</p>
+<li>求出最大流 $k$。</li>
+<li>在最终残量网络中，找出从 $s$ 可达的顶点集 $S$。</li>
+<li>所有从 $S$ 指向 $V\setminus S$ 的原图边，就是一组最小割。</li>
+<p>在上例中，$S=\{s\}$，应切断 $s\to a$ 和 $s\to b$。换言之，该网络能容忍任意 $1$ 条链路故障。</p>
+<p><strong>注意</strong> 若网络是无向的，可将每条边 $\{u,v\}$ 换成 $u\to v$ 和 $v\to u$ 两条单位容量边。若两个方向同时有流，将它们相互抵消，流值不变，也不会重复使用同一条无向边。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch12: Applications of Flows and Cuts (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

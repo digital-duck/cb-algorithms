@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Directed Edge | Algorithms Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="directed-edge">Directed Edge</h2>
+<p><strong>Definition.</strong> A <strong>directed edge</strong> is an ordered pair $e = (u, v)$ of vertices. The first vertex $u$ is the <strong>tail</strong>, and the second vertex $v$ is the <strong>head</strong>. The edge points from tail to head, written $u \to v$.</p>
+<p>Order matters: $(u, v) \neq (v, u)$ whenever $u \neq v$. This differs from an undirected edge $\{u, v\}$, which is an unordered set. So $u \to v$ lets you travel from $u$ to $v$, but it says nothing about travelling from $v$ to $u$. A two-way connection needs both $(u, v)$ and $(v, u)$.</p>
+<p><strong>Worked example.</strong> Let $V = \{A, B, C, D\}$ and $E = \{(A,B), (A,C), (B,C), (C,A), (D,C)\}$. For each vertex, list where its edges lead and where its incoming edges start.</p>
+<p>| Vertex | Points to (vertex is the tail) | Pointed to by (vertex is the head) | |---|---|---| | $A$ | $B, C$ | $C$ | | $B$ | $C$ | $A$ | | $C$ | $A$ | $A, B, D$ | | $D$ | $C$ | none |</p>
+<p>Each of the five edges appears once in the middle column and once in the right column, because it has exactly one tail and exactly one head. No edge has $D$ as its head, so no other vertex can reach $D$. However, $D$ can reach $C$, and from there $A$ and $B$.</p>
+<p><strong>Problem-solving application.</strong> A course catalog records "take $X$ before $Y$" as the directed edge $(X, Y)$. Given</p>
+$$(\text{Algebra}, \text{Precalc}),\ (\text{Precalc}, \text{Calc}),\ (\text{Algebra}, \text{Stats}),$$
+<p>which course can you take first, and in what order can you take all four?</p>
+<li>You can take a course once no remaining edge has it as the head. At the start, only Algebra qualifies.</li>
+<li>Take Algebra and delete the edges where it is the tail. Precalc and Stats are now available.</li>
+<li>Take Precalc and delete its edge to Calc. Calc is now available.</li>
+<p>One valid order is Algebra, Precalc, Stats, Calc.</p>
+<p>Direction determines the answer. If you added $(\text{Calc}, \text{Algebra})$, then Algebra would require Calc, Calc would require Precalc, and Precalc would require Algebra. None of these three courses could ever be taken first.</p>
+<p><strong>Check yourself.</strong> A route map contains the edges $(P, Q)$, $(R, Q)$, and $(R, P)$. Can you travel from $P$ to $R$? No. The only edge with $R$ in it that touches $P$ is $(R, P)$, which points the wrong way, and the only edge leaving $P$ leads to $Q$, where no edge begins.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch6: Basic Graph Algorithms (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

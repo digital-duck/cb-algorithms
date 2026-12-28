@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Traveling Salesman | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-algorithms/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="traveling-salesman">Traveling Salesman</h2>
+<p><strong>定义</strong> 给定赋权完全图 $G=(V,E)$，$|V|=n$，边权 $w(u,v)\ge 0$。<strong>旅行商问题</strong>（TSP）要求找一条经过每个顶点恰好一次并回到起点的回路（哈密顿回路），使总权重最小，即对顶点排列 $\pi$ 求</p>
+$$\min_{\pi}\ \sum_{i=1}^{n} w\big(\pi_i,\pi_{i+1}\big),\qquad \pi_{n+1}=\pi_1$$
+<p>若不要求回到起点，则称为最短哈密顿路径问题。对称 TSP 中不同的回路共有 $(n-1)!/2$ 条，穷举很快失效。TSP 的优化版本是 NP 困难的，目前未发现多项式时间算法。</p>
+<p><strong>Held–Karp 动态规划</strong> 固定起点 $1$，令 $C(S,j)$ 表示从 $1$ 出发、恰好走遍集合 $S$ 并停在 $j\in S$ 的最短长度（$1\notin S$）：</p>
+$$C(S,j)=\min_{i\in S\setminus\{j\}}\big[C(S\setminus\{j\},i)+w(i,j)\big],\quad C(\{j\},j)=w(1,j)$$
+<p>答案为 $\min_j [C(V\setminus\{1\},j)+w(j,1)]$。时间复杂度 $O(n^2 2^n)$，空间复杂度 $O(n2^n)$。</p>
+<p><strong>例题</strong> 四城市 A、B、C、D 的距离为：AB=10，AC=15，AD=20，BC=35，BD=25，CD=30。共有 $3!/2=3$ 条回路：</p>
+<li>A–B–C–D–A：$10+35+30+20=95$</li>
+<li>A–B–D–C–A：$10+25+30+15=80$</li>
+<li>A–C–B–D–A：$15+35+25+20=95$</li>
+<p>最优解为 A–B–D–C–A，长度 $80$。</p>
+<p><strong>解题应用：近似与下界</strong> 当 $n$ 很大且距离满足三角不等式时，可用<strong>最小生成树 2-近似算法</strong>：</p>
+<li>求最小生成树 $T$；</li>
+<li>对 $T$ 做前序遍历；</li>
+<li>按访问顺序连接顶点并返回起点。</li>
+<p><strong>定理</strong> 所得回路长度 $L\le 2\,\mathrm{OPT}$。</p>
+<p><strong>证明</strong> 从最优回路中删去一条边即得一棵生成树，故 $w(T)\le \mathrm{OPT}$。沿树的每条边走两次，长度为 $2w(T)$；由三角不等式，跳过重复顶点不会增加长度。因此 $L\le 2w(T)\le 2\,\mathrm{OPT}$。$\blacksquare$</p>
+<p>对上例，$T=\{AB,AC,AD\}$，$w(T)=45$。前序遍历 A–B–C–D–A 的长度为 $95$，满足 $95\le 2\times 80$。同时 $45\le \mathrm{OPT}$ 给出了下界。</p>
+<p>再用 <strong>2-opt</strong> 局部改进：删去两条边并反转中间一段。将 A–B–<strong>C–D</strong>–A 反转为 A–B–D–C–A，长度由 $95$ 降到 $80$。实践中常先构造初始解，再反复做 2-opt，直到无法改进。注意 2-opt 一般只保证局部最优。</p>
+<pre class="mermaid">graph LR
+    A["城市 A"] -->|10| B["城市 B"]
+    B -->|25| D["城市 D"]
+    D -->|30| C["城市 C"]
+    C -->|15| A</pre>
+<p><em>例题中的最短哈密顿回路，总长度为 80。</em></p>
+<p><strong>练习</strong> 若上例改求从 A 出发、不必返回的最短哈密顿路径，答案是什么？（提示：比较全部 $3!=6$ 条路径。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

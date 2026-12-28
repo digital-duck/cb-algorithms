@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Turing Machine | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="turing-machine">Turing Machine</h2>
+<p><strong>Definition.</strong> A (deterministic, single-tape) <strong>Turing machine</strong> is a finite-state controller with a read/write head on an unbounded tape. Formally, it is a tuple</p>
+$$M = (Q, \Sigma, \Gamma, \delta, q_0, q_{\text{acc}}, q_{\text{rej}})$$
+<p>where $Q$ is a finite set of states, $\Sigma$ is the input alphabet, $\Gamma \supset \Sigma$ is the tape alphabet (including the blank $\sqcup$), and $\delta: (Q \setminus \{q_{\text{acc}}, q_{\text{rej}}\}) \times \Gamma \to Q \times \Gamma \times \{L, R\}$ is the transition function. Each step reads a symbol, writes a symbol, moves the head, and changes state.</p>
+<p>A <strong>language</strong> is a set of strings $L \subseteq \Sigma^*$. $M$ <strong>decides</strong> $L$ if it halts on every input, accepting exactly the strings in $L$.</p>
+<p><strong>Worked example.</strong> Decide $L = \{0^n1^n : n \ge 0\}$. The strategy is to cross off matching pairs, marking each $0$ as $X$ and each $1$ as $Y$. Unlisted cases reject.</p>
+<p>| State | Read → action | |---|---| | $q_0$ | $0$: write $X$, R, $q_1$; $Y$: R, $q_3$; $\sqcup$: accept | | $q_1$ (find a 1) | $0, Y$: R; $1$: write $Y$, L, $q_2$ | | $q_2$ (return) | $0, Y$: L; $X$: R, $q_0$ | | $q_3$ (verify) | $Y$: R; $\sqcup$: accept |</p>
+<p>On input $0011$, the tape evolves $0011 \to X0Y1 \to XXYY$, and $M$ accepts. On $001$, the second search for a $1$ reaches $\sqcup$, so $M$ rejects.</p>
+<p><strong>Running time.</strong> For input length $m$, there are at most $m/2$ passes of $O(m)$ steps each, giving $O(m^2)$. Hence $L \in \mathsf{P}$, the class of languages decided in polynomial time.</p>
+<p><strong>Problem-solving application.</strong> $\mathsf{NP}$ contains the languages whose "yes" instances have polynomial-length certificates checkable in polynomial time:</p>
+$$x \in L \iff \exists c,\ |c| \le p(|x|),\ V(x,c) \text{ accepts.}$$
+<p>Also, $\mathsf{co\text{-}NP} = \{L : \overline{L} \in \mathsf{NP}\}$.</p>
+<p><em>Problem:</em> Let $\text{COMPOSITE}$ be the set of binary encodings of composite integers. Show that it is in $\mathsf{NP}$.</p>
+<p><em>Solution:</em> Use a divisor $d$ of $N$ as the certificate. $V$ checks that $1 < d < N$ and that $N \bmod d = 0$. The certificate has at most as many bits as $N$, and long division takes polynomial time. Therefore $\text{COMPOSITE} \in \mathsf{NP}$, and its complement (primes, together with $0$ and $1$) is in $\mathsf{co\text{-}NP}$.</p>
+<p>Note that trying every $d$ up to $\sqrt{N}$ is <em>not</em> polynomial: an $m$-bit number requires about $2^{m/2}$ trials. Always measure running time against input <strong>length</strong>, not numeric value.</p>
+<p><strong>Theorem.</strong> $\mathsf{P} \subseteq \mathsf{NP} \cap \mathsf{co\text{-}NP}$.</p>
+<p><em>Proof.</em> If $M$ decides $L$ in polynomial time, let $V$ ignore $c$ and run $M$, so $L \in \mathsf{NP}$. Swapping $q_{\text{acc}}$ and $q_{\text{rej}}$ decides $\overline{L}$, so $\overline{L} \in \mathsf{P} \subseteq \mathsf{NP}$. $\blacksquare$</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

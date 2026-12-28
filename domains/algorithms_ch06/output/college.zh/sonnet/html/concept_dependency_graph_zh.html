@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dependency Graph | Algorithms Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="dependency-graph">Dependency Graph</h2>
+<p><strong>定义。</strong> 给定一个递归式，其<strong>依赖图</strong>（dependency graph）$G=(V,E)$ 这样构造：每个顶点代表一个不同的子问题；若计算子问题 $v$ 时需要 $u$ 的值，则连一条有向边 $u\to v$。递归要能终止，$G$ 必须是有向无环图（DAG）。</p>
+<p><strong>定理。</strong> 按 $G$ 的拓扑序计算，每个子问题只需算一次且结果正确。若处理每条入边耗时 $O(1)$，则总时间为 $O(|V|+|E|)$。</p>
+<p><em>证明：</em> 对拓扑序中的位置做归纳。轮到 $v$ 时，它的所有前驱都排在前面，已经算出正确值，因此 $v$ 也能正确算出。每个顶点和每条边各处理一次。$\qquad\blacksquare$</p>
+<p><strong>例题：最少硬币数。</strong> 硬币面值为 $\{1,3,4\}$，求凑出金额 $6$ 最少需要几枚。</p>
+$$f(0)=0,\qquad f(a)=1+\min_{c\in\{1,3,4\},\;c\le a} f(a-c)$$
+<p>顶点为 $0,1,\dots,6$，边为 $a-c\to a$。所有边都从小金额指向大金额，所以 $0,1,\dots,6$ 就是一个拓扑序：</p>
+<p>| $a$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 | |---|---|---|---|---|---|---|---| | $f(a)$ | 0 | 1 | 2 | 1 | 1 | 2 | 2 |</p>
+<p>例如 $f(6)=1+\min\{f(5),f(3),f(2)\}=1+\min\{2,1,2\}=2$，对应 $3+3$。注意贪心法会选 $4+1+1$，需要 $3$ 枚。</p>
+<p><strong>解题应用：最长公共子序列（LCS）。</strong> 设 $L(i,j)$ 为串 $X$ 前 $i$ 个字符与串 $Y$ 前 $j$ 个字符的 LCS 长度，其中 $|X|=m$，$|Y|=n$。画出依赖图即可回答三个设计问题：</p>
+<li><strong>计算顺序：</strong> $L(i,j)$ 只依赖 $(i-1,j)$、$(i,j-1)$、$(i-1,j-1)$，因此逐行、从左到右填表是合法的拓扑序。</li>
+<li><strong>时间复杂度：</strong> 顶点数为 $(m+1)(n+1)$，每个顶点的入度至多为 $3$，故时间为 $O(mn)$。</li>
+<li><strong>空间优化：</strong> 边只来自当前行或上一行，所以只求长度时保留两行即可，空间从 $O(mn)$ 降到 $O(n)$。若还要回溯出子序列本身，简单做法仍需保存整张表。</li>
+<p><strong>方法小结：</strong> 设计动态规划时，先确定顶点（状态），再画出边（转移），然后找拓扑序，最后数顶点和边。如果图中出现环，说明当前的状态定义无法直接递推，通常需要增加一个维度（如“已用步数”）来消除环。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch6: Basic Graph Algorithms (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

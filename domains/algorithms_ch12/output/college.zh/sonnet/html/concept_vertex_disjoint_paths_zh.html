@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vertex Disjoint Paths | Algorithms Ch12</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="vertex-disjoint-paths">Vertex Disjoint Paths</h2>
+<p><strong>定义</strong>　给定图 $G=(V,E)$ 和两点 $s,t$，若若干条 $s\to t$ 路径除端点外两两没有公共顶点，则称它们<strong>内部顶点不相交</strong>。我们要求这类路径的最大条数。</p>
+<p>最大流只能直接限制边的容量，因此需要<strong>拆点</strong>：</p>
+<li>把每个 $v\ne s,t$ 拆成 $v_{in}$ 和 $v_{out}$，并连边 $v_{in}\to v_{out}$，容量为 $1$。</li>
+<li>原边 $u\to v$ 改为 $u_{out}\to v_{in}$，容量为 $\infty$（若存在直接边 $s\to t$，其容量设为 $1$）。</li>
+<li>$s,t$ 不拆分。无向边则按两个方向各处理一次。</li>
+<p><strong>定理（Menger）</strong>　若 $s,t$ 不相邻，则内部顶点不相交的 $s\to t$ 路径的最大条数，等于使 $s$ 无法到达 $t$ 所需删除的最少顶点数。</p>
+<p><strong>证明思路</strong>　整数容量网络存在整数最大流。每个内部点至多通过 $1$ 单位流，所以流可分解为互不相交的路径，反之亦然。又因最小割的容量有限，它只能由 $v_{in}\to v_{out}$ 型的边组成，即对应一个顶点割。再由最大流最小割定理即得结论。$\qquad\blacksquare$</p>
+<p><strong>例题</strong>　有向图的边为</p>
+$$s\to a,\ s\to b,\ a\to c,\ b\to c,\ c\to d,\ c\to e,\ d\to t,\ e\to t.$$
+<p>存在两条<strong>边</strong>不相交路径：$s\,a\,c\,d\,t$ 与 $s\,b\,c\,e\,t$，但它们共用顶点 $c$。</p>
+<p>拆点后，先沿 $s\,a\,c\,d\,t$ 增广 $1$ 单位，于是 $c_{in}\to c_{out}$ 饱和。此时在残量网络中，从 $s$ 只能到达 $a_{in},a_{out},b_{in},b_{out},c_{in}$，无法到达 $t$。因此最大流为 $1$，最小顶点割为 $\{c\}$。</p>
+<p><strong>解题应用</strong>　某通信网络要求：任意一台中间路由器故障后，$s$ 仍能连到 $t$。当 $s,t$ 不相邻时，这等价于最大流至少为 $2$。</p>
+<p>解题步骤：</p>
+<li>拆点建图。</li>
+<li>做至多两次 BFS 增广，耗时 $O(V+E)$。</li>
+<li>若流量只有 $1$，从残量网络中找出满足“$v_{in}$ 可达而 $v_{out}$ 不可达”的顶点，它就是单点故障，应为其增设绕行链路。</li>
+<p>若要求出全部不相交路径数 $k$，用 Ford–Fulkerson 算法需 $O(kE)$（假设 $E\ge V$）；用 Dinic 算法可达 $O(E\sqrt{V})$。</p>
+<p><strong>建模提示</strong>　题目中出现“每个路口、格子或人员最多使用一次”时，应想到拆点。若某个顶点最多可用 $c_v$ 次，只需把其内部边容量改为 $c_v$。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch12: Applications of Flows and Cuts (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

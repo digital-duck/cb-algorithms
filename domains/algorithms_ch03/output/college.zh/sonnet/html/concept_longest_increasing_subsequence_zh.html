@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Longest Increasing Subsequence | Algorithms Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-algorithms/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="longest-increasing-subsequence">Longest Increasing Subsequence</h2>
+<p><strong>定义。</strong> 给定整数数组 $A[1..n]$。从中删去若干元素（可以一个都不删），其余元素保持原有顺序，得到的序列称为<strong>子序列</strong>，它不要求连续。<strong>最长递增子序列</strong>（LIS）就是其中严格递增且长度最大的子序列。长度为 $n$ 的数组有 $2^n$ 个子序列，回溯法把这一搜索组织成一连串决策。</p>
+<p><strong>写法一：逐个决定“取或不取”。</strong> 设 $f(i,j)$ 为：上一个选中元素是 $A[i]$ 时，从 $A[j..n]$ 中还能选出的最多元素个数。令 $A[0]=-\infty$。当 $j>n$ 时 $f=0$，否则</p>
+$$f(i,j)=\begin{cases} f(i,j+1), & A[j]\le A[i]\\ \max\{f(i,j+1),\;1+f(j,j+1)\}, & A[j]>A[i]\end{cases}$$
+<p>答案为 $f(0,1)$。</p>
+<p><strong>写法二：决定“下一个选谁”。</strong> 设 $g(i)$ 为以 $A[i]$ 开头的 LIS 长度：</p>
+$$g(i)=1+\max\{\,g(j) : j>i,\ A[j]>A[i]\,\}$$
+<p>空集的最大值取 $0$，答案为 $g(0)-1$（扣除哨兵）。</p>
+<p><strong>正确性</strong>（对后缀长度归纳）：最优解的下一步必属于上述某个分支，而每个分支的子问题规模更小，由归纳假设可正确求解。</p>
+<pre class="mermaid">graph TD
+    S["g(0)：哨兵"] --> A["选 3"]
+    S --> B["选 1"]
+    S --> C["选 4"]
+    S --> D["选 2"]
+    A --> E["接 4"]
+    B --> F["接 4"]
+    B --> G["接 2"]</pre>
+<p><em>图：数组 [3, 1, 4, 2] 在写法二下的回溯树，最长路径含两个元素。</em></p>
+<p><strong>例题。</strong> 对 $A=[3,1,4,2]$ 从后向前计算：$g(4)=1$，$g(3)=1$，$g(2)=1+\max\{g(3),g(4)\}=2$，$g(1)=1+g(3)=2$。故 LIS 长度为 $2$，例如 $[1,4]$。</p>
+<p><strong>解题应用。</strong> 写法二的代码如下，同时返回序列本身：</p>
+<pre><code>def lis(A, last=float('-inf'), start=0):
+    best = []
+    for j in range(start, len(A)):
+        if A[j] &gt; last:
+            cand = [A[j]] + lis(A, A[j], j + 1)
+            if len(cand) &gt; len(best):
+                best = cand
+    return best</code></pre>
+<p>最坏情况（数组本身递增）下，调用次数满足 $T(m)=1+\sum_{k=0}^{m-1}T(k)$，解得 $T(n)=2^n$。写法一的递推 $T(m)\le 2T(m-1)+O(1)$ 同样给出 $O(2^n)$。</p>
+<p>不同的子问题其实很少：$g$ 只有 $n+1$ 个，$f$ 只有 $O(n^2)$ 个。缓存结果（动态规划）后，两种写法都只需 $O(n^2)$ 时间。</p>
+<p><strong>练习：</strong> 若要求“非递减”子序列，只需把条件 $A[j]>\text{last}$ 改为 $A[j]\ge\text{last}$。请用 $[2,2,2]$ 验证：答案应从 $1$ 变为 $3$。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch3: Backtracking (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

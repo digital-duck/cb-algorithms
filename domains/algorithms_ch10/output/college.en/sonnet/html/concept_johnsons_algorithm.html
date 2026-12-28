@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Johnsons Algorithm | Algorithms Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="johnsons-algorithm">Johnsons Algorithm</h2>
+<p><strong>Johnson's algorithm</strong> solves the all-pairs shortest paths (APSP) problem on a weighted directed graph that may have negative edges but no negative cycles. Dijkstra's algorithm is fast but requires non-negative weights, so Johnson's algorithm first <em>reweights</em> the edges:</p>
+<li>Add a new vertex $s$ with a $0$-weight edge to every vertex.</li>
+<li>Run Bellman-Ford from $s$ to get a <strong>price</strong> $h(v) = \delta(s,v)$. If it detects a negative cycle, stop.</li>
+<li>Set $w'(u,v) = w(u,v) + h(u) - h(v)$.</li>
+<li>Run Dijkstra from every vertex using $w'$.</li>
+<li>Recover true distances: $\delta(u,v) = \delta'(u,v) - h(u) + h(v)$.</li>
+<p><strong>Theorem.</strong> Reweighting preserves shortest paths and makes every edge non-negative.</p>
+<p><strong>Proof.</strong> For a path $p$ from $u$ to $v$, the intermediate prices telescope, so $w'(p) = w(p) + h(u) - h(v)$. Every $u \to v$ path shifts by the same amount, so the shortest one stays shortest. Also, shortest distances from $s$ satisfy the triangle inequality $h(v) \le h(u) + w(u,v)$, hence $w'(u,v) \ge 0$. $\blacksquare$</p>
+<p>Adding one large constant to every edge would <em>not</em> work, because it penalizes paths with more edges.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>Take edges $a\to b\,(-2)$, $b\to c\,(3)$, $a\to c\,(4)$, and $c\to a\,(1)$.</p>
+<li><strong>Prices:</strong> Bellman-Ford gives $h(a)=0$, $h(b)=-2$, $h(c)=0$.</li>
+<li><strong>New weights:</strong> in the same edge order, $w' = 0,\ 1,\ 4,\ 1$.</li>
+<li><strong>Dijkstra from $a$:</strong> $\delta'(a,b)=0$ and $\delta'(a,c)=1$ (through $b$, beating the direct cost of $4$).</li>
+<li><strong>Recover:</strong> $\delta(a,b) = 0 - 0 + (-2) = -2$ and $\delta(a,c) = 1 - 0 + 0 = 1$.</li>
+<p>Repeating from $b$ and $c$ completes the distance table.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p>With binary heaps, Bellman-Ford costs $O(VE)$ and the $V$ Dijkstra runs cost $O(V(V+E)\log V)$. This is $O(VE\log V)$ when $E \ge V$.</p>
+<p>Suppose a delivery network has $V = 10^4$ locations and $E = 5\times10^4$ roads, some with negative net cost because of pickup revenue. Which APSP method should you use?</p>
+<li><strong>Floyd-Warshall:</strong> $V^3 = 10^{12}$ operations.</li>
+<li><strong>Johnson:</strong> $VE\log_2 V \approx 7\times10^9$ operations.</li>
+<p>Johnson's algorithm is roughly $150$ times cheaper by this estimate. For a dense graph with $E=\Theta(V^2)$, its bound becomes $O(V^3\log V)$, so Floyd-Warshall's $\Theta(V^3)$ is better.</p>
+<p><strong>Practice:</strong> If one road cost changes, can you reuse the old prices? Yes, provided its new reweighted cost $w'$ remains non-negative. You must still recompute any affected distances.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch10: All-Pairs Shortest Paths (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

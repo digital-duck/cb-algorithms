@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graph Coloring | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="graph-coloring">Graph Coloring</h2>
+<p><strong>Definition.</strong> A <em>proper $k$-coloring</em> of a graph $G=(V,E)$ is a map $c: V \to \{1,\dots,k\}$ with $c(u)\neq c(v)$ for every edge $\{u,v\}\in E$. The <strong>3-Coloring</strong> problem asks whether such a map exists for $k=3$. (For $k=2$, breadth-first search decides the question in $O(|V|+|E|)$ time.)</p>
+<p><strong>Theorem.</strong> 3-Coloring is NP-complete.</p>
+<p>It is in NP because a proposed coloring can be checked edge by edge. For hardness, we reduce 3SAT to it, turning a formula $\varphi$ with $n$ variables and $m$ clauses into a graph using three gadgets:</p>
+<li><strong>Palette:</strong> a triangle on vertices $T, F, B$. These necessarily get three different colors, which we name after the vertices.</li>
+<li><strong>Variable:</strong> a triangle on $x_i, \neg x_i, B$. This forces one literal to be colored $T$ and the other $F$.</li>
+<li><strong>Clause:</strong> an OR gadget takes inputs $a,b$ and adds a triangle $p,q,o$ with edges $a$–$p$ and $b$–$q$. Chain two of them, $(\ell_1,\ell_2)\to o_1$ and $(o_1,\ell_3)\to o_2$, then join $o_2$ to both $F$ and $B$.</li>
+<p><strong>Why it works.</strong> If $a=b=F$, then $p,q$ must use $T$ and $B$, forcing $o=F$. If either input is $T$, we can color $o=T$. Since $o_2$ must be $T$, the graph is 3-colorable exactly when every clause has a true literal, that is, when $\varphi$ is satisfiable. $\qquad\blacksquare$</p>
+<p><strong>Worked example.</strong> Take the clause $(x_1 \lor \neg x_2 \lor x_3)$ with all three variables false. The literal colors are $F, T, F$.</p>
+<p>| Gadget | Inputs | $p$ | $q$ | Output | |---|---|---|---|---| | First OR | $F, T$ | $B$ | $F$ | $o_1=T$ | | Second OR | $T, F$ | $F$ | $B$ | $o_2=T$ |</p>
+<p>Every edge joins different colors. If instead $x_2$ were true, all inputs would be $F$, forcing $o_2=F$, which conflicts with its edge to $F$.</p>
+<p><strong>Problem-solving application.</strong> How large is the graph for $n=3$, $m=2$?</p>
+<li><strong>Vertices:</strong> $3$ palette, $2$ per variable and $6$ per clause give $3+2n+6m = 21$.</li>
+<li><strong>Edges:</strong> $3$ palette, $3$ per variable and $12$ per clause (two OR gadgets of $5$ edges each, plus $2$ output edges) give $3+3n+12m = 36$.</li>
+<p>The construction takes $O(n+m)$ time, so it is a polynomial reduction. A polynomial-time 3-Coloring algorithm would therefore solve 3SAT and imply $\mathsf{P}=\mathsf{NP}$.</p>
+<p><strong>Try it:</strong> delete the edge $o_2$–$F$. Which color can $o_2$ now take when all literals are false, and why does this break the reduction?</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

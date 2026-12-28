@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Decision Problem | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-algorithms/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="decision-problem">Decision Problem</h2>
+<p><strong>Definition.</strong> A <em>decision problem</em> is a computational problem whose output is a single boolean value, <strong>Yes</strong> or <strong>No</strong>. Formally, fix a finite alphabet $\Sigma$, and let $\Sigma^<em>$ be the set of all finite strings over it. A decision problem is a function $f: \Sigma^</em> \to \{\text{Yes}, \text{No}\}$. Equivalently, it is a <strong>language</strong> $L = \{x \in \Sigma^* : f(x) = \text{Yes}\}$, the set of all Yes-instances. Solving the problem means deciding membership in $L$.</p>
+<p>An algorithm <strong>decides</strong> $L$ if it halts on <em>every</em> input and answers Yes exactly when $x \in L$. If such an algorithm exists, the problem is <strong>decidable</strong>. Some problems, such as the Halting Problem, are not.</p>
+<p><strong>Worked example.</strong> PRIMES: given an integer $n$, is $n$ prime?</p>
+<p>Trial division tests each $d$ with $2 \le d \le \sqrt{n}$. This range suffices because if $n = ab$ with $1 < a \le b$, then $a \le \sqrt{n}$.</p>
+<p>For $n = 91$, we test $d = 2, 3, \dots, 9$. Since $91 = 7 \times 13$, the answer is <strong>No</strong>. For $n = 97$, no $d$ in that range divides it, so the answer is <strong>Yes</strong>.</p>
+<p>This takes $O(\sqrt{n})$ divisions. However, input size is the number of bits, $k \approx \log_2 n$, so the running time is $O(2^{k/2})$, which is <em>exponential</em> in the input length. PRIMES does have a polynomial-time algorithm (AKS, 2002), but trial division is not it.</p>
+<p><strong>Problem-solving application.</strong> Many practical problems ask for an optimum, not Yes or No. You can often convert them by adding a threshold.</p>
+<li><strong>Optimization:</strong> What is the length of the shortest path from $s$ to $t$?</li>
+<li><strong>Decision:</strong> Is there a path from $s$ to $t$ of length at most $B$?</li>
+<p>A decision procedure can then recover the optimum. With nonnegative integer edge weights and $t$ reachable from $s$, the answer lies in $[0, W]$, where $W$ is the total edge weight. Binary search on $B$:</p>
+<pre><code>def shortest_length(W, has_path_within):
+    lo, hi = 0, W
+    while lo &lt; hi:
+        mid = (lo + hi) // 2
+        if has_path_within(mid):
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo</code></pre>
+<p>This needs only $O(\log W)$ calls. So if the decision version is solvable in polynomial time, so is finding the optimal length. Conversely, if the decision version is hard, the optimization version is at least as hard. This is why complexity classes such as <strong>P</strong> and <strong>NP</strong> are defined using decision problems.</p>
+<pre class="mermaid">flowchart LR
+    A["Input string x"] --> B["Decision algorithm"]
+    B -->|"x in L"| C["Yes"]
+    B -->|"x not in L"| D["No"]</pre>
+<p><em>A decider halts on every input and sorts it into Yes-instances or No-instances.</em></p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

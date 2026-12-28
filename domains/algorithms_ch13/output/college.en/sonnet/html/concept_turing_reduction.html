@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Turing Reduction | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-algorithms/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="turing-reduction">Turing Reduction</h2>
+<p><strong>Definition.</strong> A problem $A$ is <em>polynomial-time Turing reducible</em> to a problem $B$, written $A \le_T^p B$, if some algorithm solves $A$ in polynomial time while calling a solver for $B$ as a black box. The solver is called an <strong>oracle</strong>, and each call counts as one step. The algorithm may call it many times, choose later queries based on earlier answers, and process the answers however it likes. This is also called a <em>Cook reduction</em>. A <em>many-one (Karp) reduction</em> is more restrictive: it makes one transformed query and must return the oracle's answer unchanged.</p>
+<p><strong>Theorem.</strong> If $A \le_T^p B$ and $B \in P$, then $A \in P$.</p>
+<p><em>Proof.</em> On input size $n$, the reduction runs for at most $p(n)$ steps, so it makes at most $p(n)$ queries, each of length at most $p(n)$. If $B$ is solvable in time $q(m)$, for a nondecreasing polynomial $q$, replacing each oracle call with that solver gives total time at most $p(n) + p(n)\,q(p(n))$, which is polynomial. $\blacksquare$</p>
+<p><strong>Worked example.</strong> A SAT oracle answers only <em>yes</em> or <em>no</em>. Can it help us <em>find</em> a satisfying assignment? Take</p>
+$$\varphi = (x_1 \lor x_2) \land (\lnot x_1 \lor x_2) \land (\lnot x_1 \lor \lnot x_2).$$
+<li>Query $\varphi$. The answer is <strong>yes</strong>, so an assignment exists.</li>
+<li>Set $x_1 = T$. The formula becomes $x_2 \land \lnot x_2$. The answer is <strong>no</strong>, so fix $x_1 = F$.</li>
+<li>With $x_1 = F$, set $x_2 = T$. The answer is <strong>yes</strong>.</li>
+<p>The result is $(x_1, x_2) = (F, T)$. In general, $n$ variables require only $n+1$ queries instead of testing up to $2^n$ assignments.</p>
+<pre class="mermaid">flowchart TD
+    A["Query φ"] -->|yes| B["Try x1 = T"]
+    A -->|no| C["Report unsatisfiable"]
+    B -->|"oracle: no"| D["Fix x1 = F"]
+    D --> E["Try x2 = T"]
+    E -->|"oracle: yes"| F["Output x1 = F, x2 = T"]</pre>
+<p><em>The reduction uses each oracle answer to decide what to do next.</em></p>
+<p><strong>Problem-solving application.</strong> Suppose an oracle $\text{CLIQUE}(G,k)$ reports whether graph $G$ has a clique of at least $k$ vertices. To find a maximum clique in an $n$-vertex graph:</p>
+<li><strong>Find its size.</strong> Binary search on $k$ finds the largest successful value $k^*$ using $O(\log n)$ queries.</li>
+<li><strong>Find its members.</strong> For each vertex $v$, ask whether $\text{CLIQUE}(G - v, k^*)$ is true. If so, delete $v$ permanently; otherwise, keep it. The surviving vertices form a maximum clique, after $n$ queries.</li>
+<p>When designing such a reduction, check three things: the answers are used correctly, the number of queries is polynomial, and every query has polynomial size.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

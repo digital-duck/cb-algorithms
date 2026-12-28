@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quicksort | Algorithms Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="quicksort">Quicksort</h2>
+<p><strong>定义</strong>　快速排序（quicksort）是一种分治排序算法。它选取一个<strong>基准</strong>（pivot）$p$，将数组<strong>划分</strong>为三部分：不大于 $p$ 的元素、$p$ 本身、大于 $p$ 的元素。此时 $p$ 已处于最终位置，只需递归排序左右两个子数组。长度不超过 1 的子数组天然有序。</p>
+<pre><code>def quicksort(A, lo, hi):
+    if lo &gt;= hi: return
+    p, i = A[hi], lo              # Lomuto 划分
+    for j in range(lo, hi):
+        if A[j] &lt;= p:
+            A[i], A[j] = A[j], A[i]
+            i += 1
+    A[i], A[hi] = A[hi], A[i]     # 基准归位
+    quicksort(A, lo, i - 1)
+    quicksort(A, i + 1, hi)</code></pre>
+<p><strong>例题</strong>　排序 $[5,2,8,1,9,3]$，取末元素为基准。</p>
+<li>$p=3$：划分得 $[2,1]\;\mathbf{3}\;[5,9,8]$。</li>
+<li>左侧 $p=1$：得 $[1,2]$。</li>
+<li>右侧 $p=8$：得 $[5,8,9]$。</li>
+<p>结果为 $[1,2,3,5,8,9]$。</p>
+<p><strong>复杂度分析</strong>　划分耗时 $\Theta(n)$。若左侧有 $k$ 个元素，则</p>
+$$T(n)=T(k)+T(n-k-1)+\Theta(n)$$
+<li><strong>最好情况</strong>：每次均分，$T(n)=\Theta(n\log n)$。</li>
+<li><strong>最坏情况</strong>：每次 $k=0$（如用上述代码处理已排序数组），$T(n)=\Theta(n^2)$。</li>
+<p><strong>定理</strong>：若元素互异且基准均匀随机选取，期望比较次数为 $O(n\log n)$。</p>
+<p><strong>证明</strong>：设排序后的元素为 $z_1<\cdots<z_n$。$z_i$ 与 $z_j$ 被比较，当且仅当集合 $\{z_i,\dots,z_j\}$ 中最先被选为基准的是 $z_i$ 或 $z_j$，概率为 $\frac{2}{j-i+1}$。由期望的线性性，</p>
+$$E[C]=\sum_{i<j}\frac{2}{j-i+1}<2n\sum_{d=1}^{n}\frac{1}{d}=O(n\log n)\qquad\blacksquare$$
+<p><strong>解题应用：快速选择</strong>　求上例中第 4 小的元素，无需完整排序。首次划分后，基准 3 排在第 3 位。因为 $4>3$，只需在右侧 $[5,9,8]$ 中找第 $4-3=1$ 小的元素，答案为 $5$。每次只递归一侧，采用随机基准时期望时间为 $O(n)$。</p>
+<p><strong>实践提示</strong>　随机选取基准可避免特定输入顺序反复触发最坏情况。若数组含大量重复值，应改用三路划分（小于、等于、大于），否则即使基准随机，Lomuto 划分仍可能退化到 $\Theta(n^2)$。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch2: Recursion (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

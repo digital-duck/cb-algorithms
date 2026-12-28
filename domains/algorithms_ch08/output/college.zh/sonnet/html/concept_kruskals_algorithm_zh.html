@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kruskals Algorithm | Algorithms Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-algorithms/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="kruskals-algorithm">Kruskals Algorithm</h2>
+<p><strong>定义</strong></p>
+<p>设 $G=(V,E)$ 是连通无向图，边权为 $w:E\to\mathbb{R}$。<strong>Kruskal 算法</strong>用于求最小生成树（MST）：将所有边按权重从小到大排序，从空森林 $F=(V,\varnothing)$ 开始依次扫描。若边 $(u,v)$ 的两端点位于 $F$ 的不同连通分量，则该边是“安全的”，加入 $F$；否则会形成环，丢弃。</p>
+<p><strong>正确性（割性质）</strong>：设 $F$ 包含于某棵 MST $T$。加入 $e=(u,v)$ 时，令割 $(S,V\setminus S)$ 中的 $S$ 为 $u$ 所在分量，则 $e$ 是跨越该割的最轻边（更轻的跨割边若存在，早已被扫描并接受）。若 $e\notin T$，则 $T+e$ 含一个环，环上另有跨割边 $f$ 满足 $w(f)\ge w(e)$。于是 $T-f+e$ 仍是 MST。$\blacksquare$</p>
+<p><strong>复杂度</strong>：用并查集判断连通性。排序耗时 $O(E\log E)=O(E\log V)$（因 $E\le V^2$）；并查集操作共 $O(E\,\alpha(V))$。总时间为 $O(E\log V)$，由排序主导。</p>
+<p><strong>例题</strong></p>
+<p>顶点 $\{A,B,C,D\}$，边权：$AB=1,\ BC=2,\ AC=3,\ CD=4,\ BD=5$。</p>
+<p>| 边 | 权 | 判断 | 分量 | |---|---|---|---| | AB | 1 | 接受 | {AB}, C, D | | BC | 2 | 接受 | {ABC}, D | | AC | 3 | 拒绝（成环） | {ABC}, D | | CD | 4 | 接受 | {ABCD} |</p>
+<p>已选 $|V|-1=3$ 条边，可提前终止。MST 总权重为 $1+2+4=7$。</p>
+<pre class="mermaid">graph LR
+    A((A)) ===|1| B((B))
+    B ===|2| C((C))
+    A -.-|3| C
+    C ===|4| D((D))
+    B -.-|5| D</pre>
+<p><em>粗线为最小生成树的边，虚线为未选入的边。</em></p>
+<p><strong>解题应用：聚类</strong></p>
+<p>问题：将 $n$ 个数据点分成 $k$ 组，使不同组之间的最小距离尽可能大。</p>
+<p>方法：以点间距离为边权运行 Kruskal 算法，当连通分量数恰好为 $k$ 时停止，即只做 $n-k$ 次合并。这就是单链接聚类。</p>
+<p>在上例中取 $k=2$：接受 $AB$、$BC$ 后停止，得到 $\{A,B,C\}$ 与 $\{D\}$，组间距离为 $4$。</p>
+<p><strong>练习</strong>：若要求<strong>最大</strong>生成树，应如何修改？（提示：改为降序扫描；安全性判断不变。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch8: Minimum Spanning Trees (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

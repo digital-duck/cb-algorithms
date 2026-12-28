@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flow Decomposition Theorem | Algorithms Ch11</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-algorithms/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="flow-decomposition-theorem">Flow Decomposition Theorem</h2>
+<p><strong>Definition.</strong> Let $G=(V,E)$ be a directed graph with source $s$ and sink $t$. An <strong>$(s,t)$-flow</strong> is a function $f:E\to\mathbb{R}_{\ge 0}$ satisfying conservation at every vertex $v\neq s,t$:</p>
+$$\sum_{(u,v)\in E} f(u,v)=\sum_{(v,w)\in E} f(v,w).$$
+<p>Its <strong>value</strong> $|f|$ is the net flow out of $s$; we assume $|f|\ge 0$.</p>
+<p><strong>Theorem.</strong> Every such flow can be written as $f=\sum_{i=1}^{k} w_i\,\mathbf{1}_{P_i}$, where each $w_i>0$, each $P_i$ is a simple directed $s\to t$ path or a directed cycle, and $k\le |E|$. The path weights sum to $|f|$.</p>
+<p><strong>Proof.</strong> Induct on the number of edges carrying positive flow. If there are none, we are done. If $|f|>0$, start at $s$; otherwise, start at the tail of any positive edge. Follow positive-flow edges forward. Conservation guarantees that we can leave every intermediate vertex we enter. So the walk either reaches $t$, giving a path, or repeats a vertex, giving a cycle. (If $|f|=0$, conservation also holds at $s$ and $t$, so a cycle must appear.) Subtract the <strong>bottleneck</strong> $w=\min_{e\in P} f(e)$ from every edge of $P$. The result is still a non-negative flow, and at least one more edge is now zero. Hence at most $|E|$ extractions occur. $\qquad\blacksquare$</p>
+<p><strong>Worked example.</strong> Consider this flow of value $5$:</p>
+<pre class="mermaid">flowchart LR
+    s((s)) -->|3| a((a))
+    s -->|2| b((b))
+    a -->|4| t((t))
+    b -->|2| c((c))
+    c -->|2| t
+    a -->|1| d((d))
+    d -->|1| e((e))
+    e -->|1| a
+    t -.->|"value = 5"| out[ ]</pre>
+<p><em>Edge labels show flow. Note that $a\to t$ carries 4 although only 3 units enter from $s$.</em></p>
+<p>Check vertex $a$: inflow is $3+1=4$, but outflow is $4+1=5$. This is <strong>not</strong> a flow, so decomposition cannot proceed. Always verify conservation first. Correcting $f(a,t)$ to $3$ gives inflow $4$ and outflow $4$. Now peel:</p>
+<li>$s\to a\to t$, weight $3$</li>
+<li>$s\to b\to c\to t$, weight $2$</li>
+<li>Cycle $a\to d\to e\to a$, weight $1$</li>
+<p>The path weights give $3+2=5=|f|$. The cycle contributes nothing to the value.</p>
+<p><strong>Problem-solving application.</strong> A network log reports link loads, and you must recover actual routes. Repeatedly run a depth-first walk along positive edges, subtract the bottleneck, and record the route. With a current-edge pointer at each vertex, exhausted edges are never rescanned. Each extraction then costs $O(|V|)$ beyond pointer advances, for $O(|V|\,|E|)$ total.</p>
+<p>Two consequences are useful in proofs and algorithms:</p>
+<li>Deleting all cycles never changes $|f|$, so some maximum flow is <strong>acyclic</strong>.</li>
+<li>If all flow values are integers, every $w_i$ is an integer. In a unit-capacity network, a max flow of value $k$ therefore yields $k$ edge-disjoint $s$–$t$ paths.</li>
+<p>Decompositions are generally <strong>not unique</strong>: different walk choices can produce different routes for the same flow.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

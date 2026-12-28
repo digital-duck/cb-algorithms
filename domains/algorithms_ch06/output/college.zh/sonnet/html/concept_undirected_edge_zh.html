@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Undirected Edge | Algorithms Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="无向边">无向边</h2>
+<p><strong>定义。</strong> 设 $G=(V,E)$ 是一个图，<strong>无向边</strong>是由两个顶点组成的无序对 $e=\{u,v\}$，其中 $u,v\in V$。由于集合不计顺序，$\{u,v\}=\{v,u\}$；相比之下，有向边是有序对，通常 $(u,v)\neq(v,u)$。</p>
+<p>我们称 $u,v$ 是 $e$ 的<strong>端点</strong>，二者<strong>相邻</strong>，边 $e$ 与它们<strong>关联</strong>。顶点 $v$ 的<strong>度</strong> $\deg(v)$ 是与它关联的边数。本节讨论<strong>简单图</strong>：要求 $u\neq v$（无自环），且同一对顶点间至多一条边。因此，$n$ 个顶点最多有 $\binom{n}{2}=\dfrac{n(n-1)}{2}$ 条边。</p>
+<p><strong>握手定理。</strong> 任何有限无向图都满足</p>
+$$\sum_{v\in V}\deg(v)=2|E|$$
+<p><em>证明：</em> 每条边恰有两个端点，对总度数恰好贡献 $2$。$\qquad\blacksquare$</p>
+<p><strong>推论：</strong> 度为奇数的顶点必有偶数个，否则总度数为奇数，与上式矛盾。</p>
+<p><strong>例题。</strong> 设 $V=\{A,B,C,D\}$，$E=\{\{A,B\},\{A,C\},\{B,C\},\{C,D\}\}$。</p>
+<p>各顶点的度为 $\deg(A)=2$，$\deg(B)=2$，$\deg(C)=3$，$\deg(D)=1$。总和为 $8=2\times 4$，符合握手定理；奇度顶点是 $C$ 和 $D$，恰为偶数个。</p>
+<p><strong>解题应用一：可行性判断。</strong> 9 台计算机能否做到每台恰好与另外 3 台直接相连？</p>
+<p>将计算机视为顶点，连线视为无向边。总度数应为 $9\times 3=27$，于是 $|E|=13.5$。边数必须是整数，故<strong>不可能</strong>。无需尝试任何接线方案即可得出结论。</p>
+<p><strong>解题应用二：程序实现。</strong> 存储无向边时，必须保证 $\{u,v\}$ 与 $\{v,u\}$ 被视为同一条边。邻接表的做法是双向记录：</p>
+<pre><code>def build_graph(edges):
+    adj = {}
+    for u, v in edges:
+        adj.setdefault(u, set()).add(v)
+        adj.setdefault(v, set()).add(u)  # 反方向也要记录
+    return adj
+
+g = build_graph([("A","B"), ("B","A"), ("B","C")])
+print(sum(len(s) for s in g.values()) // 2)  # 输出 2</code></pre>
+<p>重复输入的 <code>("B","A")</code> 被集合自动去重。建图的期望时间复杂度为 $O(m)$（$m$ 为输入边数），空间复杂度为 $O(|V|+|E|)$。</p>
+<p><strong>建模提示：</strong> 仅当关系是对称的（如双向道路、好友关系）时才使用无向边；单行道或“关注”关系应使用有向边。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch6: Basic Graph Algorithms (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tarjan Algorithm | Algorithms Ch07</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="tarjan-algorithm">Tarjan Algorithm</h2>
+<p><strong>定义</strong> 有向图中，若一组顶点两两可达且无法再扩大，则称其为一个<strong>强连通分量</strong>（SCC）。Tarjan 算法只需一次深度优先搜索（DFS）即可求出全部 SCC。它为每个顶点 $u$ 维护两个值：</p>
+<li>$\mathrm{dfn}[u]$：$u$ 被首次访问的次序；</li>
+<li>$\mathrm{low}[u]$：从 $u$ 的 DFS 子树出发，经树边向下，再至多走一条指向<strong>栈内顶点</strong>的边，所能到达的最小 $\mathrm{dfn}$。</li>
+<p>访问 $u$ 时令 $\mathrm{dfn}[u]=\mathrm{low}[u]$ 并将 $u$ 压栈，然后检查每条边 $u\to v$：</p>
+<li>若 $v$ 未访问：递归搜索 $v$，再令 $\mathrm{low}[u]=\min(\mathrm{low}[u],\mathrm{low}[v])$；</li>
+<li>若 $v$ 在栈中：$\mathrm{low}[u]=\min(\mathrm{low}[u],\mathrm{dfn}[v])$；</li>
+<li>否则：$v$ 所在的分量已经确定，忽略该边。</li>
+<p><strong>定理</strong> $u$ 是其 SCC 中最早被访问的顶点（根），当且仅当 $\mathrm{low}[u]=\mathrm{dfn}[u]$。</p>
+<p><strong>证明</strong> 若 $\mathrm{low}[u]<\mathrm{dfn}[u]$，则 $u$ 可达某个更早的栈内顶点，而该顶点又能回到 $u$ 的某个祖先，故 $u$ 不是根。反之，若 $u$ 不是根，则 $u$ 有路径通往根。该路径第一次离开 $u$ 的子树时到达的顶点 $y$ 满足 $\mathrm{dfn}[y]<\mathrm{dfn}[u]$，且 $y$ 仍在栈中，故 $\mathrm{low}[u]<\mathrm{dfn}[u]$。$\qquad\blacksquare$</p>
+<p>因此，当 $u$ 搜索完毕且满足该等式时，不断弹栈直到弹出 $u$，弹出的顶点恰为一个 SCC。每个顶点进出栈各一次，每条边检查一次，时间复杂度为 $O(V+E)$，空间复杂度为 $O(V)$。</p>
+<p><strong>例题</strong> 设边为 $1\to2,\ 2\to3,\ 3\to1,\ 2\to4,\ 4\to5,\ 5\to4$。从顶点 1 出发，按编号顺序访问邻居：</p>
+<p>| 顶点 | 1 | 2 | 3 | 4 | 5 | |---|---|---|---|---|---| | $\mathrm{dfn}$ | 1 | 2 | 3 | 4 | 5 | | $\mathrm{low}$ | 1 | 1 | 1 | 4 | 4 |</p>
+<p>顶点 4 满足 $\mathrm{low}=\mathrm{dfn}=4$，弹出 $\{5,4\}$；随后顶点 1 满足等式，弹出 $\{3,2,1\}$。</p>
+<p><strong>解题应用</strong> <em>最少添加几条有向边，才能使整个图强连通？</em></p>
+<li>用 Tarjan 算法求出 SCC，并将每个分量缩成一个点，得到有向无环图（DAG）。</li>
+<li>若只有一个点，答案为 0。</li>
+<li>否则，统计入度为零的点数 $p$ 和出度为零的点数 $q$，答案为 $\max(p,q)$。</li>
+<p>上例缩点后为 $\{1,2,3\}\to\{4,5\}$，$p=q=1$，只需添加一条边，例如 $4\to1$。</p>
+<p><strong>技巧</strong>：Tarjan 算法输出 SCC 的顺序恰是缩点图的<strong>逆拓扑序</strong>。在缩点图上做动态规划时，可直接按输出顺序处理，无需另行拓扑排序。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch7: Depth-First Search (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

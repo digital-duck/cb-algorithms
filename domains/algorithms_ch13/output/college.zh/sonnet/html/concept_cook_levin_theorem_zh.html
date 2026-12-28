@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cook Levin Theorem | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-algorithms/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="cook-levin-theorem">Cook Levin Theorem</h2>
+<p><strong>定义。</strong> 电路可满足性问题问的是：给定一个由与、或、非门组成的无环布尔电路 $C$，是否存在输入使其输出为 1？</p>
+$$\text{CIRCUIT-SAT}=\{\langle C\rangle : \exists w,\ C(w)=1\}$$
+<p><strong>定理（Cook 1971；Levin 1973）。</strong> CIRCUIT-SAT 是 NP 难的：对每个 $A\in\text{NP}$，都有 $A\le_p \text{CIRCUIT-SAT}$。又因为给定输入后可在多项式时间内验证电路输出，它属于 NP，所以它是 <strong>NP 完全</strong>的。（Cook 的原始表述针对布尔公式。）</p>
+<p><strong>证明思路。</strong> 若 $A\in\text{NP}$，则存在多项式时间验证器 $V(x,w)$，满足 $x\in A \iff \exists w,\ V(x,w)=1$。设输入长度为 $n$，运行时间不超过 $T=p(n)$。把计算过程写成一张约 $T\times T$ 的格局表，每行表示一个时刻。计算是<strong>局部的</strong>：每个格子只取决于上一行相邻的三个格子，因此可用常数大小的子电路实现。将 $x$ 固定写入电路，让证书 $w$ 作为自由输入，就得到大小为 $O(p(n)^2)$ 的电路 $C_x$，且</p>
+$$x\in A \iff C_x \text{ 可满足。}$$
+<pre class="mermaid">flowchart LR
+    A["NP 问题的实例 x"] --> B["验证器 V(x, w)"]
+    B --> C["按时间步展开计算"]
+    C --> D["电路 C_x，输入为证书 w"]
+    D --> E{"C_x 可满足吗？"}
+    E -->|是| F["x 属于 A"]
+    E -->|否| G["x 不属于 A"]</pre>
+<p><em>图：任意 NP 问题到电路可满足性的多项式时间归约。</em></p>
+<p><strong>例题。</strong> 路径图 $1-2-3$ 中是否有大小至少为 2 的独立集？令 $w_i=1$ 表示选取顶点 $i$，则电路为</p>
+$$C=\neg(w_1\wedge w_2)\wedge\neg(w_2\wedge w_3)\wedge\big[(w_1\wedge w_2)\vee(w_1\wedge w_3)\vee(w_2\wedge w_3)\big]$$
+<p>前两项禁止同时选取相邻顶点，方括号要求至少选两个。取 $w=(1,0,1)$ 得 $C=1$，故答案为“是”。</p>
+<p><strong>解题应用。</strong> 要证明新问题 $B$ 是 NP 难的，应从已知的 NP 难问题归约<strong>到</strong> $B$，方向不能颠倒。例如证明 3-SAT 是 NP 难的：为每个门的输出引入新变量。对与门 $z=x\wedge y$，写成</p>
+$$(\neg z\vee x)\wedge(\neg z\vee y)\wedge(z\vee\neg x\vee\neg y)$$
+<p>对或门、非门作类似处理，再加上“最终输出为真”的子句。不足三个文字的子句可通过重复文字补齐。所得公式可满足当且仅当原电路可满足，且规模仅线性增长。</p>
+<p>因此，只要为 CIRCUIT-SAT 找到一个多项式时间算法，就能推出 $\text{P}=\text{NP}$。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

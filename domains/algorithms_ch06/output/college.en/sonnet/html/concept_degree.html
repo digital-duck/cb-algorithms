@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Degree | Algorithms Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="degree">Degree</h2>
+<p><strong>Definition.</strong> In an undirected graph $G=(V,E)$, the <strong>degree</strong> of a vertex $v$, written $\deg(v)$, is the number of edges incident to it. In a <em>simple</em> graph (no self-loops or repeated edges), this equals the number of neighbors of $v$. By convention, a self-loop adds 2 to the degree.</p>
+<p><strong>Theorem (Handshake Lemma).</strong> For any finite undirected graph,</p>
+$$\sum_{v\in V}\deg(v)=2|E|.$$
+<p><em>Proof.</em> Count the pairs consisting of an edge and one of its endpoint slots. Grouping these pairs by vertex gives $\sum_v \deg(v)$. Grouping them by edge gives $2|E|$, since each edge has two endpoint slots. Both methods count the same pairs, so the totals are equal. $\qquad\blacksquare$</p>
+<p><strong>Corollary.</strong> The number of odd-degree vertices is even. The total degree sum is even, and the even degrees contribute an even amount, so the odd degrees must also add to an even number. This requires an even number of them.</p>
+<p><strong>Worked example.</strong> Take vertices $\{A,B,C,D\}$ with edges $AB, AC, BC, CD$.</p>
+<p>| Vertex | $A$ | $B$ | $C$ | $D$ | |---|---|---|---|---| | Degree | 2 | 2 | 3 | 1 |</p>
+<p>The degree sum is $8 = 2\cdot 4$, matching the lemma. Exactly two vertices ($C$ and $D$) have odd degree, matching the corollary.</p>
+<p><strong>Problem-solving applications.</strong></p>
+<p><em>1. Ruling out impossible networks.</em> Can 9 computers each be cabled directly to exactly 3 others? The degree sum would be $9\cdot 3=27$, which is odd. No such network exists, and no search is needed.</p>
+<p><em>2. Counting cables.</em> Suppose instead there are 10 computers, each cabled to exactly 3 others. The degree sum is $30$, so any such network uses $30/2=15$ cables.</p>
+<p><em>3. Finding unknowns.</em> A graph has 10 edges. Two vertices have degree 4, and all others have degree 3. How many vertices are there? If there are $n$ vertices, then $2(4)+3(n-2)=20$, which gives $n=6$.</p>
+<p><em>4. Computing degrees efficiently.</em> Given a list of vertices and a list of edges, one pass over the edges finds every degree:</p>
+<pre><code>def degrees(vertices, edges):
+    deg = {v: 0 for v in vertices}
+    for u, v in edges:
+        deg[u] += 1
+        deg[v] += 1   # a self-loop (u == v) adds 2
+    return deg</code></pre>
+<p>This takes $O(|V|+|E|)$ expected time. As a check on the output, the values must add to exactly twice the number of edges.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch6: Basic Graph Algorithms (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Np Hard | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="np-hard">Np Hard</h2>
+<p><strong>Definition.</strong> A problem $\Pi$ is <strong>NP-hard</strong> if a polynomial-time algorithm for $\Pi$ would imply a polynomial-time algorithm for every problem in NP. It is usually proved through <strong>polynomial-time reductions</strong>: $A \le_p \Pi$ means an algorithm for $\Pi$, plus polynomial extra work, solves $A$. So $\Pi$ is NP-hard if $A \le_p \Pi$ for every $A \in \text{NP}$.</p>
+<p>Because reductions compose, you need only one known NP-hard problem $H$:</p>
+$$H \le_p \Pi \implies \Pi \text{ is NP-hard}.$$
+<p>NP-hard does not mean "in NP." A problem that is both NP-hard and in NP is <strong>NP-complete</strong>. The halting problem is NP-hard but not even decidable.</p>
+<p><strong>Worked example.</strong> <em>Subset Sum</em> asks whether some of the positive integers $a_1,\dots,a_n$ add to $t$. It is known to be NP-hard. <em>Partition</em> asks whether a list can be split into two halves of equal sum. Show that Partition is NP-hard.</p>
+<p><em>Reduction.</em> Let $S=\sum a_i$, with $0 \le t \le S$. Add two numbers, $b=S+t$ and $c=2S-t$. The new total is $4S$, so each half must equal $2S$.</p>
+<p><em>Correctness.</em></p>
+<li>($\Rightarrow$) If a subset $T$ sums to $t$, then $T \cup \{c\}$ sums to $t+(2S-t)=2S$.</li>
+<li>($\Leftarrow$) In an equal split, $b$ and $c$ are on opposite sides, since $b+c=3S>2S$. The original numbers beside $c$ therefore sum to $2S-c=t$.</li>
+<p>The construction takes polynomial time, so Subset Sum $\le_p$ Partition. $\blacksquare$</p>
+<p>For $\{3,5,7\}$ with $t=8$: $S=15$, $b=23$, $c=22$. The split $\{22,3,5\}$ and $\{23,7\}$ gives $30=30$, revealing the solution $3+5=8$.</p>
+<p><strong>Problem-solving application.</strong> You must divide jobs with integer durations between two identical machines so that both finish as early as possible. A fast exact algorithm would also decide Partition: check whether the finishing time equals half the total duration. Your scheduling problem is therefore NP-hard.</p>
+<p>This guides your design choices:</p>
+<li><strong>Exploit small numbers.</strong> Dynamic programming solves it in $O(nD)$ time, where $D$ is the total duration. This is <em>pseudo-polynomial</em>: $D$ can be exponential in the number of bits needed to write it.</li>
+<li><strong>Approximate.</strong> Assigning the longest remaining job to the less-loaded machine finishes within $7/6$ of optimal.</li>
+<li><strong>Search exactly.</strong> Use branch-and-bound when instances are modest.</li>
+<p><strong>Common pitfall.</strong> Reduce <em>from</em> the known hard problem <em>to</em> yours. Showing $\Pi \le_p H$ only says that $\Pi$ is no harder than $H$.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

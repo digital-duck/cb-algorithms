@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tie Breaking Rule | Algorithms Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-algorithms/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="tie-breaking-rule">Tie Breaking Rule</h2>
+<p><strong>定义。</strong> 平局决胜规则（tie-breaking rule）是在两条边权重相等时，仍能确定地判定哪条"更小"的固定比较程序。设顶点编号互不相同，图中任意两点间至多一条边。过程 ShorterEdge 依次比较权重、较小端点编号、较大端点编号，即按字典序比较三元组</p>
+$$\kappa(uv)=\big(w(uv),\ \min(u,v),\ \max(u,v)\big)$$
+<p>若 $\kappa(e)<\kappa(f)$，记作 $e\prec f$。</p>
+<p><strong>定理。</strong> $\prec$ 是边集上的严格全序。</p>
+<p><strong>证明。</strong> 不同的边端点集合不同，故三元组必不相同；而字典序是全序。$\qquad\blacksquare$</p>
+<p>因此，算法可以<strong>不失一般性地假设边权互异</strong>，此时最小生成树（MST）唯一。又因为 $w(e)<w(f)$ 蕴含 $e\prec f$，按 $\prec$ 求得的树也是原权重下的一棵 MST。</p>
+<p><strong>例题。</strong> 三角形的顶点为 1、2、3，三边权重都是 1。Borůvka 算法要求每个连通分量同时选一条最轻的出边。若任意打破平局，三点可能分别选 $12, 23, 31$，形成环。使用 ShorterEdge 后，$12\prec13\prec23$，三点依次选 $12, 12, 13$，得到生成树 $\{12,13\}$。</p>
+<p><strong>解题应用。</strong> 对下图执行一轮 Borůvka 算法。</p>
+<pre class="mermaid">graph LR
+    v1((1)) ---|"权 2"| v2((2))
+    v2 ---|"权 1"| v3((3))
+    v3 ---|"权 2"| v4((4))
+    v4 ---|"权 2"| v1</pre>
+<p><em>四个顶点的环形图，其中三条边权重相同。</em></p>
+<li>顶点 1：$12$ 与 $14$ 同权，因 $(2,1,2)<(2,1,4)$，选 $12$。</li>
+<li>顶点 2 和 3：都选权重最小的 $23$。</li>
+<li>顶点 4：$14$ 与 $34$ 同权，因 $(2,1,4)<(2,3,4)$，选 $14$。</li>
+<p>结果为 $\{12,23,14\}$，总权重 $5$，一轮即得 MST。</p>
+<p><strong>为什么不会成环？</strong> 假设分量 $C_1,\dots,C_k$（$k\ge3$）选出的边 $e_1,\dots,e_k$ 首尾成环，其中 $e_i$ 从 $C_i$ 连向 $C_{i+1}$。由于 $e_i$ 也是 $C_{i+1}$ 的出边，而 $C_{i+1}$ 选了 $e_{i+1}$，故 $e_{i+1}\prec e_i$。沿环递推得 $e_1\succ e_2\succ\cdots\succ e_k\succ e_1$，矛盾。</p>
+<p><strong>要点：</strong> 决胜规则必须在整个算法中保持一致。每次比较耗时 $O(1)$，因此不改变算法的渐近时间复杂度。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch8: Minimum Spanning Trees (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

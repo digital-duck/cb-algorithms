@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P Class | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-algorithms/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="p-class">P Class</h2>
+<p><strong>Definition.</strong> Recall that a <em>decision problem</em> asks a yes/no question about each input. The class $\mathbf{P}$ contains every decision problem that a deterministic algorithm can solve in polynomial time. Here $n$ is the length of the encoded input in bits. A problem is in $\mathbf{P}$ if some algorithm <em>always</em> answers correctly within $c\cdot n^k$ steps, for fixed constants $c$ and $k$. In other words, its worst-case running time is $O(n^k)$.</p>
+<p>Polynomial time is the standard model of "efficiently solvable". It is robust across reasonable computing models, and polynomials remain polynomials when composed, so efficient subroutines combine into efficient programs.</p>
+<p><strong>Worked example.</strong> PATH: given a directed graph $G$ and vertices $s,t$, is there a path from $s$ to $t$?</p>
+<p><em>Claim:</em> $\text{PATH}\in\mathbf{P}$.</p>
+<p><em>Proof:</em> Run breadth-first search from $s$. Mark $s$, then repeatedly take a marked, unprocessed vertex and mark its unmarked neighbors. Answer "yes" exactly when $t$ gets marked. Each vertex is processed at most once and each edge examined at most once, giving $O(|V|+|E|)$ time with adjacency lists. This is polynomial in the input length. $\blacksquare$</p>
+<p>Trying every simple path would also be correct, but there can be exponentially many. Membership in $\mathbf{P}$ requires only <em>one</em> polynomial algorithm.</p>
+<pre class="mermaid">flowchart LR
+    A["Input of length n"] --> B["Deterministic algorithm"]
+    B --> C{"At most c·n^k steps"}
+    C --> D["Yes"]
+    C --> E["No"]</pre>
+<p><em>A problem in P has a deterministic algorithm that returns yes or no within a polynomial step bound.</em></p>
+<p><strong>Problem-solving application.</strong> To show a problem is in $\mathbf{P}$: (1) give an algorithm, (2) argue it is correct, (3) bound its running time in terms of the input <em>length</em>.</p>
+<p>Step 3 hides a common trap. Consider PRIMES: is the integer $N$ prime? Trial division up to $\sqrt{N}$ looks fast, but $N$ takes only $n\approx\log_2 N$ bits, so it costs about $\sqrt{N}\approx 2^{n/2}$ divisions, which is <strong>exponential</strong>. PRIMES is nevertheless in $\mathbf{P}$, but proving it requires a far cleverer algorithm.</p>
+<p><em>Try it:</em> Can the vertices of an undirected graph $G$ be colored with two colors so that every edge joins different colors? Is this problem in $\mathbf{P}$?</p>
+<p>Use BFS in each component: color the starting vertex, then give each newly reached vertex the color opposite to its parent's. Finally, check every edge. If all edges join different colors, answer "yes". If any edge does not, answer "no": once the starting color was chosen, every other color was forced, and swapping the two starting colors cannot remove the conflict. The total time is $O(|V|+|E|)$, so the problem is in $\mathbf{P}$.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

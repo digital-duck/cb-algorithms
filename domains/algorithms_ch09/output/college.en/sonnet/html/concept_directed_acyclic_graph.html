@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Directed Acyclic Graph | Algorithms Ch09</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="directed-acyclic-graph">Directed Acyclic Graph</h2>
+<p>A <strong>directed acyclic graph</strong> (DAG) is a set of vertices joined by one-way edges, with no directed cycle: following the arrows from any vertex never brings you back to it.</p>
+<p>This property lets you list the vertices so that every edge points from an earlier vertex to a later one. Such a list exists for every finite DAG. Some vertex must have no incoming edges, because otherwise you could follow arrows backward until a vertex repeated, revealing a cycle. List that vertex, delete it, and repeat. Conversely, if such a list exists, every step along an edge moves forward, so no path can return to its start.</p>
+<p>This matters because you can compute a value at each vertex from the values at its predecessors. Processing vertices in list order guarantees that each input is ready when you need it, and no value depends on itself.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>Take these edges, labeled with travel costs: $s\to a\,(2)$, $s\to b\,(6)$, $a\to b\,(3)$, $a\to t\,(7)$, and $b\to t\,(1)$. What is the cheapest route from $s$ to $t$?</p>
+<p>A valid order is $s,a,b,t$. Let $d(v)$ be the cheapest cost from $s$ to $v$. For each vertex, try every incoming edge and keep the smallest total:</p>
+<li>$d(s)=0$</li>
+<li>$d(a)=0+2=2$</li>
+<li>$d(b)=\min(0+6,\ 2+3)=5$</li>
+<li>$d(t)=\min(2+7,\ 5+1)=6$</li>
+<p>Tracing back the winning choices gives the route $s\to a\to b\to t$.</p>
+<p>Each vertex is processed once and each edge examined a constant number of times, so the total time is $\Theta(|V|+|E|)$, where $|V|$ and $|E|$ count vertices and edges. Negative costs are also allowed, since no cycle exists to traverse repeatedly.</p>
+<h3 id="problem-solving-application-scheduling">Problem-solving application: scheduling</h3>
+<p>A project has tasks $A, B, C, D$ lasting $3, 2, 4, 1$ days. Task $C$ requires $A$, while $D$ requires both $B$ and $C$. Unlimited workers are available. How soon can the project finish?</p>
+<p>Draw edges $A\to C$, $B\to D$, and $C\to D$. A task cannot start until its <em>slowest</em> prerequisite finishes, so take a maximum (or $0$ if there are none) and add the task's duration:</p>
+<li>$A$ finishes on day $0+3=3$</li>
+<li>$B$ finishes on day $0+2=2$</li>
+<li>$C$ finishes on day $3+4=7$</li>
+<li>$D$ finishes on day $\max(2,7)+1=8$</li>
+<p>The project takes <strong>8 days</strong>. Delaying any task in the chain $A\to C\to D$ delays the whole project. By contrast, $B$ can slip up to 5 days without affecting completion.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch9: Shortest Paths (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

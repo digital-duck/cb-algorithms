@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subgraph | Algorithms Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-algorithms/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="subgraph">Subgraph</h2>
+<p><strong>Definition.</strong> Let $G = (V, E)$ be a graph. A graph $G' = (V', E')$ is a <strong>subgraph</strong> of $G$, written $G' \subseteq G$, if $V' \subseteq V$ and $E' \subseteq E$. Because $G'$ must itself be a graph, every edge in $E'$ must have both endpoints in $V'$. You may delete edges freely, but deleting a vertex forces you to delete every edge touching it.</p>
+<p>Two special types matter in practice:</p>
+<li>A <strong>spanning subgraph</strong> keeps all vertices ($V' = V$) and any choice of edges.</li>
+<li>An <strong>induced subgraph</strong> $G[V']$ keeps a chosen vertex set and <em>all</em> edges of $G$ between those vertices: $E' = \{\{u,v\} \in E : u, v \in V'\}$.</li>
+<p><strong>Worked example.</strong> Let $V = \{a,b,c,d\}$ and $E = \{ab, bc, cd, da, ac\}$.</p>
+<li>$V' = \{a,b,c\}$, $E' = \{ab, bc\}$ is a subgraph. It is not induced, because $ac$ is missing.</li>
+<li>$G[\{a,b,c\}]$ has edges $\{ab, bc, ac\}$, a triangle.</li>
+<li>$V' = \{a,b\}$, $E' = \{ab, bc\}$ is <strong>not</strong> a graph at all, since $c \notin V'$.</li>
+<pre class="mermaid">graph LR
+    a((a)) === b((b))
+    b === c((c))
+    a === c
+    c -.- d((d))
+    d -.- a</pre>
+<p><em>Thick edges form the induced subgraph on {a, b, c}; dotted edges are excluded.</em></p>
+<p><strong>Problem-solving application: counting subgraphs.</strong> How many spanning subgraphs does a graph with $m$ edges have?</p>
+<p>Each edge is independently kept or deleted, so the count is $2^m$. For our example, $m = 5$ gives $2^5 = 32$.</p>
+<p>To count <em>all</em> subgraphs with a nonempty vertex set, first choose $V'$, then choose any subset of the edges it induces:</p>
+$$N(G) = \sum_{\emptyset \neq V' \subseteq V} 2^{\,|E(G[V'])|}$$
+<p>For a triangle $K_3$: three single vertices give $3 \cdot 2^0 = 3$; three vertex pairs give $3 \cdot 2^1 = 6$; the full vertex set gives $2^3 = 8$. The total is $N(K_3) = 17$.</p>
+<p><strong>Strategy.</strong> Many graph problems ask whether a particular subgraph exists. A <em>clique</em> is a complete subgraph, a <em>cycle</em> in $G$ is a subgraph, and a <em>spanning tree</em> is a connected, acyclic spanning subgraph. To construct a spanning tree of a connected graph, repeatedly delete an edge that lies on a cycle; this never disconnects the graph. Stop when no cycles remain, leaving exactly $|V| - 1$ edges. In the example, delete $ac$ and then $da$, leaving the path $ab, bc, cd$.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch6: Basic Graph Algorithms (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

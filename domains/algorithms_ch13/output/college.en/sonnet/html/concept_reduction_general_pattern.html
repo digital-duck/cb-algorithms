@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reduction General Pattern | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="reduction-general-pattern">Reduction General Pattern</h2>
+<p>A <strong>polynomial-time reduction</strong> from problem $X$ to problem $Y$, written $X \le_P Y$, is a polynomial-time algorithm $f$ that turns any instance $I$ of $X$ into an instance $f(I)$ of $Y$ such that</p>
+$$I \text{ is a YES-instance of } X \iff f(I) \text{ is a YES-instance of } Y.$$
+<p>A reduction is built and justified in three steps:</p>
+<li><strong>Transform:</strong> define $f$ and show that it runs in polynomial time.</li>
+<li><strong>Forward ($\Rightarrow$):</strong> turn a certificate (solution) for $I$ into a certificate for $f(I)$.</li>
+<li><strong>Backward ($\Leftarrow$):</strong> turn a certificate for $f(I)$ into a certificate for $I$.</li>
+<p><strong>Theorem.</strong> If $X \le_P Y$ and $Y \in \mathsf{P}$, then $X \in \mathsf{P}$.</p>
+<p><em>Proof.</em> Compute $f(I)$, then run the algorithm for $Y$ on it. Since $f$ runs in polynomial time, $|f(I)|$ is polynomial in $|I|$, so the total time is polynomial. The equivalence above guarantees the answer is correct. $\blacksquare$</p>
+<p>The contrapositive is how hardness spreads: if $X$ is NP-hard and $X \le_P Y$, then $Y$ is NP-hard.</p>
+<h3 id="worked-example-independent-set-le_p-vertex-cover">Worked example: Independent Set $\le_P$ Vertex Cover</h3>
+<p>An <em>independent set</em> contains no two adjacent vertices. A <em>vertex cover</em> touches every edge.</p>
+<li><strong>Transform:</strong> map $(G, k)$ to $(G, |V|-k)$.</li>
+<li><strong>Forward:</strong> if $S$ is independent with $|S| \ge k$, no edge has both ends in $S$. So $V \setminus S$ covers every edge and has size at most $|V|-k$.</li>
+<li><strong>Backward:</strong> if $C$ is a cover with $|C| \le |V|-k$, no edge has both ends outside $C$. So $V \setminus C$ is independent and has size at least $k$.</li>
+<h3 id="problem-solving-application-vertex-cover-le_p-set-cover">Problem-solving application: Vertex Cover $\le_P$ Set Cover</h3>
+<p>Set Cover asks whether at most $k$ of the given sets have union equal to a universe $U$.</p>
+<p><strong>Transform:</strong> let $U = E$. For each vertex $v$, create $S_v = \{\text{edges incident to } v\}$, and keep the same $k$. This takes $O(|V| \cdot |E|)$ time or less.</p>
+<p>Take edges $e_1=ab,\ e_2=bc,\ e_3=cd,\ e_4=bd$ with $k=2$:</p>
+$$S_a=\{e_1\},\ S_b=\{e_1,e_2,e_4\},\ S_c=\{e_2,e_3\},\ S_d=\{e_3,e_4\}.$$
+<p><strong>Forward:</strong> a cover $C$ of size at most $k$ gives the sets $\{S_v : v \in C\}$. Every edge has an endpoint in $C$, so their union is $E$.</p>
+<p><strong>Backward:</strong> if at most $k$ sets cover $E$, their vertices touch every edge.</p>
+<p>Here the cover $\{b,c\}$ corresponds to $S_b \cup S_c = U$.</p>
+<p><strong>Check your direction:</strong> to prove a new problem $Y$ is hard, reduce a known hard problem <em>to</em> $Y$. Reducing $Y$ to a hard problem proves nothing about $Y$'s hardness.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

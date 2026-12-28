@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fifo Queue | Algorithms Ch09</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-algorithms/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="fifo-queue">Fifo Queue</h2>
+<p><strong>Definition.</strong> A <strong>first-in-first-out (FIFO) queue</strong> is a sequence that supports two main operations:</p>
+<li>$\text{enqueue}(Q, x)$: add $x$ at the <strong>back</strong>.</li>
+<li>$\text{dequeue}(Q)$: remove and return the element at the <strong>front</strong>.</li>
+<p>Elements leave in exactly the order they arrived. If $Q = \langle q_1, \dots, q_n \rangle$, then enqueue gives $\langle q_1, \dots, q_n, x \rangle$, and dequeue returns $q_1$, leaving $\langle q_2, \dots, q_n \rangle$. With a linked list or circular array, each operation takes $O(1)$ time (amortized, if the array must resize).</p>
+<p><strong>Worked example.</strong> Starting with an empty queue:</p>
+<p>| Operation | Queue (front → back) | Returned | |---|---|---| | enqueue A | A | | | enqueue B | A, B | | | dequeue | B | A | | enqueue C | B, C | | | dequeue | C | B |</p>
+<p><strong>Problem-solving application: breadth-first search (BFS).</strong> To find the fewest edges from a source $s$ to every vertex, mark $s$ with $d(s)=0$ and enqueue it. Then repeatedly dequeue a vertex $u$. For each undiscovered neighbor $v$, set $d(v) = d(u)+1$ and enqueue $v$.</p>
+<pre><code>from collections import deque
+
+def bfs(graph, s):
+    dist = {s: 0}
+    Q = deque([s])
+    while Q:
+        u = Q.popleft()          # O(1); list.pop(0) is O(n)
+        for v in graph[u]:
+            if v not in dist:    # mark when enqueued
+                dist[v] = dist[u] + 1
+                Q.append(v)
+    return dist</code></pre>
+<p><strong>Why FIFO gives shortest paths.</strong> The invariant is that the queue's distances are nondecreasing from front to back and differ by at most 1. It holds initially. Removing the front preserves it, and each appended vertex has distance $d(u)+1$, which is no smaller than any distance already queued and at most 1 more than the new front. So all vertices at distance $k$ are processed before any at distance $k+1$, and the first discovery of a vertex is along a shortest path.</p>
+<p>Each vertex is enqueued at most once and each adjacency list is scanned once, so BFS runs in $O(V+E)$ time.</p>
+<pre class="mermaid">graph LR
+    E["enqueue (back)"] --> C["C: d=2"]
+    C --> B["B: d=1"]
+    B --> A["A: d=1 (front)"]
+    A --> D["dequeue"]</pre>
+<p><em>Vertices enter at the back and leave from the front, so nearer vertices are processed first.</em></p>
+<p><strong>Try it.</strong> For edges $s\!-\!a$, $s\!-\!b$, $a\!-\!c$, $b\!-\!c$, $c\!-\!t$, trace the queue. You should get dequeue order $s, a, b, c, t$ and $d(t)=3$. If you replace the FIFO queue with a last-in-first-out stack, the traversal becomes depth-first in character and loses the shortest-path guarantee.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch9: Shortest Paths (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

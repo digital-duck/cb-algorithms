@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flow Decomposition Lower Bound | Algorithms Ch11</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-algorithms/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="flow-decomposition-lower-bound">Flow Decomposition Lower Bound</h2>
+<p><strong>Definition.</strong> A <em>flow decomposition</em> writes a flow $f$ as a sum of flows along $s$–$t$ paths and cycles, using at most $E$ of them. A path/cycle-based algorithm builds its flow by pushing flow along one entire path or cycle at a time, updating every edge on it.</p>
+<p><strong>Theorem.</strong> Any such maximum-flow algorithm takes $\Omega(VE)$ time in the worst case.</p>
+<p><strong>Proof.</strong> It suffices to exhibit a family of networks on which every decomposition of the maximum flow is large. Take a chain $s = u_0 \to u_1 \to \dots \to u_k$ whose edges have capacity $m$. From $u_k$, add $m$ parallel two-edge routes $u_k \to w_i \to t$, each of capacity $1$.</p>
+<pre class="mermaid">flowchart LR
+    s((s)) -->|m| u1((u1))
+    u1 -->|m| d((...))
+    d -->|m| uk((uk))
+    uk -->|1| w1((w1))
+    uk -->|1| w2((w2))
+    uk -->|1| wm((wm))
+    w1 -->|1| t((t))
+    w2 -->|1| t
+    wm -->|1| t</pre>
+<p><em>A long shared chain followed by many unit-capacity branches.</em></p>
+<p>The maximum flow is $m$. The graph is acyclic, and each $s$–$t$ path uses only one branch, carrying at most $1$ unit. So at least $m$ paths are needed, each of length $k+2$. The total number of edge updates is at least $m(k+2)$.</p>
+<p>Here $V = k + m + 2$ and $E = k + 2m$. Choosing $k = m$ gives $V, E = \Theta(m)$ and total work $\Omega(m^2) = \Omega(VE)$. $\qquad\blacksquare$</p>
+<p>Denser graphs, with $E$ up to $\Theta(V^2)$, also achieve this bound by replacing the branches with a complete bipartite section.</p>
+<p><strong>Worked example.</strong> Let $k = m = 1000$. The network has $V = 2002$ and $E = 3000$. Any path-based method performs at least $1000 \times 1002 = 1{,}002{,}000$ edge updates, although the input has only $3000$ edges. The chain alone is traversed $1000$ times.</p>
+<p><strong>Problem-solving application.</strong> How can you beat this bound on such a network? Stop handling one path at a time. A <em>preflow-push</em> method can send all $1000$ units across each chain edge in a single push, temporarily storing excess at vertices. The chain then costs $k$ pushes and the branches cost $2m$, for $O(k+m)$ pushes in this favorable run. Label maintenance and any returned excess add overhead in general.</p>
+<p>The lesson is that the bound restricts a <em>method of computation</em>, not the maximum-flow problem itself. When analyzing an algorithm, ask whether it explicitly traces each augmenting path. If it does, $\Omega(VE)$ applies in the worst case. Aggregating flow (preflow-push) or representing paths implicitly with dynamic trees can avoid paying for every edge of every path.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

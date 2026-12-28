@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Undirected Edge | Algorithms Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-algorithms/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="undirected-edge">Undirected Edge</h2>
+<p><strong>Definition.</strong> Let $V$ be a set of vertices. An <strong>undirected edge</strong> is a set $e = \{u, v\}$ with $u, v \in V$ and $u \neq v$. The vertices $u$ and $v$ are called its <strong>endpoints</strong>.</p>
+<p>Because sets are unordered, $\{u,v\} = \{v,u\}$. The edge links $u$ and $v$ with no direction: neither endpoint is the start or the finish. The condition $u \neq v$ means an edge cannot link a vertex to itself. Likewise, if $E$ is a set of edges, the same pair cannot appear in it twice.</p>
+<p><strong>Worked example.</strong> Let $V=\{A,B,C,D\}$ and $E=\{\{A,B\},\{A,C\},\{B,C\},\{C,D\}\}$.</p>
+<pre class="mermaid">graph LR
+    A((A)) --- B((B))
+    A --- C((C))
+    B --- C
+    C --- D((D))</pre>
+<p><em>Four vertices and four undirected edges; the lines have no arrowheads.</em></p>
+<p>The pair $\{D,C\}$ belongs to $E$ because it is the same set as $\{C,D\}$. The pair $\{A,D\}$ does not belong to $E$, even though you can travel from $A$ to $D$ by following several edges. An edge is only a direct link.</p>
+<p><strong>Problem-solving application.</strong></p>
+<p><em>Problem 1.</em> A network log lists the cables <code>A–B</code>, <code>B–A</code>, <code>B–C</code>, and <code>C–B</code>. Each pair of computers has at most one cable. How many cables are there?</p>
+<p>Model each cable as an undirected edge. Since $\{A,B\}=\{B,A\}$ and $\{B,C\}=\{C,B\}$, the four entries describe only <strong>two</strong> cables.</p>
+<p><em>Problem 2.</em> What is the maximum number of undirected edges on $n$ vertices?</p>
+<p>Each edge is a choice of 2 distinct vertices where order does not matter, so</p>
+$$|E| \le \binom{n}{2} = \frac{n(n-1)}{2}.$$
+<p>The bound is reached when every pair is linked. For example, if 10 people each shake hands once with everyone else, there are $\binom{10}{2} = 45$ handshakes. In the worked example, at most $\binom{4}{2}=6$ edges are possible, so two pairs are unlinked: $\{A,D\}$ and $\{B,D\}$.</p>
+<p><strong>Implementation note.</strong> In Python, a <code>frozenset</code> preserves the unordered nature of an edge:</p>
+<pre><code>edges = set()
+edges.add(frozenset({"A", "B"}))
+edges.add(frozenset({"B", "A"}))  # same edge, not added again
+
+print(len(edges))                     # 1
+print(frozenset({"B", "A"}) in edges)  # True</code></pre>
+<p>A tuple would be the wrong choice here: <code>("A", "B")</code> and <code>("B", "A")</code> are different values, so one cable could be counted twice.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch6: Basic Graph Algorithms (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

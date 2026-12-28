@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Augmenting Path | Algorithms Ch11</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="augmenting-path">Augmenting Path</h2>
+<p><strong>Definition.</strong> Let $f$ be a flow in a network with capacities $c$. The <strong>residual graph</strong> $G_f$ records how the flow can still change. Each edge $(u,v)$ contributes:</p>
+<li>a <em>forward</em> edge with residual capacity $c(u,v)-f(u,v)$, if this is positive;</li>
+<li>a <em>backward</em> edge $(v,u)$ with residual capacity $f(u,v)$, if this is positive.</li>
+<p>An <strong>augmenting path</strong> is a simple directed path $P$ from $s$ to $t$ in $G_f$. Its <strong>bottleneck</strong> is $\Delta = \min_{e \in P} c_f(e)$. Pushing $\Delta$ units along $P$ (adding flow on forward edges and subtracting it on backward edges) gives a valid flow of value $|f|+\Delta$.</p>
+<p><strong>Worked example.</strong> Take five edges, each of capacity 1: $s\to a$, $s\to b$, $a\to b$, $a\to t$, $b\to t$.</p>
+<li>Starting from zero flow, choose $s\to a\to b\to t$. Here $\Delta=1$, so $|f|=1$.</li>
+<li>In the original graph, both remaining routes look blocked. In $G_f$, however, $s\to b\to a\to t$ exists, where $b\to a$ is a backward edge.</li>
+<li>Push 1 unit along it. This cancels the flow on $a\to b$, so $|f|=2$.</li>
+<p>The final flow uses $s\to a\to t$ and $s\to b\to t$. Backward edges let the algorithm undo an earlier poor choice.</p>
+<p><strong>Theorem.</strong> A flow $f$ is maximum if and only if $G_f$ has no augmenting path.</p>
+<p><em>Proof.</em> If a path exists, augmenting increases $|f|$, so $f$ was not maximum. Conversely, if no path exists, let $S$ be the set of vertices reachable from $s$ in $G_f$, so $t\notin S$. Every original edge leaving $S$ must be full, and every edge entering $S$ must carry zero flow. Hence $|f| = c(S, V\setminus S)$. No flow can exceed the capacity of any cut, so $f$ is maximum. $\blacksquare$</p>
+<p><strong>Problem-solving application.</strong> To solve a max-flow problem:</p>
+<li>Build $G_f$.</li>
+<li>Search for an $s$–$t$ path.</li>
+<li>Augment by $\Delta$ and repeat.</li>
+<li>When the search fails, the reachable set $S$ gives a <strong>minimum cut</strong>, which certifies your answer.</li>
+<p>In the example, $S=\{s\}$ at termination, with cut capacity $1+1=2=|f|$.</p>
+<p>The choice of path affects running time. With integer capacities, arbitrary choices (Ford–Fulkerson) take $O(E\,|f^<em>|)$ time, where $|f^</em>|$ is the maximum flow value. Using breadth-first search to find a shortest path (Edmonds–Karp) guarantees $O(VE^2)$, independent of the capacity values.</p>
+<p><strong>Try it:</strong> in a scheduling problem modeled as bipartite matching, each augmenting path increases the number of matched worker–job pairs by exactly one, possibly by reassigning earlier matches.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

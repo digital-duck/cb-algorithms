@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quickselect | Algorithms Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="quickselect">Quickselect</h2>
+<p><strong>定义。</strong> Quickselect（快速选择）用于在无序数组中找出第 $k$ 小的元素（$1\le k\le n$）。它先选一个主元（pivot）$p$ 做划分，使小于 $p$ 的元素在左、大于 $p$ 的元素在右。设主元最终位于第 $r$ 位：</p>
+<li>若 $k=r$，主元即为答案；</li>
+<li>若 $k<r$，只在左侧递归查找第 $k$ 小；</li>
+<li>若 $k>r$，只在右侧递归查找第 $k-r$ 小。</li>
+<p>它与快速排序的关键区别是：<strong>只递归一侧</strong>。</p>
+<p><strong>例题。</strong> 求 $[7,2,9,4,3,8]$ 中第 $3$ 小的元素，每次取末尾元素为主元。</p>
+<p>| 当前子数组 | $k$ | 主元 | 划分结果 | $r$ | 下一步 | |---|---|---|---|---|---| | $[7,2,9,4,3,8]$ | 3 | 8 | $[7,2,4,3,\mathbf{8},9]$ | 5 | 向左 | | $[7,2,4,3]$ | 3 | 3 | $[2,\mathbf{3},4,7]$ | 2 | 向右，$k=1$ | | $[4,7]$ | 1 | 7 | $[4,\mathbf{7}]$ | 2 | 向左 | | $[4]$ | 1 | — | — | — | 返回 $4$ |</p>
+<p><strong>复杂度分析。</strong> 划分 $n$ 个元素耗时至多 $cn$。若主元总是最值，则 $T(n)=T(n-1)+cn=\Theta(n^2)$。</p>
+<p><strong>定理：</strong> 随机选取主元时，期望运行时间为 $O(n)$。</p>
+<p><strong>证明：</strong> 主元以约 $\tfrac12$ 的概率落在排名居中的一半，此时剩余规模至多为 $\tfrac{3n}{4}$。因此平均至多划分 $2$ 次，规模就缩小到 $\tfrac34$ 以下：</p>
+$$E[T(n)]\le E[T(3n/4)]+2cn\le 2cn\sum_{i=0}^{\infty}\left(\tfrac34\right)^i=8cn.\qquad\blacksquare$$
+<p><strong>解题应用。</strong> 某服务器记录了 $n=10^6$ 个请求延迟，要求第 99 百分位数。这等价于求第 $k=\lceil 0.99n\rceil=990000$ 小的值，不必花 $O(n\log n)$ 排序：</p>
+<pre><code>import random
+
+def quickselect(a, k):          # k 从 1 开始
+    while True:
+        p = random.choice(a)
+        less = [x for x in a if x &lt; p]
+        equal = a.count(p)
+        if k &lt;= len(less):
+            a = less
+        elif k &lt;= len(less) + equal:
+            return p
+        else:
+            k -= len(less) + equal
+            a = [x for x in a if x &gt; p]</code></pre>
+<p>此版本用循环代替递归，并把等于主元的元素单独归类，避免大量重复值导致退化。它需要 $O(n)$ 额外空间；若内存紧张，可改用原地划分。</p>
+<p><strong>解题提示：</strong> 求第 $k$ <strong>大</strong>元素时，改求第 $n-k+1$ 小即可；进入右侧子数组时，务必同步更新 $k$。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch2: Recursion (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

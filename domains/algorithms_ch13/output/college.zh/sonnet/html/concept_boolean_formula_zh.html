@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boolean Formula | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="boolean-formula">Boolean Formula</h2>
+<p><strong>定义.</strong> 布尔公式（Boolean formula）是由布尔变量和逻辑运算符 $\land$（与）、$\lor$（或）、$\lnot$（非）组成的表达式。它可以递归地定义：</p>
+<li>每个变量 $x_i$ 是一个公式；</li>
+<li>若 $\varphi$ 和 $\psi$ 是公式，则 $\lnot\varphi$、$(\varphi\land\psi)$、$(\varphi\lor\psi)$ 也是公式；</li>
+<li>只有按以上规则构造出的表达式才是公式。</li>
+<p><strong>赋值</strong>（assignment）是一个映射 $\sigma:\{x_1,\dots,x_n\}\to\{T,F\}$，为每个变量指定真值。公式的值按结构自内向外计算：$\lnot\varphi$ 为真当且仅当 $\varphi$ 为假；$\varphi\land\psi$ 为真当且仅当两者都真；$\varphi\lor\psi$ 为真当且仅当至少一个为真。若存在使 $\varphi$ 为真的赋值，则称 $\varphi$ 是<strong>可满足的</strong>（satisfiable）。</p>
+<p><strong>例题.</strong> 设</p>
+$$\varphi=(x_1\lor\lnot x_2)\land(\lnot x_1\lor x_3)\land\lnot x_3$$
+<p>取 $\sigma=(x_1,x_2,x_3)=(T,F,F)$，三个部分依次为：</p>
+<li>$x_1\lor\lnot x_2 = T\lor T = T$</li>
+<li>$\lnot x_1\lor x_3 = F\lor F = F$</li>
+<li>$\lnot x_3 = T$</li>
+<p>因此 $\varphi = T\land F\land T = F$。</p>
+<p><strong>解题应用：寻找满足赋值.</strong> 与其枚举全部 $2^3=8$ 种赋值，不如利用结构进行推理。$\varphi$ 是三个部分的“与”，所以每一部分都必须为真：</p>
+<li>由 $\lnot x_3=T$，得 $x_3=F$；</li>
+<li>代入 $\lnot x_1\lor x_3=T$，得 $x_1=F$；</li>
+<li>代入 $x_1\lor\lnot x_2=T$，得 $x_2=F$。</li>
+<p>所以 $\varphi$ 可满足，且唯一的满足赋值是 $(F,F,F)$。这种“由已确定的变量推出其他变量”的方法称为<strong>单元传播</strong>（unit propagation），是现代 SAT 求解器的核心技术之一。</p>
+<p><strong>复杂度.</strong> 设公式长度为 $m$，含 $n$ 个变量。给定一个赋值，求值只需 $O(m)$ 时间；但穷举搜索满足赋值最坏需要 $O(2^n\cdot m)$ 时间。判断任意布尔公式是否可满足，就是著名的 <strong>SAT 问题</strong>。Cook–Levin 定理表明它是 NP 完全的：目前没有已知的多项式时间算法；若能找到一个，则 $\mathrm{P}=\mathrm{NP}$。</p>
+<p><strong>练习.</strong> 判断 $(x\lor y)\land\lnot x\land\lnot y$ 是否可满足。提示：后两项迫使 $x=y=F$，此时 $x\lor y=F$，故该公式<strong>不可满足</strong>。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

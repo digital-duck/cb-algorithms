@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Best First Search | Algorithms Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="best-first-search">Best First Search</h2>
+<p><strong>定义。</strong> “任意优先搜索”（whatever-first search）从起点 $s$ 出发，反复从一个“袋子”中取出边 $(u,v)$。若 $v$ 尚未访问，就标记它，记录父节点 $u$，再把 $v$ 的出边放入袋子。当袋子是<strong>优先队列</strong>时，就得到<strong>最佳优先搜索</strong>。只需改变优先级，便能解决不同问题：</p>
+<p>| 目标 | 边 $(u,v)$ 的优先级 | 取出顺序 | |---|---|---| | 最小生成树（Prim） | $w(u,v)$ | 最小优先 | | 最短路径（Dijkstra） | $d(u)+w(u,v)$ | 最小优先 | | 最宽路径 | $\min(b(u),\,w(u,v))$ | 最大优先 |</p>
+<p>其中 $d(u)$ 是路径长度，$b(u)$ 是路径瓶颈宽度，初始 $d(s)=0$、$b(s)=\infty$。最小生成树要求图是无向连通图，Dijkstra 要求边权非负。每条边只入队常数次，故时间为 $O(E\log V)$（连通简单图），空间为 $O(V+E)$。</p>
+<p><strong>例题。</strong> 无向图的边权为 $sa=4,\ sb=1,\ ab=2,\ ac=5,\ bc=6$，从 $s$ 出发：</p>
+<li><strong>最小生成树</strong>：依次选 $sb, ba, ac$，总权重为 $8$。</li>
+<li><strong>最短路径</strong>：依次确定 $d(b)=1,\ d(a)=3,\ d(c)=7$，树边为 $sb, ba, bc$。</li>
+<li><strong>最宽路径</strong>：先经 $sa$ 到 $a$（宽度 $4$），再到 $c$（宽度 $4$），最后到 $b$（宽度 $4$），树边为 $sa, ac, cb$。</li>
+<p>同一张图、同一个框架，得到三棵不同的树。</p>
+<p><strong>定理。</strong> 边权非负时，Dijkstra 版本首次访问 $v$ 所得的 $d(v)$ 是最短距离。</p>
+<p><strong>证明。</strong> 对访问顺序归纳，起点显然成立。设此时选中边 $(u,v)$。任取一条 $s$ 到 $v$ 的路径，令 $(x,y)$ 为它第一次离开已访问集合的边。该边已在队列中，故</p>
+$$d(u)+w(u,v)\le d(x)+w(x,y).$$
+<p>由归纳假设，$d(x)$ 是最短距离；又因剩余边权非负，整条路径长度不小于右端。证毕。</p>
+<p><strong>解题应用。</strong> 网络中每条链路独立正常工作的概率为 $p_e\in(0,1]$，如何找最可靠的路径？目标是最大化 $\prod p_e$。把优先级设为 $r(u)\cdot p(u,v)$，取最大者，其中 $r(s)=1$。等价地，令 $w_e=-\ln p_e\ge 0$，即化为最短路径问题。</p>
+<p>例如直达链路的可靠度为 $0.7$，两段中转链路各为 $0.9$。由于 $0.9\times0.9=0.81>0.7$，应选择中转。</p>
+<p><strong>解题要诀：</strong> 先写出“路径值如何扩展”和“何者更优”，再检查扩展一条边是否绝不会让路径值变得更好。这一单调性正是贪心选择成立的关键。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch6: Basic Graph Algorithms (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

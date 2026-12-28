@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ford Fulkerson Algorithm | Algorithms Ch11</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="ford-fulkerson-algorithm">Ford Fulkerson Algorithm</h2>
+<p><strong>Definition.</strong> Given a directed network with capacities $c(u,v) \ge 0$, a source $s$, and a sink $t$, the <strong>Ford–Fulkerson algorithm</strong> finds a maximum flow. Start with $f = 0$. While the residual graph $G_f$ contains an $s$–$t$ path $P$, push $\delta = \min_{(u,v)\in P} c_f(u,v)$ units along $P$.</p>
+<p>The residual capacity is $c_f(u,v) = c(u,v) - f(u,v)$ on forward edges, and $c_f(v,u) = f(u,v)$ on backward edges. Backward edges let the algorithm undo earlier routing decisions.</p>
+<p><strong>Worked example.</strong> Take capacities $s\to a: 3$, $s\to b: 2$, $a\to b: 2$, $a\to t: 2$, $b\to t: 3$.</p>
+<p>| Step | Augmenting path | $\delta$ | Flow value | |---|---|---|---| | 1 | $s \to a \to b \to t$ | 2 | 2 | | 2 | $s \to b \to t$ | 1 | 3 | | 3 | $s \to b \to a \to t$ | 1 | 4 | | 4 | $s \to a \to t$ | 1 | 5 |</p>
+<p>Step 3 uses the backward edge $b \to a$. It cancels one unit on $a \to b$ and redirects that unit to $t$. Afterward, both edges leaving $s$ are saturated, so no augmenting path remains.</p>
+<p><strong>Why stopping means optimal.</strong> <em>Max-flow min-cut theorem:</em> $f$ is maximum if and only if $G_f$ has no $s$–$t$ path.</p>
+<p><em>Proof sketch.</em> If a path exists, we can increase $f$. If none exists, let $S$ be the set of vertices reachable from $s$ in $G_f$. Every edge leaving $S$ is saturated, and every edge entering $S$ carries zero flow. Hence $|f| = c(S, V\setminus S)$. No flow can exceed any cut's capacity, so $f$ is maximum. $\blacksquare$</p>
+<p><strong>Running time.</strong> With integer capacities, each augmentation adds at least 1 unit. Using depth-first search, the total time is $O(E\,|f^<em>|)$, where $|f^</em>|$ is the maximum flow value. This bound can be slow when capacities are large, and with irrational capacities the algorithm may never terminate. Choosing shortest paths by breadth-first search (<strong>Edmonds–Karp</strong>) guarantees $O(VE^2)$.</p>
+<p><strong>Problem-solving application.</strong> Three students $\{x,y,z\}$ apply for projects $\{1,2,3\}$: $x$ likes 1 and 2, while $y$ and $z$ each like only 1 and 3, respectively. Can everyone get a different preferred project?</p>
+<p>Model it as a flow problem: connect $s$ to each student, each student to their preferred projects, and each project to $t$, all with capacity 1. Suppose the algorithm first assigns $x$ to 1. When processing $y$, it finds the path $s \to y \to 1 \to x \to 2 \to t$, which moves $x$ to project 2 and gives project 1 to $y$. Then $z$ takes project 3. The maximum flow is 3, so a complete matching exists.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

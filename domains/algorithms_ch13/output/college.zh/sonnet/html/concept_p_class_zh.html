@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P Class | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="p-class">P Class</h2>
+<p><strong>定义</strong>　<strong>判定问题</strong>是答案只有“是”或“否”的问题，可形式化为一个语言 $L \subseteq \{0,1\}^*$。<strong>P 类</strong>是所有能被确定性图灵机在多项式时间内判定的语言：</p>
+$$
+\mathrm{P}=\bigcup_{k\ge 1}\mathrm{TIME}(n^k)
+$$
+<p>其中 $n$ 是输入的<strong>编码长度</strong>（比特数）。也就是说，存在算法和常数 $k$，对任意长度为 $n$ 的输入，都能在 $O(n^k)$ 步内给出正确答案。P 通常被视为“可高效求解”问题的理论模型。</p>
+<p><strong>例题：图的可达性</strong>　给定有向图 $G=(V,E)$ 和顶点 $s,t$，是否存在从 $s$ 到 $t$ 的路径？</p>
+<p>枚举所有简单路径在最坏情况下需要指数时间。改用广度优先搜索（BFS）：</p>
+<li>标记 $s$，并将其加入队列；</li>
+<li>取出队首顶点 $u$，将 $u$ 的所有未标记邻居标记后入队；</li>
+<li>重复第 2 步直到队列为空；若 $t$ 被标记，回答“是”，否则回答“否”。</li>
+<p>每个顶点至多入队一次，每条边至多检查一次。使用邻接表时运行时间为 $O(|V|+|E|)$，是输入长度的多项式，因此该问题属于 P。</p>
+<p><strong>解题应用：警惕“伪多项式”</strong>　判断整数 $N>1$ 是否为素数，试除 $2$ 到 $\lfloor\sqrt N\rfloor$ 需要 $O(\sqrt N)$ 次除法。这是多项式时间吗？</p>
+<p>不是。输入 $N$ 只需 $n=\lfloor\log_2 N\rfloor+1$ 个比特，所以 $\sqrt N=\Theta(2^{n/2})$（按同一比特长度的量级计），最坏情况下是<strong>指数时间</strong>。不过，素性判定确实属于 P：2002 年提出的 AKS 算法可在 $\log N$ 的多项式时间内完成判定。可见，一个算法低效，并不代表问题本身不在 P 中。</p>
+<p><strong>定理</strong>　P 对补运算封闭：若 $L\in\mathrm{P}$，则 $\overline{L}\in\mathrm{P}$。</p>
+<p><strong>证明</strong>　设算法 $A$ 在 $O(n^k)$ 时间内判定 $L$。构造算法 $A'$：运行 $A$，再将“是”与“否”互换。$A'$ 判定 $\overline{L}$，时间仍为 $O(n^k)$。$\blacksquare$</p>
+<p><strong>解题步骤</strong>　证明某问题属于 P：① 写成判定问题；② 明确输入编码长度 $n$；③ 给出确定性算法；④ 证明其正确性；⑤ 证明总步数（包括大数运算的代价）以 $n$ 的多项式为上界。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

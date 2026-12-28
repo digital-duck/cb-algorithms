@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Draughts Move Hardness | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-algorithms/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="draughts-move-hardness">Draughts Move Hardness</h2>
+<p><strong>定义。</strong> 在推广到 $n\times n$ 棋盘的国际跳棋中，规则要求走棋方必须选择<strong>吃子数最多</strong>的连跳。一次连跳里，同一枚敌子不能被跳两次，被吃的子要到整步结束后才移走。判定问题 $\text{MAXCAP}$ 为：给定局面与整数 $K$，是否存在吃子数 $\ge K$ 的合法着法？</p>
+<p><strong>定理。</strong> $\text{MAXCAP}$ 是 NP 困难的。因此若 $P\neq NP$，仅仅"找出一步合法棋"就没有多项式时间算法。</p>
+<p><strong>证明（归约）。</strong> 从有向哈密顿回路问题出发，可限定图 $G=(V,E)$ 是平面图，且每个顶点的度至多为 3，此限制下问题仍是 NP 完全的。设 $|V|=n$。</p>
+<li><strong>顶点装置</strong>：每个顶点放一段含 $L$ 枚敌子的长链，王棋穿过即得 $L$ 分，且只能穿过一次。</li>
+<li><strong>边装置</strong>：用王的长距离跳跃连成通路，单向结构保证只能沿边的方向行进；每条边至多含 $c$ 枚子。</li>
+<li><strong>权重</strong>：取 $L > c\,|E|$，令 $K=nL$。</li>
+<p>若 $G$ 有哈密顿回路，王可穿过全部 $n$ 个顶点装置，吃子数 $\ge nL$。反之，若只访问 $\le n-1$ 个顶点，吃子数至多为 $(n-1)L+c|E| < nL$。装置规模是多项式的，故归约成立。$\qquad\blacksquare$</p>
+<p>以上是归约骨架；装置的具体棋子摆放还须保证没有"抄近路"的跳法。</p>
+<pre class="mermaid">flowchart LR
+    A["有向图 G"] --> B["顶点装置：长吃子链"]
+    A --> C["边装置：单向通路"]
+    B --> D["跳棋局面与阈值 K"]
+    C --> D
+    D --> E{"最大吃子数不小于 K？"}
+    E -->|是| F["G 有哈密顿回路"]
+    E -->|否| G0["G 无哈密顿回路"]</pre>
+<p><em>从有向哈密顿回路到最大吃子问题的多项式时间归约。</em></p>
+<p><strong>例题。</strong> 设 $G$ 有 4 个顶点、6 条边，$c=2$。需 $L>12$，取 $L=13$，则 $K=52$。访问 3 个顶点最多得 $3\times13+12=51<52$；只有访问全部 4 个顶点才可能达标。</p>
+<p><strong>解题应用。</strong> 设计引擎时，可用深度优先搜索枚举连跳：记录已吃子的集合，走一步后递归，返回时撤销。若每步至多 $b$ 个分支、共 $m$ 枚敌子，最坏时间为 $O(b^m)$。可以用上界剪枝：若"已吃数 + 剩余可达敌子数"小于当前最优值，就停止该分支（要列出全部最优着法，相等时须保留）。</p>
+<p><strong>练习。</strong> 上例中若误取 $L=10$，归约为何失效？提示：比较 $3L+12=42$ 与 $4L=40$：漏掉一个顶点的路径也可能超过阈值。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

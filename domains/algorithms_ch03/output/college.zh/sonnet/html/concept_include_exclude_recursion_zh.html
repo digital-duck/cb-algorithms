@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Include Exclude Recursion | Algorithms Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="include-exclude-recursion">Include Exclude Recursion</h2>
+<p><strong>定义</strong>　“选或不选”递归按顺序处理元素 $a_1,\dots,a_n$。对当前元素分出两个分支，即<strong>包含</strong>它或<strong>排除</strong>它，再对剩余元素递归。下标越过末尾时得到一个完整的决定，即递归基。</p>
+<p><strong>定理</strong>　该递归恰好生成 $n$ 元集合的每个子集一次，共 $2^n$ 个。</p>
+<p><strong>证明</strong>（归纳法）　$n=0$ 时只生成 $\varnothing$。假设结论对 $n-1$ 个元素成立。$n$ 个元素的子集分为含 $a_1$ 与不含 $a_1$ 两类，两类互不重叠且没有遗漏，各对应其余元素的 $2^{n-1}$ 个子集，故总数为 $2^n$。$\blacksquare$</p>
+<p><strong>例题</strong>　列出 $\{1,2,3\}$ 的所有子集。</p>
+<pre><code>def subsets(a, i=0, path=None):
+    path = [] if path is None else path
+    if i == len(a):
+        print(path)
+        return
+    path.append(a[i])            # 选
+    subsets(a, i + 1, path)
+    path.pop()                   # 撤销选择（回溯）
+    subsets(a, i + 1, path)      # 不选
+
+subsets([1, 2, 3])</code></pre>
+<p>输出顺序为 <code>[1,2,3]</code>、<code>[1,2]</code>、<code>[1,3]</code>、<code>[1]</code>、<code>[2,3]</code>、<code>[2]</code>、<code>[3]</code>、<code>[]</code>，共 $2^3=8$ 个。</p>
+<p><strong>复杂度</strong>　递归调用次数满足 $T(n)=2T(n-1)+O(1)$，解得 $T(n)=O(2^n)$。若每个叶节点还要输出子集，总时间为 $O(n\cdot 2^n)$。递归深度为 $n$，所以辅助空间为 $O(n)$。</p>
+<p><strong>解题应用：0/1 背包</strong>　物品的（重量, 价值）为 $(2,3)$、$(3,4)$、$(4,5)$，容量为 $5$，求最大总价值。</p>
+<p>设 $f(i,c)$ 表示从第 $i$ 件物品起、剩余容量为 $c$ 时的最大价值：</p>
+$$f(i,c)=\max\big(\underbrace{f(i+1,c)}_{\text{不选}},\ \underbrace{v_i+f(i+1,c-w_i)}_{\text{选，仅当 }w_i\le c}\big),\qquad f(n+1,c)=0$$
+<p>选第一件时，剩余容量为 $3$，再选第二件，总价值为 $3+4=7$。不选第一件时，后两件无法同时装入，最多得 $5$。因此答案是 $7$。</p>
+<p><strong>解题步骤</strong></p>
+<li>确定状态：当前下标，以及约束量（如剩余容量）。</li>
+<li>写出“选”与“不选”两个分支。</li>
+<li>按问题类型合并结果：最优化取 $\max$ 或 $\min$，计数用加法，可行性用逻辑“或”。</li>
+<li>优化：剪掉不可行分支。若状态 $(i,c)$ 重复出现，可加记忆化；当容量 $C$ 为整数时，背包问题的时间降为 $O(nC)$。</li>
+<p><strong>练习</strong>　判断 $\{3,5,7\}$ 中是否有子集之和为 $10$。写出递归式，并指出哪条分支路径给出解。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch3: Backtracking (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

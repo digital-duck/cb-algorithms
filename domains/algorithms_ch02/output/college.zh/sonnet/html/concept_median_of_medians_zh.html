@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Median Of Medians | Algorithms Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-algorithms/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="median-of-medians">Median Of Medians</h2>
+<p><strong>定义。</strong> Median of medians（中位数的中位数，又称 BFPRT 算法）是一种在<strong>最坏情况</strong>下也能以 $O(n)$ 时间找出数组第 $k$ 小元素的确定性选择算法。它解决的是 quickselect 的弱点：如果枢轴（pivot）总选得很差，耗时会退化到 $O(n^2)$。步骤如下：</p>
+<li>把数组分成每组 5 个元素（最后一组可以不足 5 个）；</li>
+<li>对每组排序，取其中位数；</li>
+<li><strong>递归调用本算法</strong>，求这些中位数的中位数 $p$；</li>
+<li>以 $p$ 为枢轴，把数组划分为小于、等于、大于 $p$ 三部分，只进入包含第 $k$ 小元素的那一部分。</li>
+<p><strong>定理。</strong> 该算法的最坏运行时间为 $T(n)=O(n)$。</p>
+<p><strong>证明。</strong> 约有 $n/5$ 个组中位数，其中至少一半 $\ge p$。这些组里每组至少有 3 个元素 $\ge p$，因此约有 $3n/10$ 个元素 $\ge p$；同理，约有 $3n/10$ 个元素 $\le p$。所以下一层递归最多处理约 $7n/10$ 个元素：</p>
+$$T(n)\le T\!\left(\tfrac{n}{5}\right)+T\!\left(\tfrac{7n}{10}\right)+cn$$
+<p>假设 $T(m)\le 10cm$ 对所有 $m<n$ 成立，则 $T(n)\le 2cn+7cn+cn=10cn$。关键在于 $\tfrac15+\tfrac7{10}=\tfrac9{10}<1$：各层工作量按几何级数递减。（忽略取整带来的常数项，不影响结论。）$\blacksquare$</p>
+<p><strong>例题。</strong> 求下列 15 个数中第 8 小的元素：</p>
+$$[12,3,5,7,4],\ [19,26,1,8,15],\ [2,21,9,30,6]$$
+<li>各组中位数依次为 $5, 15, 9$；</li>
+<li>中位数的中位数为 $p=9$；</li>
+<li>小于 $9$ 的元素为 $3,5,7,4,1,8,2,6$，恰好 8 个；</li>
+<li>因为 $k=8\le 8$，只需在这 8 个数中继续查找第 8 小元素，即它们的最大值 $\mathbf{8}$。</li>
+<p><strong>解题应用。</strong> 为什么不用每组 3 个？此时递推式变为 $T(n)\le T(n/3)+T(2n/3)+cn$。由于 $\tfrac13+\tfrac23=1$，每层工作量不再递减，只能得到 $O(n\log n)$。分析任何分治算法时，都应检查各子问题规模之和是否严格小于 $n$。</p>
+<p>实践中，该算法常数因子较大，随机选枢轴通常更快。常见的折中是 <strong>introselect</strong>：先用普通 quickselect，一旦发现划分进展太慢，再切换到 median of medians，从而兼顾平均速度与最坏情况保证。</p>
+<pre class="mermaid">flowchart TD
+    A["输入数组（n 个元素）"] --> B["每 5 个分为一组"]
+    B --> C["求各组中位数"]
+    C --> D["递归求中位数的中位数 p"]
+    D --> E["按 p 划分数组"]
+    E --> F{"第 k 小在哪一部分？"}
+    F -->|"等于 p 的部分"| G["返回 p"]
+    F -->|"小于或大于 p 的部分"| H["对该部分递归查找"]</pre>
+<p><em>图：median of medians 选择算法的执行流程。</em></p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch2: Recursion (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

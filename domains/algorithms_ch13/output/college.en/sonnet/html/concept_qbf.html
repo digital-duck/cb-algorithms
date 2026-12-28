@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qbf | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="qbf">Qbf</h2>
+<p><strong>Definition.</strong> A <em>quantified boolean formula</em> (QBF) is a boolean formula in which variables are bound by quantifiers. It is <em>fully quantified</em> if every variable is bound, so the formula is simply True or False. In prenex form,</p>
+$$\Phi = Q_1x_1\,Q_2x_2\cdots Q_nx_n\;\varphi(x_1,\dots,x_n),\qquad Q_i\in\{\exists,\forall\}.$$
+<p>The decision problem <strong>TQBF</strong> asks whether $\Phi$ is True. SAT is the special case in which every $Q_i$ is $\exists$.</p>
+<p><strong>Worked example.</strong> Let $\varphi = (x\lor y)\land(\lnot x\lor\lnot y)$, which says $x\neq y$.</p>
+<li>$\forall x\,\exists y\,\varphi$ is <strong>True</strong>: whatever $x$ is, choose $y=\lnot x$.</li>
+<li>$\exists y\,\forall x\,\varphi$ is <strong>False</strong>: no single $y$ differs from both values of $x$.</li>
+<p>Quantifier order matters because a variable's choice may depend only on the variables quantified before it.</p>
+<p><strong>Algorithm.</strong> Evaluate recursively: substitute $x_1=0$ and $x_1=1$, solve both subformulas, then combine them with OR for $\exists$ or AND for $\forall$. Time satisfies $T(n)=2T(n-1)+O(m)$, where $m$ is the formula length, giving $O(2^n m)$. Space is only $O(n+m)$, because the second branch reuses the first branch's memory.</p>
+<p><strong>Theorem.</strong> TQBF is PSPACE-complete.</p>
+<p><em>Proof sketch.</em> The algorithm above places TQBF in PSPACE. For hardness, take a machine using polynomial space $s$. It has at most $2^{O(s)}$ configurations. Let $R_t(a,b)$ mean "$b$ is reachable from $a$ in at most $t$ steps":</p>
+$$R_t(a,b)=\exists c\;\forall (u,v)\in\{(a,c),(c,b)\}\;R_{t/2}(u,v).$$
+<p>The $\forall$ reuses one copy of $R_{t/2}$ instead of writing two. Each of the $O(s)$ levels adds $O(s)$ symbols, so the formula has polynomial size $O(s^2)$. $\qquad\blacksquare$</p>
+<p><strong>Problem-solving application: games.</strong> Alice sets $x_1$, Bob sets $x_2$, then Alice sets $x_3$. Alice wins if this formula is satisfied:</p>
+$$\varphi=(x_1\lor x_2)\land(\lnot x_2\lor x_3)\land(\lnot x_1\lor\lnot x_3).$$
+<p>Does Alice have a winning strategy? This asks whether $\exists x_1\forall x_2\exists x_3\,\varphi$ is True.</p>
+<li><strong>Try $x_1=1$.</strong> The third clause forces $x_3=0$. If Bob picks $x_2=1$, the second clause fails.</li>
+<li><strong>Try $x_1=0$.</strong> The first clause needs $x_2=1$. Bob picks $x_2=0$ and wins.</li>
+<p>Both openings fail, so the formula is <strong>False</strong> and Bob has the winning strategy.</p>
+<p><strong>Strategy tip.</strong> To model a planning or game problem, use $\exists$ for your choices and $\forall$ for the opponent's or environment's choices, in the order they occur.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

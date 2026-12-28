@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ford Fulkerson Running Time | Algorithms Ch11</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="ford-fulkerson-running-time">Ford Fulkerson Running Time</h2>
+<p><strong>定义。</strong> Ford-Fulkerson 方法反复在残存网络 $G_f$ 中寻找从源点 $s$ 到汇点 $t$ 的增广路径，并沿路径增加流量，直到不存在这样的路径。它的运行时间等于“迭代次数 × 每次迭代的代价”。</p>
+<p><strong>定理。</strong> 若所有容量均为非负整数，最大流为 $f^<em>$，则算法至多迭代 $|f^</em>|$ 次，总时间为 $O(E\,|f^*|)$。</p>
+<p><strong>证明。</strong> 初始流为 $0$。假设当前流为整数流，则所有残存容量都是整数，因此增广路径的瓶颈值 $c_f(p)\ge 1$，增广后仍是整数流。于是每次迭代使流值至少增加 $1$，而流值不超过 $|f^<em>|$，所以迭代次数至多为 $|f^</em>|$。每次迭代用 DFS 或 BFS 找路径并更新流量，代价为 $O(V+E)$。当每个顶点都位于某条 $s$ 到 $t$ 的路径上时，$V=O(E)$，故总时间为 $O(E\,|f^*|)$。$\blacksquare$</p>
+<p>注意：这个界依赖数值 $|f^*|$，而不只依赖图的规模。容量用二进制表示时，它可能随输入位数呈指数增长，因此属于<strong>伪多项式时间</strong>。</p>
+<p><strong>例题。</strong> 网络中，边 $s\to u$、$s\to v$、$u\to t$、$v\to t$ 的容量均为 $1000$，边 $u\to v$ 的容量为 $1$。最大流为 $2000$。</p>
+<li><strong>坏的选择：</strong> 交替使用 $s\to u\to v\to t$ 和 $s\to v\to u\to t$（后者经过反向残存边）。每次只能增加 $1$ 单位流量，共需 $2000$ 次迭代。</li>
+<li><strong>好的选择：</strong> 依次使用 $s\to u\to t$ 和 $s\to v\to t$。每次增加 $1000$，只需 $2$ 次。</li>
+<p>可见 $|f^*|$ 是最坏情况的上界，实际次数取决于路径的选择。</p>
+<p><strong>解题应用。</strong></p>
+<li><strong>二分图匹配：</strong> 所有容量为 $1$，且 $|f^*|\le V/2$，所以运行时间为 $O(VE)$。此时直接用 Ford-Fulkerson 就很高效。</li>
+<li><strong>大容量网络：</strong> 设 $V=100$，$E=1000$，最大容量 $C=10^6$，无平行边。源点至多有 $99$ 条出边，故 $|f^<em>|\le 99C\approx 10^8$，$E\,|f^</em>|$ 的量级上界为 $10^{11}$。若改用 BFS 选取最短增广路径（Edmonds-Karp 算法），复杂度为 $O(VE^2)$，对应量级为 $10^8$，并且与容量大小无关。这些数字只是渐近界的量级比较，并非实际操作次数，但足以说明应优先选用 Edmonds-Karp。</li>
+<p><strong>解题要诀：</strong> 先估计 $|f^<em>|$（例如用源点出边容量之和），再判断 $O(E\,|f^</em>|)$ 是否可接受。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shortest Path Tree | Algorithms Ch09</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-algorithms/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="shortest-path-tree">Shortest Path Tree</h2>
+<p><strong>Definition.</strong> Let $G=(V,E)$ be a directed graph with edge weights $w(u,v)$, a source $s$, and no negative-weight cycle reachable from $s$. Let $\delta(s,v)$ denote the shortest-path distance from $s$ to $v$. A <strong>shortest path tree</strong> (SPT) is a tree rooted at $s$, using edges of $G$, that contains every reachable vertex $v$ and whose unique path from $s$ to $v$ has weight exactly $\delta(s,v)$.</p>
+<p>Each vertex $v \neq s$ needs only one <strong>parent</strong> $\pi(v)$, so the tree stores all the chosen routes in $O(|V|)$ space. When shortest paths tie, several SPTs may exist.</p>
+<p><strong>Optimality theorem.</strong> Let $T$ be a tree rooted at $s$ that spans the reachable vertices, and let $d(v)$ be the distance to $v$ within $T$. Then $T$ is an SPT if and only if every edge $(u,v)$ leaving a reachable vertex satisfies</p>
+$$d(v) \le d(u) + w(u,v).$$
+<p><em>Proof.</em> Necessity: if an edge violated this, it would give a path shorter than $d(v)$. Sufficiency: add the inequality over the edges of any path $P$ from $s$ to $v$. The intermediate terms cancel, leaving $d(v) \le w(P)$. Since $T$ itself contains a path of weight $d(v)$, that weight is the minimum. $\blacksquare$</p>
+<p><strong>Worked example.</strong> With nonnegative weights, Dijkstra's algorithm builds an SPT. In the graph below, it finalizes $s\,(0)$, $b\,(1)$, $a\,(3)$, then $c\,(4)$. Vertex $a$'s parent is $b$, because $1+2<4$.</p>
+<pre class="mermaid">flowchart LR
+    s((s: 0)) -->|4| a((a: 3))
+    s ==>|1| b((b: 1))
+    b ==>|2| a
+    a ==>|1| c((c: 4))
+    b -->|5| c</pre>
+<p><em>Thick edges form the shortest path tree; vertex labels give distances from the source.</em></p>
+<p><strong>Problem-solving application.</strong> Suppose these are network latencies, and the link $s \to a$ improves from $4$ to $2$. Must you change the routing?</p>
+<li><strong>Test the changed edge:</strong> $d(a)=3 > d(s)+2 = 2$. The condition fails, so the old tree is no longer optimal.</li>
+<li><strong>Repair:</strong> set $\pi(a)=s$ and $d(a)=2$.</li>
+<li><strong>Propagate:</strong> $a$'s subtree inherits the improvement, so $d(c)=3$.</li>
+<li><strong>Verify:</strong> edge $b \to a$ gives $2 \le 1+2$, and edge $b \to c$ gives $3 \le 1+5$. All other edges are tight ($d(v)=d(u)+w(u,v)$), so the new tree is optimal.</li>
+<p><strong>Caution.</strong> An SPT minimizes each source-to-vertex distance, <em>not</em> the total weight of the tree. That second goal defines a minimum spanning tree (or, in directed graphs, a minimum arborescence), which can produce different edges.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch9: Shortest Paths (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

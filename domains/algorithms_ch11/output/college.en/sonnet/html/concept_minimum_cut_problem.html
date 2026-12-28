@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minimum Cut Problem | Algorithms Ch11</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="minimum-cut-problem">Minimum Cut Problem</h2>
+<p><strong>Definition.</strong> Let $G=(V,E)$ be a directed graph with a source $s$, a sink $t$, and a capacity $c(u,v)\ge 0$ on each edge. An <strong>$(s,t)$-cut</strong> is a partition of $V$ into sets $S$ and $T=V\setminus S$ with $s\in S$ and $t\in T$. Its <strong>capacity</strong> counts only the edges leading from $S$ to $T$:</p>
+$$c(S,T)=\sum_{u\in S,\;v\in T,\;(u,v)\in E} c(u,v)$$
+<p>The <strong>minimum cut problem</strong> asks for a cut of smallest capacity. It identifies the cheapest set of edges whose removal destroys every path from $s$ to $t$.</p>
+<p><strong>Max-flow min-cut theorem.</strong> The maximum value of an $s$–$t$ flow equals the minimum capacity of an $(s,t)$-cut.</p>
+<p><em>Why it holds:</em> All flow from $s$ to $t$ must cross every cut, so $|f|\le c(S,T)$. When $f$ is maximum, the residual graph has no path from $s$ to $t$. Let $S$ be the vertices still reachable from $s$. Every edge leaving $S$ is then full and every edge entering $S$ is empty, so $|f|=c(S,T)$.</p>
+<p><strong>Worked example.</strong> Take edges $s\to a$ (10), $s\to b$ (5), $a\to b$ (15), $a\to t$ (4), and $b\to t$ (10).</p>
+<p>| $S$ | Edges crossing to $T$ | Capacity | |---|---|---| | $\{s\}$ | $sa, sb$ | 15 | | $\{s,a\}$ | $sb, ab, at$ | 24 | | $\{s,b\}$ | $sa, bt$ | 20 | | $\{s,a,b\}$ | $at, bt$ | <strong>14</strong> |</p>
+<p>The minimum cut is $S=\{s,a,b\}$. Note that $a\to b$ has the largest capacity but does not cross this cut.</p>
+<p><strong>Problem-solving application.</strong> Checking all cuts takes exponential time, since there are $2^{|V|-2}$ of them. Instead, compute a maximum flow and then search the residual graph. The Edmonds–Karp algorithm does this in $O(|V|\,|E|^2)$ time.</p>
+<p>Here, send 4 units along $s\to a\to t$, 6 along $s\to a\to b\to t$, and 4 along $s\to b\to t$, for a total of 14. In the residual graph, $s$ reaches $b$ through the 1 unused unit on $s\to b$. It then reaches $a$ by undoing flow on $a\to b$. It cannot reach $t$, so $S=\{s,a,b\}$, which matches the table.</p>
+<p><strong>Now use it to make a decision.</strong> Suppose these are data links and you can add 3 units of capacity to $a\to t$. Does throughput rise by 3? The cut $\{s,a,b\}$ grows to 17, but the cut $\{s\}$ remains 15. The new maximum flow is therefore 15, a gain of only 1. Upgrading a bottleneck can expose another one, so always recompute the minimum cut.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

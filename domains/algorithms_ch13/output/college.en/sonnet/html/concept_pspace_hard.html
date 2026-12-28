@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pspace Hard | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="pspace-hard">Pspace Hard</h2>
+<p><strong>Definition.</strong> A language $B$ is <strong>PSPACE-hard</strong> if every language $A \in \text{PSPACE}$ is polynomial-time reducible to $B$, written $A \le_p B$. This means there is a polynomial-time computable function $f$ such that</p>
+$$w \in A \iff f(w) \in B.$$
+<p>A PSPACE-hard problem is therefore at least as hard as everything in PSPACE. It need not belong to PSPACE itself. If it does, it is <strong>PSPACE-complete</strong>.</p>
+<p><strong>Theorem.</strong> If some PSPACE-hard language $B$ is in P, then $\text{P} = \text{PSPACE}$.</p>
+<p><em>Proof.</em> Take any $A \in \text{PSPACE}$. Given $w$, compute $f(w)$ in polynomial time, then run the polynomial-time decider for $B$. Since $|f(w)|$ is polynomial in $|w|$, the total time is polynomial. So $\text{PSPACE} \subseteq \text{P}$, and $\text{P} \subseteq \text{PSPACE}$ already holds. $\blacksquare$</p>
+<p>Because $\text{NP} \subseteq \text{PSPACE}$, every PSPACE-hard problem is also NP-hard.</p>
+<p><strong>Worked example.</strong> The standard PSPACE-complete problem is TQBF: deciding whether a fully quantified Boolean formula is true. Consider</p>
+$$\forall x\, \exists y\; \big[(x \lor y) \land (\lnot x \lor \lnot y)\big].$$
+<p>The bracketed formula says $x \ne y$. For either value of $x$, we can choose $y = \lnot x$, so the statement is <strong>true</strong>. Reversing the quantifiers to $\exists y\, \forall x$ makes it <strong>false</strong>, since no single $y$ differs from both values of $x$. Quantifier order matters.</p>
+<p><strong>Problem-solving application.</strong> To prove a new problem $C$ is PSPACE-hard, you do not reduce every PSPACE language to it. Because $\le_p$ is transitive, it suffices to show $\text{TQBF} \le_p C$.</p>
+<p>Let $C$ be the <em>formula game</em>. Players E and A assign variables $x_1, x_2, \ldots, x_n$ in order, strictly alternating, with E moving first. E wins if the final formula $\psi$ is true. Does E have a winning strategy?</p>
+<p><strong>Reduction.</strong> Start with any quantified formula whose body follows the quantifiers. Wherever two consecutive quantifiers belong to the same player, insert a dummy variable for the other player. If the first quantifier is $\forall$, add a dummy $\exists$ in front. For example:</p>
+$$\exists x\, \exists y\; \psi \;\longrightarrow\; \exists x\, \forall d\, \exists y\; \psi.$$
+<li><strong>Correctness:</strong> $d$ does not appear in $\psi$, so truth is unchanged. E has a winning strategy exactly when the formula is true.</li>
+<li><strong>Efficiency:</strong> at most $n+1$ dummies are added, so the transformation takes polynomial time.</li>
+<p>Hence the formula game is PSPACE-hard. This connection explains why many two-player games, where you must answer <em>every</em> opposing move, are PSPACE-hard when suitably generalized.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

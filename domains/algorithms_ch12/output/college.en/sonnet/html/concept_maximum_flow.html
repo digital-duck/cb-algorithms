@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maximum Flow | Algorithms Ch12</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="maximum-flow">Maximum Flow</h2>
+<p><strong>Definition.</strong> A <em>flow network</em> is a directed graph $G=(V,E)$ with capacities $c(u,v)\ge 0$, a source $s$, and a sink $t$. A <strong>flow</strong> $f$ assigns a value to each edge such that:</p>
+<li><strong>Capacity:</strong> $0 \le f(u,v) \le c(u,v)$.</li>
+<li><strong>Conservation:</strong> at every vertex other than $s$ and $t$, flow in equals flow out.</li>
+<p>The <strong>value</strong> $|f|$ is the net flow leaving $s$. A <strong>maximum flow</strong> is a flow of largest possible value.</p>
+<p><strong>Method (Ford–Fulkerson).</strong> Build the <em>residual graph</em>: each edge offers forward capacity $c-f$ and backward capacity $f$, which lets you undo earlier choices. While there is an $s\to t$ path with positive residual capacity, push the path's smallest residual capacity along it.</p>
+<p><strong>Worked example.</strong> Capacities are $s\to a$: 10, $s\to b$: 5, $a\to b$: 15, $a\to t$: 5, $b\to t$: 10.</p>
+<p>| Augmenting path | Amount | Total | |---|---|---| | $s\to a\to b\to t$ | 10 | 10 | | $s\to b\to a\to t$ | 5 | 15 |</p>
+<p>The second path uses $b\to a$, a <em>backward</em> residual edge. It cancels 5 units on $a\to b$ and redirects them to $t$.</p>
+<p><strong>Proving optimality.</strong> An <em>$s$-$t$ cut</em> $(S,T)$ splits the vertices so that $s\in S$ and $t\in T$. Its capacity $c(S,T)$ is the total capacity of edges from $S$ to $T$.</p>
+<p><strong>Max-Flow Min-Cut Theorem.</strong></p>
+$$\max_f |f| = \min_{(S,T)} c(S,T)$$
+<p><em>Proof sketch.</em> All flow must cross every cut, so $|f|\le c(S,T)$. When no augmenting path remains, let $S$ be the vertices reachable from $s$ in the residual graph. Edges leaving $S$ are full and edges entering $S$ are empty, so $|f|=c(S,T)$. $\blacksquare$</p>
+<p>Here, the cut $S=\{s\}$ has capacity $10+5=15$, so our flow is optimal.</p>
+<p><strong>Complexity.</strong> With integer capacities, Ford–Fulkerson runs in $O(E\,|f^<em>|)$, where $f^</em>$ is a maximum flow. Choosing shortest augmenting paths (Edmonds–Karp) gives $O(VE^2)$. Orlin's algorithm, combined with that of King, Rao, and Tarjan, achieves $O(VE)$.</p>
+<p><strong>Problem-solving application.</strong> Workers $A, B, C$ need jobs $1, 2, 3$. $A$ can do jobs 1 or 2, $B$ only job 1, and $C$ jobs 2 or 3. How many jobs can be filled?</p>
+<li>Connect $s$ to each worker.</li>
+<li>Connect each worker to their eligible jobs.</li>
+<li>Connect each job to $t$.</li>
+<li>Give every edge capacity 1.</li>
+<p>Because capacities are integers, some maximum flow is integral, so each unit of flow is one assignment. The maximum is 3: $A\to 2$, $B\to 1$, $C\to 3$.</p>
+<p>The modeling lesson: express limits as capacities, then let the minimum cut identify the bottleneck.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch12: Applications of Flows and Cuts (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

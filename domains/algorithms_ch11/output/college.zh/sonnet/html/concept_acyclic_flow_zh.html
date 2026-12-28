@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Acyclic Flow | Algorithms Ch11</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-algorithms/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="acyclic-flow">Acyclic Flow</h2>
+<p><strong>定义</strong>　设 $G=(V,E)$ 为有向网络，$s$ 为源点，$t$ 为汇点，容量 $c(e)\ge 0$。$(s,t)$-流 $f$ 满足容量约束 $0\le f(e)\le c(e)$，并在每个 $v\ne s,t$ 处满足流量守恒。其<strong>正流子图</strong>为 $G_f=(V,\{e: f(e)>0\})$。若 $G_f$ 不含有向环，则称 $f$ 为<strong>无环流</strong>（acyclic flow）。流值定义为 $|f|=f^{\text{out}}(s)-f^{\text{in}}(s)$。</p>
+<p><strong>定理（消环）</strong>　对任意 $(s,t)$-流 $f$，存在无环流 $f'$，使得 $|f'|=|f|$，且对所有边有 $f'(e)\le f(e)$。</p>
+<p><strong>证明</strong>　若 $G_f$ 含有向环 $C$，令 $\delta=\min_{e\in C}f(e)>0$，将 $C$ 上每条边的流量减去 $\delta$。环上每个顶点的入流与出流同时减少 $\delta$，所以守恒性和流值不变；容量约束也仍然成立。至少有一条边的流量降为 $0$，因此正流边数严格减少。边数有限，故至多重复 $|E|$ 次即可消去所有环。$\qquad\blacksquare$</p>
+<p><strong>例题</strong>　各边流量如下：$s\to a:5$，$a\to b:7$，$b\to c:4$，$c\to a:2$，$b\to t:3$，$c\to t:2$。</p>
+<p>$G_f$ 含环 $a\to b\to c\to a$，瓶颈值 $\delta=\min(7,4,2)=2$。消环后，$a\to b:5$，$b\to c:2$，$c\to a:0$，其余边不变。流值仍为 $5$。</p>
+<pre class="mermaid">flowchart LR
+    s((源点 s)) -->|5| a((a))
+    a -->|"7 → 5"| b((b))
+    b -->|"4 → 2"| c((c))
+    c -.->|"2 → 0"| a
+    b -->|3| t((汇点 t))
+    c -->|2| t</pre>
+<p><em>图示：沿环减去 2 后，虚线边流量归零，正流子图变为无环图。</em></p>
+<p><strong>解题应用：路径分解</strong>　无环流可以分解为至多 $|E|$ 条带权的 $s$-$t$ 路径（设 $|f|\ge 0$）。方法是从 $s$ 出发沿正流边前进。由守恒性，中间顶点必有出边；由无环性，顶点不会重复，因此必定到达 $t$。取路径瓶颈值并扣除，每次至少清零一条边。</p>
+<p>对上例依次得到：</p>
+<li>$s\to a\to b\to t$，流量 $3$；</li>
+<li>$s\to a\to b\to c\to t$，流量 $2$。</li>
+<p>总和 $3+2=5=|f|$。</p>
+<p><strong>解题提示</strong>　求最大流时，可不失一般性地假设最优解无环。但无环流未必是最大流：无环描述的是流的结构，最大性需要另用增广路径来检验。用深度优先搜索逐个找环并消除，总时间为 $O(|E|(|V|+|E|))$。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

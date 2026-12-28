@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Choosing Reduction Source | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="choosing-reduction-source">Choosing Reduction Source</h2>
+<p><strong>定义。</strong> 选择归约源，是指证明目标问题 $B$ 为 NP-hard 时，挑选一个合适的已知 NP-hard 问题 $A$，构造多项式时间归约 $A \le_p B$。其依据是：若 $A$ 是 NP-hard 且 $A \le_p B$，则 $B$ 也是 NP-hard。注意方向：是把<strong>已知难题</strong>转化为<strong>目标问题</strong>，不能反过来。</p>
+<p>任何 NP-hard 问题在理论上都可作源问题，但结构越接近，构造越简单。常用启发式如下：</p>
+<p>| 目标问题的特征 | 优先考虑的源问题 | |---|---| | 在图中选点，满足覆盖或互斥条件 | Vertex Cover、Independent Set、Clique | | 排列顺序、寻找路线 | Hamiltonian Cycle / Path | | 分组且组内无冲突 | 3-Coloring | | 数值之和恰好达标或均分 | Subset Sum、Partition | | 大量数值须分成许多组 | 3-Partition | | 二元选择加逻辑约束 | 3-SAT |</p>
+<p>还应先检查：某个已知难题是否就是 $B$ 的<strong>特例</strong>？若是，归约往往几乎是直接的。</p>
+<p><strong>例题。</strong> 证明 Set Cover 的判定版本是 NP-hard：给定全集 $U$、若干子集和整数 $k$，能否用至多 $k$ 个子集覆盖 $U$？</p>
+<p>目标是“少量选择覆盖全部对象”，与 Vertex Cover 结构一致。给定图 $G=(V,E)$ 和 $k$：</p>
+<li>令 $U=E$。</li>
+<li>对每个顶点 $v$，构造 $S_v=\{e\in E : e \text{ 与 } v \text{ 关联}\}$。</li>
+<li>保持 $k$ 不变。</li>
+<p><strong>正确性：</strong> 顶点集 $C$ 覆盖所有边，当且仅当 $\bigcup_{v\in C}S_v=E$。因此两个实例的答案相同。构造耗时为多项式，故 Set Cover 是 NP-hard。$\qquad\blacksquare$</p>
+<p><strong>解题应用。</strong> 有 $n$ 个任务，时长为 $p_i$，问能否分给两台相同机器，使二者都在时限 $D$ 内完成？</p>
+<p>关键特征是“数值均分”，应选 Partition。给定正整数 $a_1,\dots,a_n$，令 $p_i=a_i$，$D=\frac{1}{2}\sum_i a_i$（若总和为奇数，原实例答案必为“否”，可映射到一个固定的否实例）。两台机器都按时完成，当且仅当这些数能分成和相等的两部分。</p>
+<p><strong>进一步判断：</strong> Partition 只是弱 NP-hard，因此上述归约不能推出强 NP-hard。若机器数 $m$ 是输入的一部分，并想证明强 NP-hard，应改从 3-Partition 归约。可见选源时不仅要看结构相似，还要看<strong>希望得到多强的结论</strong>。</p>
+<p><strong>练习思路：</strong> 考试排期中，有共同考生的科目不能同时进行，问三个时段是否够用。把顶点看作科目、边看作冲突、颜色看作时段，自然应选 3-Coloring。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

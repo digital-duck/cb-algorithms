@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complexity Class Hierarchy | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-algorithms/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="complexity-class-hierarchy">Complexity Class Hierarchy</h2>
+<p><strong>Definition.</strong> A complexity class collects the decision problems solvable within a given resource bound. Let $\exp_1(m)=2^m$ and $\exp_{k+1}(m)=2^{\exp_k(m)}$. Then</p>
+$$k\text{-EXP}=\bigcup_{c}\text{DTIME}\big(\exp_k(n^c)\big),\qquad \text{ELEMENTARY}=\bigcup_{k\ge1}k\text{-EXP}.$$
+<p>NEXP is nondeterministic time $2^{n^c}$, and EXPSPACE is deterministic space $2^{n^c}$. These extend the familiar chain:</p>
+$$\text{P}\subseteq\text{NP}\subseteq\text{PSPACE}\subseteq\text{EXP}\subseteq\text{NEXP}\subseteq\text{EXPSPACE}\subseteq 2\text{-EXP}\subseteq 3\text{-EXP}\subseteq\cdots\subseteq\text{ELEMENTARY}$$
+<p>Each inclusion follows from simulation. A machine using time $t$ touches at most $t$ cells. A machine using space $s\ge\log n$ has only $2^{O(s)}$ configurations, so it can be simulated deterministically in $2^{O(s)}$ time.</p>
+<p><strong>Which inclusions are strict?</strong> The hierarchy theorems show that substantially more of the <em>same</em> resource solves strictly more problems. Hence $\text{P}\subsetneq\text{EXP}$, $\text{NP}\subsetneq\text{NEXP}$, $\text{PSPACE}\subsetneq\text{EXPSPACE}$, and $k\text{-EXP}\subsetneq(k{+}1)\text{-EXP}$. Whether any single adjacent step from P through EXPSPACE is strict remains open.</p>
+<pre class="mermaid">flowchart LR
+  P --> NP --> PSPACE --> EXP --> NEXP --> EXPSPACE --> E2["2-EXP"] --> E3["3-EXP"] --> EL["ELEMENTARY"]</pre>
+<p><em>Each arrow means "is contained in"; it does not by itself mean the containment is strict.</em></p>
+<p><strong>Worked example.</strong> <em>Place a problem that a deterministic algorithm solves using $3^n$ space.</em></p>
+<p>Since $3^n=2^{n\log_2 3}\le 2^{n^2}$ for $n\ge 2$, the problem is in EXPSPACE. Counting configurations gives time $2^{O(3^n)}\le 2^{2^{n^2}}$ for large $n$, so it is also in $2$-EXP. This upper bound does not show that the problem needs that much time or space.</p>
+<p><strong>Problem-solving application.</strong> <em>Can every EXPSPACE-complete problem (under polynomial-time reductions) be solved in polynomial space?</em></p>
+<li>Suppose an EXPSPACE-complete problem $L$ is in PSPACE.</li>
+<li>Every $A\in\text{EXPSPACE}$ reduces to $L$ in polynomial time, producing an instance of size at most $n^c$.</li>
+<li>Deciding that instance uses space polynomial in $n^c$, which is still polynomial in $n$.</li>
+<li>So $\text{EXPSPACE}\subseteq\text{PSPACE}$, contradicting the space hierarchy theorem.</li>
+<p>Therefore $L\notin\text{PSPACE}$. Equivalence of regular expressions extended with a squaring operator is such a problem, so it provably has no polynomial-space algorithm, and hence no polynomial-time one.</p>
+<p>ELEMENTARY is not the ceiling of computability. Some decidable problems, such as equivalence of regular expressions with complementation, require a tower of exponentials whose height grows with $n$, placing them outside ELEMENTARY.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cut | Algorithms Ch11</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="cut">Cut</h2>
+<p><strong>Definition.</strong> In a flow network $G=(V,E)$ with source $s$, sink $t$, and capacities $c(u,v)\ge 0$, a <strong>cut</strong> $(S,T)$ is a partition of $V$ into disjoint sets $S$ and $T=V\setminus S$ with $s\in S$ and $t\in T$. Its <strong>capacity</strong> counts only edges directed from $S$ to $T$:</p>
+$$c(S,T)=\sum_{u\in S}\sum_{v\in T} c(u,v)$$
+<p><strong>Theorem (cut bound).</strong> For any flow $f$ with value $|f|$ and any cut $(S,T)$, we have $|f|\le c(S,T)$.</p>
+<p><em>Proof.</em> Flow is conserved at every vertex except $s$ and $t$. Summing the net outflow over all vertices in $S$ therefore gives $|f|$. Edges with both ends in $S$ cancel, leaving</p>
+$$|f|=\sum_{u\in S,\,v\in T} f(u,v)\;-\sum_{u\in S,\,v\in T} f(v,u)$$
+<p>Since $0\le f\le c$, the first sum is at most $c(S,T)$ and the second is at least $0$. $\qquad\blacksquare$</p>
+<p><strong>Worked example.</strong> Take edges with capacities $s\to a:10$, $s\to b:5$, $a\to b:4$, $a\to t:6$, and $b\to t:8$. There are $2^2=4$ cuts, since $a$ and $b$ can each go on either side.</p>
+<p>| $S$ | Edges from $S$ to $T$ | Capacity | |---|---|---| | $\{s\}$ | $sa, sb$ | $15$ | | $\{s,a\}$ | $sb, ab, at$ | $15$ | | $\{s,b\}$ | $sa, bt$ | $18$ | | $\{s,a,b\}$ | $at, bt$ | $14$ |</p>
+<p>For $S=\{s,b\}$, edge $a\to b$ is <strong>not</strong> counted because it points from $T$ back into $S$.</p>
+<p>The <strong>minimum cut</strong> has capacity $14$, so no flow can exceed $14$.</p>
+<p><strong>Problem-solving application.</strong> Cuts let you <em>prove</em> that a flow is optimal. Suppose you have found this flow:</p>
+$$f_{sa}=10,\ f_{sb}=4,\ f_{ab}=4,\ f_{at}=6,\ f_{bt}=8$$
+<p>Its value is $14$. To certify it, build the set $S$ of vertices reachable from $s$ in the <strong>residual graph</strong>:</p>
+<li>$s\to b$ has $5-4=1$ unit spare, so add $b$.</li>
+<li>$b\to a$ can cancel up to $4$ units of flow on $a\to b$, so add $a$.</li>
+<li>$a\to t$ and $b\to t$ are full, so $t$ is unreachable.</li>
+<p>This gives $S=\{s,a,b\}$ with capacity $14=|f|$. The flow is therefore maximum and the cut is minimum. This equality is the core of the <strong>max-flow min-cut theorem</strong>.</p>
+<p>In practice, the minimum cut identifies the bottleneck. Here, increasing the capacity of $s\to a$ would not help. Only raising the capacity of $a\to t$ or $b\to t$ can improve throughput.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

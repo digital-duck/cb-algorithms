@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edmonds Karp Polynomial Bounds | Algorithms Ch11</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="edmonds-karp-polynomial-bounds">Edmonds Karp Polynomial Bounds</h2>
+<p><strong>定义。</strong> Ford–Fulkerson 方法反复在残量网络 $G_f$ 中寻找增广路。若路径任意选取，整数容量下的增广次数只能保证不超过最大流值 $F$，这对输入规模而言可能是指数级的。以下两种选路规则可给出多项式界（记 $V,E$ 为顶点数和边数）。</p>
+<li><strong>最短路规则（Edmonds–Karp）：</strong> 用 BFS 选取边数最少的增广路。</li>
+<li><strong>最胖路规则：</strong> 选取瓶颈残量最大的增广路。</li>
+<p><strong>定理 1。</strong> Edmonds–Karp 至多增广 $O(VE)$ 次，总时间 $O(VE^2)$。</p>
+<p><em>证明要点：</em> 令 $d(v)$ 为 $G_f$ 中从 $s$ 到 $v$ 的最短距离，可证它在增广过程中单调不减。每次增广至少使一条瓶颈边 $(u,v)$ 饱和，此时 $d(v)=d(u)+1$。该边要重新出现，必须先沿 $(v,u)$ 推流，那时 $d'(u)=d'(v)+1\ge d(u)+2$。因此每条残量边至多成为瓶颈约 $V/2$ 次。残量边至多 $2E$ 条，故增广 $O(VE)$ 次，每次 BFS 耗时 $O(E)$。$\blacksquare$</p>
+<p><strong>定理 2。</strong> 整数容量下（$F>1$），最胖路规则增广 $O(E\log F)$ 次。</p>
+<p><em>证明要点：</em> 设剩余流量为 $r$。它可分解为 $G_f$ 中至多 $E$ 条路径，故最胖路的瓶颈至少为 $r/E$。于是 $k$ 次增广后 $r_k\le F(1-1/E)^k\le Fe^{-k/E}$。当 $k>E\ln F$ 时 $r_k<1$，即 $r_k=0$。$\blacksquare$</p>
+<p><strong>例题。</strong> 网络中边 $s\to a$、$s\to b$、$a\to t$、$b\to t$ 的容量均为 $1000$，另有边 $a\to b$，容量为 $1$。</p>
+<li><strong>坏选择：</strong> 交替走 $s\to a\to b\to t$ 和 $s\to b\to a\to t$，每次只推 $1$ 单位，共需 $2000$ 次。</li>
+<li><strong>最短路：</strong> 依次走 $s\to a\to t$ 和 $s\to b\to t$，各推 $1000$ 单位，仅需 $2$ 次。</li>
+<li><strong>最胖路：</strong> 同样选中这两条路，也只需 $2$ 次。</li>
+<p><strong>解题应用。</strong> 设 $V=100$，$E=1000$，$F=10^9$，应选哪种规则？下面用数量级估计比较（忽略常数因子）。</p>
+<p>| 方法 | 增广次数 | 单次代价 | 总量级 | |---|---|---|---| | 任意选路 | $F=10^9$ | $E=10^3$ | $10^{12}$ | | 最短路 | $VE=10^5$ | $E=10^3$ | $10^8$ | | 最胖路 | $E\ln F\approx 2.1\times10^4$ | $E\log_2 V\approx 6.6\times10^3$ | $1.4\times10^8$ |</p>
+<p>最胖路用改造的 Dijkstra 算法寻找，增广次数更少，但单次代价更高。两种规则的估计值相近，都远优于任意选路。</p>
+<p><strong>判断要领：</strong> Edmonds–Karp 的界与容量无关，是<strong>强多项式</strong>的，适合容量极大或为实数的情形。最胖路的界含 $\log F$，只是<strong>弱多项式</strong>的。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

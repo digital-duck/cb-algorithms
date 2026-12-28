@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pseudo Polynomial Hardness | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="pseudo-polynomial-hardness">Pseudo Polynomial Hardness</h2>
+<h3 id="定义">定义</h3>
+<p>设输入含 $n$ 个整数，最大数值为 $M$。写下 $M$ 只需约 $\log_2 M$ 个比特，因此输入长度为 $L = O(n\log M)$。</p>
+<li><strong>多项式时间</strong>：运行时间为 $\mathrm{poly}(L)$。</li>
+<li><strong>伪多项式时间</strong>：运行时间为 $\mathrm{poly}(n, M)$。它关于数值是多项式，关于比特长度却可能是指数级。</li>
+<li><strong>弱 NP 难</strong>：问题是 NP 难的，但存在伪多项式算法。</li>
+<li><strong>强 NP 难</strong>：即使限定 $M \le \mathrm{poly}(L)$，问题仍然是 NP 难的。</li>
+<p><strong>定理</strong>：若 $\mathrm{P}\ne\mathrm{NP}$，则强 NP 难问题不存在伪多项式算法。</p>
+<p><strong>证明</strong>：假设存在运行时间为 $\mathrm{poly}(n,M)$ 的算法。在 $M \le \mathrm{poly}(L)$ 的受限实例上，它的运行时间就是 $\mathrm{poly}(L)$。而该受限问题是 NP 难的，故 $\mathrm{P}=\mathrm{NP}$，矛盾。$\qquad\blacksquare$</p>
+<h3 id="例题-子集和">例题：子集和</h3>
+<p>问：$\{3,5,7\}$ 中是否有子集之和为 $T=12$？</p>
+<p>用动态规划记录"可达的和"，并丢弃超过 $12$ 的值：</p>
+<p>| 已考虑的元素 | 可达和 | |---|---| | 无 | $\{0\}$ | | $3$ | $\{0,3\}$ | | $5$ | $\{0,3,5,8\}$ | | $7$ | $\{0,3,5,7,8,10,12\}$ |</p>
+<p>$12$ 可达（$5+7$）。算法耗时 $O(nT)$。若 $T$ 占 $b$ 个比特，则最坏情况下 $T\approx 2^b$，耗时为 $O(n\cdot 2^b)$。所以它是伪多项式算法，子集和是弱 NP 难问题。</p>
+<h3 id="解题应用-如何选择算法">解题应用：如何选择算法</h3>
+<p><strong>情形一</strong>：$n=100$，$T=10^6$。动态规划约需 $10^8$ 次操作，完全可行。</p>
+<p><strong>情形二</strong>：$n=40$，$T=10^{18}$。$nT=4\times10^{19}$，动态规划不可行。应改用"折半枚举"：把元素分成两半，各枚举 $2^{20}\approx10^6$ 个子集和，排序后配对查找，总耗时 $O(n\,2^{n/2})$。</p>
+<p><strong>情形三</strong>：3-划分问题要求把 $3m$ 个整数分成 $m$ 组，每组三个且各组和相等。它是强 NP 难的，因此不能指望"数值小就好解"。应考虑搜索剪枝、整数规划或启发式方法。</p>
+<p><strong>判断要诀</strong>：证明弱 NP 难问题"可解性较好"，要给出伪多项式算法；证明强 NP 难，要说明归约中构造的所有数值都不超过输入规模的某个多项式。仅从子集和出发做归约，通常只能得到弱 NP 难的结论，因为其难度可能完全来自巨大的数值。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

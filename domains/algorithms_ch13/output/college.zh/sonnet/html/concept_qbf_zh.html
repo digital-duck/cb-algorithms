@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qbf | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="qbf">Qbf</h2>
+<p><strong>定义</strong> <strong>量化布尔公式</strong>（Quantified Boolean Formula, QBF）是在命题公式前加上量词 $\exists$（存在）和 $\forall$（任意）得到的公式。其标准形式（前束式）为</p>
+$$\Phi = Q_1x_1\,Q_2x_2\cdots Q_nx_n\;\varphi(x_1,\dots,x_n),\qquad Q_i\in\{\exists,\forall\}$$
+<p>若每个变量都受量词约束，则 $\Phi$ 非真即假。其语义可递归定义：</p>
+$$\exists x\,\Psi \equiv \Psi[x{=}0]\lor\Psi[x{=}1],\qquad \forall x\,\Psi \equiv \Psi[x{=}0]\land\Psi[x{=}1]$$
+<p>判定一个全量化公式是否为真的问题称为 <strong>TQBF</strong>。SAT 是它只含 $\exists$ 的特例。</p>
+<p><strong>例题：量词顺序很重要</strong> 设 $\varphi=(x\lor y)\land(\lnot x\lor\lnot y)$，即 $x\neq y$。</p>
+<li>$\forall x\,\exists y\,\varphi$ 为<strong>真</strong>：无论 $x$ 取何值，都可令 $y=\lnot x$。</li>
+<li>$\exists y\,\forall x\,\varphi$ 为<strong>假</strong>：$y$ 必须先固定，此时取 $x=y$ 即可使 $\varphi$ 为假。</li>
+<p><strong>解题应用：把 QBF 看作博弈</strong> $\exists$ 方希望公式为真，$\forall$ 方希望公式为假，双方按量词顺序给变量赋值。公式为真，当且仅当 $\exists$ 方有必胜策略。试判定：</p>
+$$\exists x_1\,\forall x_2\,\exists x_3\;(x_1\lor x_2)\land(\lnot x_2\lor x_3)\land(\lnot x_1\lor\lnot x_3)$$
+<li>若 $x_1=0$，$\forall$ 方取 $x_2=0$，第一个子句为假。</li>
+<li>若 $x_1=1$，$\forall$ 方取 $x_2=1$，后两个子句分别要求 $x_3=1$ 与 $x_3=0$，矛盾。</li>
+<p>因此公式为<strong>假</strong>。练习：删去第三个子句后结论如何？（答：为真，取 $x_1=x_3=1$。）</p>
+<p><strong>定理：TQBF 是 PSPACE 完全的。</strong></p>
+<p><strong>属于 PSPACE</strong>：按上述语义递归求值，两个分支可<strong>复用同一块空间</strong>。设 $m=|\varphi|$，则</p>
+$$T(n)=2T(n-1)+O(m),\qquad S(n)=S(n-1)+O(1)$$
+<p>解得时间 $T(n)=O(2^n m)$，空间仅为 $O(n+m)$。</p>
+<p><strong>PSPACE 难</strong>（证明思路）：多项式空间机器最多有 $2^{p(n)}$ 个格局。令 $\psi_t(a,b)$ 表示“从格局 $a$ 至多 $t$ 步可达 $b$”，则</p>
+$$\psi_t(a,b)=\exists c\,\forall(u,v)\in\{(a,c),(c,b)\}\;\psi_{t/2}(u,v)$$
+<p>全称量词使 $\psi_{t/2}$ 只需书写一次，而非两次，因此递归 $p(n)$ 层后，公式长度仍为多项式。这说明 PSPACE 中的任何问题都可在多项式时间内归约到 TQBF。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

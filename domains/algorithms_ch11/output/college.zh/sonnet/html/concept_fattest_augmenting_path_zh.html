@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fattest Augmenting Path | Algorithms Ch11</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="fattest-augmenting-path">Fattest Augmenting Path</h2>
+<p><strong>定义。</strong> 在残量网络 $G_f$ 中，一条 $s\to t$ 增广路径 $P$ 的<strong>瓶颈容量</strong>是</p>
+$$\Delta(P)=\min_{e\in P} c_f(e).$$
+<p><strong>最胖增广路径</strong>（fattest augmenting path，又称最大容量增广路径）是使 $\Delta(P)$ 最大的那条路径。Edmonds 与 Karp 提出：在 Ford–Fulkerson 方法中，每次都沿这样的路径增广。</p>
+<p>寻找它只需改造 Dijkstra 算法。令 $b(s)=\infty$，其余顶点 $b(v)=0$，每次从最大堆中取出 $b$ 值最大的顶点 $u$，再松弛其出边：</p>
+$$b(v)\leftarrow\max\{b(v),\ \min(b(u),\,c_f(u,v))\}.$$
+<p>使用二叉堆时，耗时为 $O(m\log n)$，其中 $n$、$m$ 是原网络的顶点数与边数。</p>
+<p><strong>例题。</strong> 边容量为：$s\to a:10$，$s\to b:6$，$a\to b:5$，$a\to t:4$，$b\to t:8$。</p>
+<p>| 轮次 | 最胖路径 | 瓶颈 | 累计流量 | |---|---|---|---| | 1 | $s\to b\to t$ | 6 | 6 | | 2 | $s\to a\to t$ | 4 | 10 | | 3 | $s\to a\to b\to t$ | 2 | 12 |</p>
+<p>此后 $t$ 不再可达。割 $(\{s,a,b\},\{t\})$ 的容量为 $4+8=12$，故 12 就是最大流。</p>
+<p><strong>定理。</strong> 若容量均为整数且最大流值 $F^<em>\ge 1$，则增广次数为 $O(m\log F^</em>)$。</p>
+<p><strong>证明。</strong> 设当前流值为 $f$，则 $G_f$ 中还能再推送 $F^<em>-f$ 单位的流。由流分解定理，这部分流可拆成至多 $m$ 条 $s\to t$ 路径（环可忽略），因此至少有一条路径的瓶颈不小于 $(F^</em>-f)/m$。最胖路径当然也不小于它。于是 $k$ 次增广后，剩余流量至多为</p>
+$$F^*\left(1-\frac1m\right)^k\le F^*e^{-k/m}.$$
+<p>当 $k>m\ln F^*$ 时，剩余量小于 1；由整数性，它只能为 0。$\qquad\blacksquare$</p>
+<p>因此总时间为 $O(m^2\log n\,\log F^*)$。</p>
+<p><strong>解题应用。</strong> 某网络有 $m=100$ 条边，$F^*=10^6$。任意选路的 Ford–Fulkerson 在最坏情况下可能需要 $10^6$ 次增广；最胖路径规则的上界约为 $100\times\ln 10^6\approx 1382$ 次。</p>
+<p>选择算法时要注意：此界依赖 $\log F^*$，属于<strong>弱多项式</strong>时间。若容量极其巨大，可改用 Edmonds–Karp 的另一条规则，即选边数最少的路径（BFS），其 $O(nm^2)$ 的界与容量大小无关。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch11: Maximum Flows &amp; Minimum Cuts (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

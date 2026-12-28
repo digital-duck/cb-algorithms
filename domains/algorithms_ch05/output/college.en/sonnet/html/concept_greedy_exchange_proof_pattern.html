@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Greedy Exchange Proof Pattern | Algorithms Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="greedy-exchange-proof-pattern">Greedy Exchange Proof Pattern</h2>
+<p>A <strong>greedy algorithm</strong> builds a solution one choice at a time and never reconsiders. An <strong>exchange argument</strong> proves this is safe by transforming any optimal solution into the greedy one without making it worse.</p>
+<p>Let $G=(g_1,\dots,g_k)$ be the greedy solution and $O=(o_1,\dots,o_m)$ an optimal one.</p>
+<li><strong>Compare:</strong> find the first index $i$ where $g_i \neq o_i$.</li>
+<li><strong>Exchange:</strong> modify $O$ so that it uses $g_i$ there.</li>
+<li><strong>Verify:</strong> show the new solution is still feasible and no worse.</li>
+<li><strong>Induct:</strong> each exchange extends the agreement with $G$. Repeat, then show that $O$ cannot contain anything useful beyond $G$.</li>
+<h3 id="worked-example-interval-scheduling">Worked Example: Interval Scheduling</h3>
+<p>Select the most non-overlapping intervals from $[0,6), [1,4), [3,5), [5,7), [8,9)$. The greedy rule is to take the compatible interval that <strong>finishes earliest</strong>, giving $G=\{[1,4),[5,7),[8,9)\}$.</p>
+<p><strong>Theorem.</strong> Earliest-finish-first selects a maximum number of intervals.</p>
+<p><strong>Proof.</strong> Order $G$ and $O$ by finish time, and let $i$ be their first difference. Both $g_i$ and $o_i$ are compatible with the earlier shared choices, so the greedy rule gives $f(g_i)\le f(o_i)$, where $f$ denotes finish time. Replacing $o_i$ with $g_i$ therefore cannot collide with $o_{i+1}$, and $|O|$ is unchanged. By induction, some optimal solution begins with all of $G$. It can contain no additional interval, because greedy would have been able to select it. Hence $m=k$. $\blacksquare$</p>
+<p>For instance, $O=\{[3,5),[5,7),[8,9)\}$ is also optimal. Swapping $[3,5)$ for $[1,4)$ yields $G$.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem.</strong> Jobs have processing times $p_j$ and run one at a time. Which order minimizes the sum of completion times?</p>
+<p><strong>Guess:</strong> shortest job first. Suppose an optimal schedule has adjacent jobs $a,b$ with $p_a>p_b$, starting at time $t$. Swapping them leaves all other completion times unchanged. The pair's total changes from $2t+2p_a+p_b$ to $2t+2p_b+p_a$, a difference of $p_b-p_a<0$. This contradicts optimality, so every optimal schedule is sorted by processing time.</p>
+<p><strong>Check your greedy rule first.</strong> With coins $\{1,3,4\}$ and target $6$, taking the largest coin gives $4+1+1$ (three coins), but $3+3$ uses two. No exchange can turn $3+3$ into a solution containing $4$ without adding coins. A small counterexample like this shows that the rule is wrong, so try to find one before attempting a proof.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch5: Greedy Algorithms (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

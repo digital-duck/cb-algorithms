@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interval Scheduling | Algorithms Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="interval-scheduling">Interval Scheduling</h2>
+<p><strong>Definition.</strong> Given $n$ intervals $[s_i, f_i)$, each with start $s_i$ and finish $f_i > s_i$, the <strong>interval scheduling problem</strong> asks for a largest subset in which no two intervals overlap. Intervals $i$ and $j$ are <em>compatible</em> if $f_i \le s_j$ or $f_j \le s_i$.</p>
+<p>The greedy algorithm is to sort by finish time, repeatedly select the earliest-finishing interval compatible with those already chosen, and discard the rest. Sorting costs $O(n \log n)$ and the scan costs $O(n)$.</p>
+<p><strong>Theorem.</strong> Some optimal solution contains an interval $g$ with the earliest finish time.</p>
+<p><strong>Proof (exchange argument).</strong> Let $O$ be an optimal solution and $o$ its first-finishing interval. Since $f_g \le f_o$, and every other member of $O$ starts at or after $f_o$, replacing $o$ with $g$ creates no overlap. The new set has size $|O|$, so it is also optimal. $\blacksquare$</p>
+<p>After choosing $g$, what remains is the same problem on the intervals with $s_i \ge f_g$. Induction on $n$ therefore proves the algorithm optimal.</p>
+<p><strong>Worked example.</strong> These intervals are already sorted by finish time:</p>
+$$[1,4),\ [3,5),\ [0,6),\ [5,7),\ [3,9),\ [6,10),\ [8,11)$$
+<p>Select $[1,4)$. Reject $[3,5)$ and $[0,6)$, which start before $4$. Select $[5,7)$. Reject $[3,9)$ and $[6,10)$, which start before $7$. Select $[8,11)$. The maximum is <strong>3</strong>.</p>
+<p><strong>Problem-solving application.</strong> One lecture hall receives these requests:</p>
+<p>| Talk | A | B | C | D | E | |---|---|---|---|---|---| | Time | 9:00–10:00 | 9:30–10:10 | 10:05–11:00 | 10:15–11:30 | 11:15–12:00 |</p>
+<p>Each talk needs 15 minutes of cleanup afterward. How many can be hosted?</p>
+<p><em>Model:</em> replace each $f_i$ with $f_i + 15$ minutes. The effective finishes are 10:15, 10:25, 11:15, 11:45 and 12:15.</p>
+<p><em>Solve:</em> choose A, so the hall is free at 10:15. B and C start too early. Choose D, so the hall is free at 11:45. E starts too early. The answer is <strong>2</strong> talks, $\{A, D\}$. Without cleanup, the answer would be <strong>3</strong>, $\{A, C, E\}$.</p>
+<p><strong>Check your assumptions.</strong> Other natural greedy rules fail. Choosing the earliest start can pick one all-day interval that blocks many short ones. The finish-time rule also maximizes only the <em>number</em> of intervals. If each interval has a different value $w_i$, use dynamic programming instead. With $p(i)$ denoting the last interval compatible with $i$ in finish order:</p>
+$$\text{OPT}(i) = \max\{\text{OPT}(i-1),\ w_i + \text{OPT}(p(i))\}, \qquad \text{OPT}(0)=0$$
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch5: Greedy Algorithms (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

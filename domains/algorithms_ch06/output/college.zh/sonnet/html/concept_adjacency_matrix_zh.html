@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adjacency Matrix | Algorithms Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-algorithms/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="adjacency-matrix">Adjacency Matrix</h2>
+<p><strong>定义。</strong> 设图 $G=(V,E)$ 的顶点编号为 $1,2,\dots,n$（$n=|V|$）。其<strong>邻接矩阵</strong>是一个 $n\times n$ 矩阵 $A$，元素为</p>
+$$A_{ij}=\begin{cases}1, & \text{若存在从顶点 } i \text{ 到顶点 } j \text{ 的边}\\0, & \text{否则}\end{cases}$$
+<p>对无向简单图，$A$ 是对称矩阵（$A=A^{T}$），对角线全为 $0$，且第 $i$ 行之和等于顶点 $i$ 的度数。</p>
+<p><strong>例题。</strong> 无向图的边为 $\{1,2\},\{1,3\},\{2,3\},\{3,4\}$。</p>
+<pre class="mermaid">graph LR
+  v1((1)) --- v2((2))
+  v1 --- v3((3))
+  v2 --- v3
+  v3 --- v4((4))</pre>
+<p><em>图：含 4 个顶点、4 条边的无向图。</em></p>
+$$A=\begin{pmatrix}0&1&1&0\\1&0&1&0\\1&1&0&1\\0&0&1&0\end{pmatrix}$$
+<p>各行之和为 $2,2,3,1$，总和 $8=2|E|$，可用来检验矩阵是否填写正确。</p>
+<p><strong>定理（路径计数）。</strong> $(A^k)_{ij}$ 等于从 $i$ 到 $j$、长度恰为 $k$ 的途径（walk，允许重复顶点和边）的数目。</p>
+<p><strong>证明。</strong> 对 $k$ 归纳。$k=1$ 时即为定义。假设结论对 $k$ 成立，则</p>
+$$(A^{k+1})_{ij}=\sum_{m=1}^{n}(A^{k})_{im}A_{mj}$$
+<p>每条长度 $k+1$ 的途径，都由一条从 $i$ 到某个 $m$ 的长度 $k$ 途径，再接上边 $(m,j)$ 唯一组成，故求和恰好不重不漏。$\qquad\blacksquare$</p>
+<p><strong>解题应用。</strong> <em>问：上图中有多少个三角形？</em></p>
+<p>三角形对应长度为 $3$ 的闭途径。每个三角形有 $3$ 个起点和 $2$ 个方向，会被计数 $6$ 次，因此</p>
+$$\text{三角形数}=\frac{\operatorname{tr}(A^3)}{6}$$
+<p>先算 $A^2$，其对角元为度数 $2,2,3,1$。再用 $(A^3)_{ii}=\sum_m (A^2)_{im}A_{mi}$，得对角元 $2,2,2,0$。故 $\operatorname{tr}(A^3)=6$，图中恰有 $1$ 个三角形（顶点 $1,2,3$）。</p>
+<p><strong>复杂度权衡。</strong> 邻接矩阵占用 $\Theta(n^2)$ 空间；判断某条边是否存在只需 $O(1)$，但遍历一个顶点的所有邻居需要 $\Theta(n)$。因此它适合<strong>稠密图</strong>。若图是稀疏的（$|E|\ll n^2$），邻接表仅需 $\Theta(n+|E|)$ 空间，通常更合适。例如 $n=10^5$ 时，矩阵有 $10^{10}$ 个元素，即使每个元素只占 1 字节，也约需 10 GB。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch6: Basic Graph Algorithms (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

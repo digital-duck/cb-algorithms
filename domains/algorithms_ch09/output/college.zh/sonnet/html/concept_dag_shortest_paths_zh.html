@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dag Shortest Paths | Algorithms Ch09</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-algorithms/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="dag-shortest-paths">Dag Shortest Paths</h2>
+<p><strong>定义</strong> 在带权有向无环图（DAG）$G=(V,E)$ 中求单源最短路径时，可先做<strong>拓扑排序</strong>，再按该顺序依次<strong>松弛</strong>每个顶点的出边。边 $(u,v)$ 的松弛操作为：</p>
+$$d[v] \leftarrow \min\big(d[v],\; d[u]+w(u,v)\big)$$
+<p>初始时 $d[s]=0$，其余为 $\infty$。总时间为 $O(V+E)$，且允许负权边。</p>
+<p><strong>正确性定理</strong> 处理到顶点 $u$ 时，$d[u]=\delta(s,u)$（真实最短距离）。</p>
+<p><em>证明</em>（对拓扑序归纳）：源点之前的顶点从 $s$ 不可达，距离为 $\infty$；$d[s]=0$ 正确。对其他可达顶点 $v$，任一最短路径的最后一条边 $(u,v)$ 满足 $u$ 排在 $v$ 之前。由归纳假设，处理 $u$ 时 $d[u]$ 已正确，松弛后 $d[v]=\delta(s,u)+w(u,v)=\delta(s,v)$。$\qquad\blacksquare$</p>
+<p>这本质上是动态规划：$\delta(s,v)=\min_{(u,v)\in E}\{\delta(s,u)+w(u,v)\}$，拓扑序保证子问题先被解决。</p>
+<p><strong>例题</strong> 边权为：$S\to A{:}\,2$，$S\to B{:}\,6$，$A\to B{:}\,3$，$A\to C{:}\,7$，$B\to C{:}\,{-1}$。拓扑序为 $S,A,B,C$。</p>
+<p>| 处理顶点 | $d[S]$ | $d[A]$ | $d[B]$ | $d[C]$ | |---|---|---|---|---| | 初始 | 0 | ∞ | ∞ | ∞ | | $S$ | 0 | 2 | 6 | ∞ | | $A$ | 0 | 2 | 5 | 9 | | $B$ | 0 | 2 | 5 | 4 |</p>
+<p>最短路径为 $S\to A\to B\to C$，长度 $4$。</p>
+<pre class="mermaid">graph LR
+    S((S)) -->|2| A((A))
+    S -->|6| B((B))
+    A -->|3| B
+    A -->|7| C((C))
+    B -->|-1| C</pre>
+<p><em>例题中的有向无环图，按 S、A、B、C 的拓扑序松弛出边。</em></p>
+<p><strong>解题应用：项目关键路径</strong> 四项任务的耗时（天）为：甲 3、乙 2、丙 4、丁 1。丙须等甲、乙完成，丁须等丙完成。求最短工期。</p>
+<p>工期由依赖图中的<strong>最长</strong>路径决定。DAG 没有环，因此只需把 $\min$ 改为 $\max$（等价于将权值取负后求最短路径）。设 $f[v]$ 为任务 $v$ 的最早完成时间，$t_v$ 为耗时：</p>
+$$f[v]=t_v+\max_{u\to v} f[u]$$
+<p>无前置任务时取最大值为 $0$。于是 $f[甲]=3$，$f[乙]=2$，$f[丙]=4+3=7$，$f[丁]=8$。最短工期为 <strong>8 天</strong>，关键路径是甲→丙→丁。乙可延迟 1 天而不影响总工期。</p>
+<p><strong>解题要点</strong>：遇到“依赖关系无环，求最优值”的问题，先明确顶点和边，再写出递推式，最后按拓扑序计算。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch9: Shortest Paths (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

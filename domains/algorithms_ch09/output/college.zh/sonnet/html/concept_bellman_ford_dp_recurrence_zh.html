@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bellman Ford Dp Recurrence | Algorithms Ch09</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="bellman-ford-dp-recurrence">Bellman Ford Dp Recurrence</h2>
+<p><strong>定义。</strong> 给定有向图 $G=(V,E)$、边权 $w$ 和源点 $s$，记 $n=|V|$，$m=|E|$。令 $d_i(v)$ 表示从 $s$ 到 $v$、<strong>至多使用 $i$ 条边</strong>的最短途径（walk，允许重复顶点）长度。初始值为 $d_0(s)=0$，其余 $d_0(v)=\infty$。当 $i\ge 1$ 时：</p>
+$$d_i(v)=\min\Big\{d_{i-1}(v),\ \min_{(u,v)\in E}\big[d_{i-1}(u)+w(u,v)\big]\Big\}$$
+<p><strong>正确性（对 $i$ 归纳）。</strong> 至多 $i$ 条边的最优途径只有两种可能：实际至多用 $i-1$ 条边，对应第一项；或恰好用 $i$ 条边且最后一条为 $(u,v)$，此时前段必是到 $u$ 的至多 $i-1$ 条边的最短途径，对应第二项。</p>
+<p>若从 $s$ 不可达任何负环，则最短途径可取为简单路径，至多含 $n-1$ 条边，故 $d_{n-1}(v)$ 就是真实最短距离。</p>
+<p><strong>例题。</strong> 边为 $s\to a\,(4)$、$s\to b\,(5)$、$b\to a\,(-3)$、$a\to c\,(2)$。</p>
+<p>| $i$ | $s$ | $a$ | $b$ | $c$ | |---|---|---|---|---| | 0 | 0 | ∞ | ∞ | ∞ | | 1 | 0 | 4 | 5 | ∞ | | 2 | 0 | 2 | 5 | 6 | | 3 | 0 | 2 | 5 | 4 |</p>
+<p>例如 $d_2(a)=\min\{4,\;5+(-3)\}=2$。注意 $d_2(c)=6$ 用的是上一轮的 $d_1(a)=4$；到第 3 轮，改进后的 $a$ 值才传到 $c$。</p>
+<p><strong>解题应用一：限制边数。</strong> 若边代表航班，问“从 $s$ 到 $c$ 至多乘 2 段的最低代价”，答案是 $d_2(c)=6$，而不是全局最短值 4。实现时必须保留上一轮数组：</p>
+<pre><code>d = {v: float('inf') for v in V}
+d[s] = 0
+for i in range(K):
+    new = d.copy()
+    for u, v, w in E:
+        new[v] = min(new[v], d[u] + w)
+    d = new</code></pre>
+<p>若原地更新，一轮内可能连续走多条边，从而破坏边数限制。时间复杂度为 $O(K(n+m))$，空间为 $O(n)$。</p>
+<p><strong>解题应用二：检测负环。</strong> 多做一轮：<strong>存在从 $s$ 可达的负环，当且仅当某个 $v$ 满足 $d_n(v)<d_{n-1}(v)$。</strong></p>
+<li><strong>充分性：</strong> 若无可达负环，前述结论保证距离不会再下降。</li>
+<li><strong>必要性（证逆否命题）：</strong> 若第 $n$ 轮无任何下降，则可达部分的每条边满足 $d_{n-1}(v)\le d_{n-1}(u)+w(u,v)$。沿任一可达环 $C$ 求和，距离项相互抵消，得 $0\le w(C)$，故不存在可达负环。</li>
+<p>求全源点距离时取 $K=n-1$，总时间为 $O(n(n+m))$；略去无入边更新的顶点开销后，常记为 $O(nm)$。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch9: Shortest Paths (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boolean Circuit | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="boolean-circuit-布尔电路">Boolean Circuit（布尔电路）</h2>
+<p><strong>定义</strong>　布尔电路是由与门（$\land$）、或门（$\lor$）、非门（$\lnot$）和导线组成的<strong>有向无环图</strong>。输入端接收取值为 $0$ 或 $1$ 的变量（开关），输出端给出结果。“无环”保证信号只向前传播，按顺序逐门计算即可得到唯一输出。因此，含 $n$ 个输入、$1$ 个输出的电路计算一个函数 $f:\{0,1\}^n\to\{0,1\}$。</p>
+<p>衡量电路的两个指标是<strong>规模</strong>（门的总数，代表硬件成本）和<strong>深度</strong>（从输入到输出的最长路径上的门数，代表延迟）。以下各门至多有两个输入。</p>
+<p><strong>定理（完备性）</strong>　任意布尔函数 $f:\{0,1\}^n\to\{0,1\}$ 都能用与、或、非门电路实现。</p>
+<p><em>证明</em>：对真值表中每个使 $f=1$ 的行，用“与”连接 $n$ 个文字（该行取 $1$ 的变量写 $x_i$，取 $0$ 的写 $\lnot x_i$）。所得的项仅在这一行为 $1$。再用“或”连接所有项，即得 $f$。若没有任何一行为 $1$，取 $x_1\land\lnot x_1$。$\blacksquare$</p>
+<p>此构造的规模为 $O(n\cdot 2^n)$。它保证电路一定存在，但通常不是最小的。</p>
+<p><strong>例题：三人表决器</strong>　至少两人赞成时输出 $1$。直接写出</p>
+$$f=(x\land y)\lor(x\land z)\lor(y\land z)$$
+<p>需要 $5$ 个门。利用分配律提取 $x$：</p>
+$$f=(x\land(y\lor z))\lor(y\land z)$$
+<p>规模降为 $4$，深度为 $3$。验证输入 $(1,0,1)$：$y\lor z=1$，$x\land 1=1$，$y\land z=0$，最终 $1\lor 0=1$。</p>
+<p><strong>问题求解：楼梯灯</strong>　两个开关 $a,b$ 控制一盏灯，拨动任一开关都要改变灯的状态。即两者不同时灯亮（异或）：</p>
+$$a\oplus b=(a\lor b)\land\lnot(a\land b)$$
+<p>该电路规模为 $4$，深度为 $3$。</p>
+<p><strong>推广到 $n$ 个开关</strong>：需计算 $x_1\oplus x_2\oplus\cdots\oplus x_n$，可复用 $n-1$ 个异或模块，规模为 $4(n-1)$。连接方式决定延迟：</p>
+<li><strong>链式连接</strong>：深度为 $3(n-1)$。</li>
+<li><strong>平衡树连接</strong>：深度为 $3\lceil\log_2 n\rceil$。</li>
+<p>当 $n=8$ 时，两者规模都是 $28$，深度却分别为 $21$ 和 $9$。</p>
+<p><strong>解题步骤</strong>：列真值表 → 写出表达式 → 用布尔代数化简或拆分模块 → 检查规模与深度。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Domain Transformation | Algorithms Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-algorithms/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="domain-transformation">Domain Transformation</h2>
+<p><strong>定义。</strong> 域变换（domain transformation）是一种求解递归式的技巧：定义平移函数 $S(n)=T(n+\alpha)$，适当选取常数 $\alpha$，吸收递归参数中的取整和附加常数，使 $S$ 满足主定理可直接处理的简单递归式。</p>
+<p>对 $T(n)=a\,T(n/b+c)+f(n)$（$b>1$），要让子问题 $\dfrac{n+\alpha}{b}+c$ 恰好等于 $\dfrac{n}{b}+\alpha$，只需</p>
+$$\alpha=\frac{bc}{b-1}.$$
+<p>此时 $S(n)=a\,S(n/b)+f(n+\alpha)$。</p>
+<p><strong>例题：归并排序。</strong> 精确的递归式为</p>
+$$T(n)=T(\lceil n/2\rceil)+T(\lfloor n/2\rfloor)+n.$$
+<p><strong>上界。</strong> 设 $T$ 单调不减（可用归纳法证明）。由 $\lceil n/2\rceil\le n/2+1$ 得</p>
+$$T(n)\le 2T(n/2+1)+n.$$
+<p>这里 $b=2,\ c=1$，故 $\alpha=2$。令 $S(n)=T(n+2)$：</p>
+$$S(n)\le 2T(n/2+2)+n+2=2S(n/2)+n+2.$$
+<p>由主定理，$S(n)=O(n\log n)$，所以 $T(n)=S(n-2)=O(n\log n)$。</p>
+<p><strong>下界。</strong> 由 $\lfloor n/2\rfloor\ge n/2-1$ 得 $T(n)\ge 2T(n/2-1)+n$。取 $\alpha=-2$，令 $R(n)=T(n-2)$，则 $R(n)\ge 2R(n/2)+n-2$，故 $T(n)=\Omega(n\log n)$。</p>
+<p>综合两个方向，$T(n)=\Theta(n\log n)$。</p>
+<pre class="mermaid">flowchart TD
+    A["原递归式：含取整或附加常数"] --> B["放缩为不等式"]
+    B --> C["定义平移函数 S"]
+    C --> D["选取 α 消去常数"]
+    D --> E["用主定理求解 S"]
+    E --> F["平移回 T"]</pre>
+<p><em>图：域变换的求解流程。</em></p>
+<p><strong>解题应用。</strong> 求 $T(n)=4T(\lceil n/3\rceil+5)+n^2$ 的渐近上界。</p>
+<li><strong>放缩：</strong> $\lceil n/3\rceil+5\le n/3+6$，故 $T(n)\le 4T(n/3+6)+n^2$。</li>
+<li><strong>选平移量：</strong> $\alpha=\dfrac{3\cdot 6}{3-1}=9$。</li>
+<li><strong>变换：</strong> $S(n)=T(n+9)\le 4S(n/3)+(n+9)^2$。</li>
+<li><strong>处理低阶项：</strong> $(n+9)^2=n^2+18n+81=\Theta(n^2)$。</li>
+<li><strong>求解：</strong> $\log_3 4\approx 1.26<2$，且正则条件成立，故 $S(n)=O(n^2)$。</li>
+<li><strong>还原：</strong> $T(n)=S(n-9)=O(n^2)$。</li>
+<p><strong>注意事项。</strong> 取整不能不加说明地直接忽略。应先按所证界的方向放缩（上界放大参数，下界缩小参数），再做平移。最后还要确认平移不改变渐近阶：对多项式和 $n\log n$ 这类函数成立，但对 $2^n$ 要小心，因为 $2^{n-\alpha}=2^{-\alpha}\cdot 2^n$ 虽只差常数倍，指数中若是 $2n$ 之类的复合形式，仍须逐步核对。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch2: Recursion (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

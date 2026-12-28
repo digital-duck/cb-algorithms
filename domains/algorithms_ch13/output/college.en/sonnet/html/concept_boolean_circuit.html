@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boolean Circuit | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-algorithms/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="boolean-circuit">Boolean Circuit</h2>
+<p><strong>Definition.</strong> A <strong>Boolean circuit</strong> is a collection of AND, OR, and NOT gates connected by wires, with input wires carrying bits $x_1,\dots,x_n \in \{0,1\}$ and an output wire carrying the result. Wires never loop back, so the circuit forms a directed acyclic graph and computes a function $f:\{0,1\}^n \to \{0,1\}$. The gates compute $x \land y$ (1 only if both are 1), $x \lor y$ (1 if at least one is 1), and $\lnot x$ (flips the bit). A circuit's <strong>size</strong> is its number of gates. Its <strong>depth</strong> is the number of gates on the longest input-to-output path, which models signal delay.</p>
+<p><strong>Worked example.</strong> A hallway light has two switches, $a$ and $b$. It should be on exactly when the switches differ (exclusive OR):</p>
+$$f(a,b) = (a \lor b) \land \lnot(a \land b)$$
+<pre class="mermaid">graph LR
+    a((a)) --> OR[OR]
+    b((b)) --> OR
+    a --> AND1[AND]
+    b --> AND1
+    AND1 --> NOT[NOT]
+    OR --> AND2[AND]
+    NOT --> AND2
+    AND2 --> out((output))</pre>
+<p><em>A circuit for exclusive OR, with size 4 and depth 3.</em></p>
+<p>For $a=1, b=0$: OR gives 1, the lower AND gives 0, NOT gives 1, and the final AND gives $1 \land 1 = 1$. The light is on. Flipping either switch changes the output.</p>
+<p><strong>Problem-solving application.</strong> Can these three gate types build <em>any</em> truth table?</p>
+<p><strong>Theorem.</strong> Every function $f:\{0,1\}^n \to \{0,1\}$ is computed by some AND/OR/NOT circuit.</p>
+<p><strong>Proof.</strong> If $f$ is always 0, use $x_1 \land \lnot x_1$. Otherwise, for each input row where $f=1$, AND together all $n$ variables, negating those that are 0 in that row. This term is 1 on that row only. OR all the terms together. The result is 1 exactly where $f=1$. $\blacksquare$</p>
+<p><strong>Apply it.</strong> Design a majority vote for three switches. The output is 1 on rows $011, 101, 110, 111$, so</p>
+$$M = \bar{a}bc \lor a\bar{b}c \lor ab\bar{c} \lor abc.$$
+<p>This works but is wasteful. Since any two true inputs suffice,</p>
+$$M = (a \land b) \lor (a \land c) \lor (b \land c),$$
+<p>which uses only 5 two-input gates. The proof's method guarantees a correct circuit, not a small one: in the worst case it needs on the order of $n2^n$ gates. Finding small circuits is a central challenge in chip design and complexity theory.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

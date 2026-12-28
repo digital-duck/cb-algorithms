@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fords Generic Algorithm | Algorithms Ch09</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="fords-generic-algorithm">Fords Generic Algorithm</h2>
+<p><strong>Definition.</strong> Given a directed graph with edge weights $w$ and a source $s$, set $\text{dist}(s)=0$ and $\text{dist}(v)=\infty$ for all other $v$. An edge $u\to v$ is <strong>tense</strong> if</p>
+$$\text{dist}(u)+w(u\to v)<\text{dist}(v).$$
+<p>To <strong>relax</strong> it, set $\text{dist}(v)\leftarrow\text{dist}(u)+w(u\to v)$ and $\text{pred}(v)\leftarrow u$. Ford's algorithm is simply: <em>while any edge is tense, relax one.</em> It does not specify which.</p>
+<p><strong>Theorem.</strong> If no negative cycle is reachable from $s$, the algorithm terminates with correct shortest-path distances, whatever order it uses.</p>
+<p><strong>Proof.</strong> Every finite $\text{dist}(v)$ is the length of some walk from $s$ to $v$. Such a walk never contains a cycle, because returning to a vertex with a strictly smaller label would require a negative cycle. There are finitely many simple paths and each relaxation strictly lowers a label, so the process terminates. At that point, $\text{dist}(v)\le\text{dist}(u)+w(u\to v)$ for every edge. Summing these inequalities along any path $s\to v$ shows that $\text{dist}(v)$ is at most that path's length. $\blacksquare$</p>
+<p><strong>Worked example.</strong> Take edges $s\to a\,(4)$, $s\to b\,(1)$, $b\to a\,(2)$, $a\to t\,(1)$, $b\to t\,(5)$.</p>
+<p>| Relax | $a$ | $b$ | $t$ | |---|---|---|---| | start | $\infty$ | $\infty$ | $\infty$ | | $s\to a$ | 4 | $\infty$ | $\infty$ | | $a\to t$ | 4 | $\infty$ | 5 | | $s\to b$ | 4 | 1 | 5 | | $b\to a$ | 3 | 1 | 5 | | $a\to t$ | 3 | 1 | 4 |</p>
+<p>No edge is now tense. Notice that $a\to t$ was relaxed twice because it was first used before $\text{dist}(a)$ was final.</p>
+<p><strong>Problem-solving application.</strong> Efficiency depends entirely on the order of relaxations; a poor order can take exponentially many. Choose the order from the graph's structure:</p>
+<p>| Graph property | Strategy | Time | |---|---|---| | Unweighted | Breadth-first search | $O(V+E)$ | | Acyclic | Topological order | $O(V+E)$ | | Nonnegative weights | Dijkstra (binary heap, all vertices reachable) | $O(E\log V)$ | | Arbitrary weights | Bellman–Ford | $O(VE)$ |</p>
+<p>The tense-edge test also checks someone else's answer. Suppose a program reports $(s,a,b,t)=(0,3,1,5)$. Scanning the edges reveals $3+1<5$, so $a\to t$ is tense and the output is wrong. Having no tense edges is not sufficient on its own: also confirm that $\text{dist}(s)=0$ and that each other finite label is achieved through its predecessor chain back to $s$. This verifies a solution in $O(V+E)$ time without recomputing it.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch9: Shortest Paths (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

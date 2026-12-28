@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Turing Machine | Algorithms Ch13</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="turing-machine-图灵机">Turing Machine（图灵机）</h2>
+<p><strong>定义</strong>　图灵机由一个有限状态控制器、一条无限长的纸带和一个读写头组成。形式上是七元组</p>
+$$M=(Q,\Sigma,\Gamma,\delta,q_0,q_{\text{acc}},q_{\text{rej}})$$
+<p>其中 $Q$ 是有限状态集；$\Sigma$ 是输入字母表；$\Gamma\supset\Sigma$ 是带字母表，包含空白符 $\sqcup\notin\Sigma$；$q_0,q_{\text{acc}},q_{\text{rej}}$ 分别为起始、接受和拒绝状态。转移函数</p>
+$$\delta: (Q\setminus\{q_{\text{acc}},q_{\text{rej}}\})\times\Gamma\to Q\times\Gamma\times\{L,R\}$$
+<p>表示：根据当前状态和读到的符号，机器改变状态、改写当前格，并左移或右移一格。$M$ 接受的全部字符串构成它的<strong>语言</strong> $L(M)$。若 $M$ 对所有输入都停机，则称它<strong>判定</strong>该语言。</p>
+<p><strong>例题</strong>　设计图灵机判定 $L=\{0^n1^n \mid n\ge 1\}$。</p>
+<p>思路：每一轮把最左边的 $0$ 标记为 $X$，再把一个配对的 $1$ 标记为 $Y$。</p>
+<p>| 状态 | 转移规则 | |---|---| | $q_0$（找下一个 0） | $0\to(q_1,X,R)$；$Y\to(q_3,Y,R)$ | | $q_1$（向右找 1） | $0,Y$ 保持不变并右移；$1\to(q_2,Y,L)$ | | $q_2$（向左返回） | $0,Y$ 保持不变并左移；$X\to(q_0,X,R)$ | | $q_3$（最终检查） | $Y\to(q_3,Y,R)$；$\sqcup\to(q_{\text{acc}},\sqcup,R)$ |</p>
+<p>未列出的情形一律拒绝。输入 $0011$ 时，纸带依次变为 $0011\to X011\to X0Y1\to XXY1\to XXYY$，最后接受。</p>
+<p><strong>复杂度</strong>：输入长度为 $m=2n$，共进行 $n$ 轮配对，每轮移动 $O(m)$ 步，故总时间为 $O(m^2)$。</p>
+<p><strong>解题应用：刻画复杂度类</strong></p>
+<li>$\mathrm{P}$：能被确定型图灵机在多项式时间内判定的语言。上例说明 $L\in\mathrm{P}$。</li>
+<li>$\mathrm{NP}$：能被非确定型图灵机在多项式时间内判定的语言。等价地，“是”实例有可在多项式时间内验证的多项式长度证书。</li>
+<li>$\mathrm{co\text{-}NP}=\{L \mid \overline{L}\in\mathrm{NP}\}$，其中 $\overline{L}=\Sigma^*\setminus L$。</li>
+<p><strong>问题</strong>：证明 $\mathrm{P}\subseteq \mathrm{NP}\cap\mathrm{co\text{-}NP}$。</p>
+<p><strong>证明</strong>：设 $L\in\mathrm{P}$，$M$ 在多项式时间内判定 $L$。确定型图灵机是非确定型图灵机的特例，故 $L\in\mathrm{NP}$。再交换 $M$ 的接受与拒绝状态，得到判定 $\overline{L}$ 的机器，运行时间不变。因此 $\overline{L}\in\mathrm{P}\subseteq\mathrm{NP}$，即 $L\in\mathrm{co\text{-}NP}$。$\qquad\blacksquare$</p>
+<p>注意：这种“交换答案”的技巧依赖确定性和必然停机。对非确定型机器直接交换状态，一般<strong>不能</strong>得到补语言，因为接受只要求<strong>存在</strong>一条接受路径，而补语言要求<strong>所有</strong>路径都不接受。$\mathrm{NP}$ 是否等于 $\mathrm{co\text{-}NP}$，至今仍是未解问题。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch13: NP-Hardness (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

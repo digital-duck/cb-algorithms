@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recursion Tree | Algorithms Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-algorithms/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="recursion-tree">Recursion Tree</h2>
+<p>A <strong>recursion tree</strong> is a diagram of the calls made by a divide-and-conquer algorithm. Each node represents one subproblem and is labeled with its <strong>non-recursive work</strong>, the cost of dividing and combining, excluding the recursive calls. Summing these labels level by level gives the total running time.</p>
+<p>For a recurrence $T(n) = a\,T(n/b) + f(n)$ with $a \ge 1$, $b > 1$, and $T(1) = \Theta(1)$, take $n$ to be a power of $b$. Then:</p>
+<li>level $i$ has $a^i$ nodes, each of size $n/b^i$;</li>
+<li>the leaves are at depth $\log_b n$, and there are $a^{\log_b n} = n^{\log_b a}$ of them;</li>
+<li>the total cost is</li>
+$$T(n) = \sum_{i=0}^{\log_b n - 1} a^i f\!\left(\frac{n}{b^i}\right) + \Theta\!\left(n^{\log_b a}\right).$$
+<h3 id="worked-example">Worked example</h3>
+<p>Merge sort satisfies $T(n) = 2T(n/2) + cn$. Level $i$ has $2^i$ nodes, each costing $cn/2^i$, so <strong>every level costs $cn$</strong>. There are $\log_2 n$ internal levels, plus $n$ leaves costing $\Theta(n)$. Therefore</p>
+$$T(n) = cn\log_2 n + \Theta(n) = \Theta(n \log n).$$
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem 1: Solve $T(n) = 3T(n/4) + cn^2$.</strong></p>
+<p>Level $i$ costs</p>
+$$3^i \cdot c\left(\frac{n}{4^i}\right)^2 = \left(\frac{3}{16}\right)^i cn^2.$$
+<p>The level costs shrink geometrically, so their sum is at most $cn^2 \cdot \frac{1}{1 - 3/16} = \frac{16}{13}cn^2$. The leaves contribute $\Theta(n^{\log_4 3}) = o(n^2)$. Since the root alone costs $cn^2$, we conclude $T(n) = \Theta(n^2)$: the <strong>root dominates</strong>.</p>
+<p><strong>Problem 2: Solve $T(n) = T(n/3) + T(2n/3) + cn$.</strong></p>
+<p>The subproblem sizes at any node add up to the parent's size, so each complete level costs $cn$. Branches end at different depths: the shortest after about $\log_3 n$ levels, the longest after about $\log_{3/2} n$. The levels down to the shortest leaf give a lower bound of order $cn \log_3 n$. No level costs more than $cn$, giving an upper bound of order $cn \log_{3/2} n$. Both are $\Theta(n \log n)$.</p>
+<p><strong>Strategy:</strong> compare consecutive levels. If costs decrease geometrically, the root dominates. If they increase geometrically, the leaves dominate. If they stay equal, multiply the cost per level by the number of levels. When the tree is irregular or your sums are only estimates, treat the result as a guess and verify it by induction (the substitution method).</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Algorithms (Jeff Erickson) — Ch2: Recursion (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>
